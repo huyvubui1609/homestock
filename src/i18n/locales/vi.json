@@ -7,7 +7,8 @@
     "retry": "Thử lại",
     "offline": "Đang ngoại tuyến",
     "tagline": "Quản lý đồ dùng gia đình",
-    "dismiss": "Đóng"
+    "dismiss": "Đóng",
+    "cancel": "Hủy"
   },
   "auth": {
     "title": "Đăng nhập",
@@ -230,10 +231,71 @@
     }
   },
   "shopping": {
-    "title": "Mua sắm",
-    "emptyTitle": "Danh sách mua sắm trống",
-    "emptyDescription": "Món xuống dưới ngưỡng tối thiểu sẽ tự động thêm vào đây và đồng bộ giữa các thành viên.",
-    "emptyAction": "Thêm món cần mua"
+    "title": "Cần mua",
+    "emptyTitle": "Tủ nhà đầy đủ, không có món nào cần mua",
+    "emptyDescription": "Món xuống dưới ngưỡng tối thiểu sẽ tự động thêm vào đây.",
+    "emptyAction": "Thêm món cần mua",
+    "emptyList": "Danh sách mua sắm trống.",
+    "unnamedItem": "Món chưa đặt tên",
+    "loadError": "Không thể tải danh sách mua sắm.",
+    "filterLabel": "Bộ lọc danh sách mua sắm",
+    "filters": {
+      "open": "Cần mua",
+      "recent": "Đã mua gần đây"
+    },
+    "recentEmpty": "Chưa có món nào đã mua gần đây.",
+    "listLabel": "Danh sách món cần mua",
+    "source": {
+      "auto": "Tự động",
+      "manual": "Thủ công"
+    },
+    "group": {
+      "label": "Nhóm danh sách",
+      "category": "Theo danh mục",
+      "flat": "Danh sách phẳng",
+      "all": "Tất cả",
+      "uncategorized": "Chưa phân loại"
+    },
+    "quickAdd": {
+      "title": "Thêm nhanh",
+      "item": "Món cần mua",
+      "placeholder": "Hành lá, Giấy vệ sinh...",
+      "quantity": "Số lượng",
+      "add": "Thêm món"
+    },
+    "row": {
+      "checkItem": "Đánh dấu đã mua {{name}}",
+      "decreaseQuantity": "Giảm số lượng {{name}}",
+      "increaseQuantity": "Tăng số lượng {{name}}",
+      "dismissItem": "Bỏ {{name}} khỏi danh sách",
+      "quantityValue": "{{name}}: số lượng {{quantity}}"
+    },
+    "purchase": {
+      "title": "Nhập món {{name}}",
+      "quantity": "Số lượng mua",
+      "unitPrice": "Giá mỗi gói (VND)",
+      "expiryDate": "Ngày hết hạn",
+      "store": "Cửa hàng",
+      "noStore": "Không chọn cửa hàng",
+      "confirm": "Xác nhận"
+    },
+    "mode": {
+      "enter": "Chế độ đi chợ",
+      "title": "Chế độ đi chợ",
+      "exit": "Thoát chế độ đi chợ",
+      "quantity": "Số lượng: {{quantity}}",
+      "selected": "Đã chọn",
+      "selectedCount": "{{count}} món đã chọn",
+      "estimatedTotal": "Ước tính {{total}}",
+      "finish": "Kết thúc đi chợ",
+      "finishTitle": "Hoàn tất chuyến đi chợ",
+      "totalPaid": "Tổng tiền trên hóa đơn (VND)",
+      "confirmFinish": "Hoàn tất",
+      "success": "Đã hoàn tất chuyến đi chợ.",
+      "error": "Không thể hoàn tất chuyến đi chợ. Vui lòng thử lại."
+    },
+    "tripSuccess": "Đã hoàn tất chuyến đi chợ.",
+    "tripError": "Không thể hoàn tất chuyến đi chợ. Vui lòng thử lại."
   },
   "stats": {
     "title": "Thống kê",

@@ -109,6 +109,25 @@ export function useShoppingList(householdId: string | null) {
     enabled: householdId !== null,
   });
 
+  const recentQuery = useQuery({
+    queryKey: ['shopping_list_recent', householdId] as const,
+    queryFn: async (): Promise<ShoppingListItem[]> => {
+      if (!householdId) throw new Error('Household ID is required');
+      const { data, error } = await supabase
+        .from('shopping_list_items')
+        .select('*')
+        .eq('household_id', householdId)
+        .eq('status', 'bought')
+        .order('resolved_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return ((data as ShoppingListRow[]) ?? []).map((row) =>
+        mergeItemMetadata(queryClient, householdId, row),
+      );
+    },
+    enabled: householdId !== null,
+  });
+
   useEffect(() => {
     if (!householdId) return;
 
@@ -139,6 +158,9 @@ export function useShoppingList(householdId: string | null) {
             queryClient.setQueryData<ShoppingListItem[]>(queryKey, (items) =>
               items?.filter((item) => item.id !== row.id) ?? [],
             );
+            void queryClient.invalidateQueries({
+              queryKey: ['shopping_list_recent', householdId],
+            });
             return;
           }
 
@@ -166,6 +188,7 @@ export function useShoppingList(householdId: string | null) {
 
   return {
     items: query.data ?? [],
+    recentItems: recentQuery.data ?? [],
     isLoading: query.isLoading,
     error: query.error,
     refetch: query.refetch,

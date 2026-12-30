@@ -16,7 +16,6 @@ import {
   Home,
   Loader2,
   MapPin,
-  ShoppingCart,
   UserCheck,
   UserPlus,
   Users,
@@ -31,6 +30,7 @@ import { CategoryManager } from '@/components/taxonomy/category-manager';
 import { LocationManager } from '@/components/taxonomy/location-manager';
 import { PersonManager } from '@/components/taxonomy/person-manager';
 import { InventoryView } from '@/components/inventory/inventory-view';
+import { ShoppingView } from '@/components/shopping/shopping-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
@@ -92,17 +92,7 @@ function InventoryScreen() {
 }
 
 function ShoppingScreen() {
-  const { t } = useTranslation();
-  const notifyDeferred = useDeferredNotice();
-  return (
-    <EmptyState
-      icon={ShoppingCart}
-      title={t('shopping.emptyTitle')}
-      description={t('shopping.emptyDescription')}
-      actionLabel={t('shopping.emptyAction')}
-      onAction={() => notifyDeferred(t('shopping.emptyAction'))}
-    />
-  );
+  return <ShoppingView />;
 }
 
 function StatsScreen() {

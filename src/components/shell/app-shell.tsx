@@ -79,6 +79,8 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
       if (!(event instanceof CustomEvent)) return;
       if (event.detail === 'sync.queueSaved') {
         onNotice(t('sync.queueSaved'));
+      } else if (typeof event.detail === 'string') {
+        onNotice(t(event.detail));
       }
     };
     window.addEventListener('homestock:notice', handleOfflineNotice);

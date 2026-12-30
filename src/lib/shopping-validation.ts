@@ -53,3 +53,71 @@ export type ShoppingTripItemInput = z.infer<typeof shoppingTripItemSchema>;
 export type CompleteShoppingTripInput = z.infer<
   typeof completeShoppingTripSchema
 >;
+
+export interface ShoppingSortItem {
+  id: string;
+  name?: string;
+  text?: string | null;
+  quantity: number;
+  source: 'auto' | 'manual';
+  category_id?: string | null;
+  resolved_at?: string | null;
+  created_at: string;
+}
+
+export function sortShoppingItems<T extends ShoppingSortItem>(
+  items: readonly T[],
+): T[] {
+  return [...items].sort((left, right) => {
+    if (left.source !== right.source) {
+      return left.source === 'manual' ? -1 : 1;
+    }
+    const leftName = left.name ?? left.text ?? '';
+    const rightName = right.name ?? right.text ?? '';
+    const nameComparison = leftName.localeCompare(rightName, 'vi');
+    if (nameComparison !== 0) return nameComparison;
+    return left.created_at.localeCompare(right.created_at);
+  });
+}
+
+export interface ShoppingCategory {
+  id: string;
+  name: string;
+}
+
+export function groupShoppingItemsByCategory<
+  T extends ShoppingSortItem,
+>(
+  items: readonly T[],
+  categories: readonly ShoppingCategory[],
+  uncategorizedLabel: string,
+): Array<{ id: string; label: string; items: T[] }> {
+  const groups = new Map<string, { id: string; label: string; items: T[] }>();
+
+  for (const item of sortShoppingItems(items)) {
+    const category = categories.find(
+      (candidate) => candidate.id === item.category_id,
+    );
+    const id = item.category_id ?? 'uncategorized';
+    const label = category?.name ?? uncategorizedLabel;
+    const group = groups.get(id) ?? { id, label, items: [] };
+    group.items.push(item);
+    groups.set(id, group);
+  }
+
+  return [...groups.values()].sort((left, right) =>
+    left.label.localeCompare(right.label, 'vi'),
+  );
+}
+
+export function calculateShoppingTripTotal(
+  entries: readonly {
+    quantity: number;
+    unitPrice: number | null;
+  }[],
+): number {
+  return entries.reduce((total, entry) => {
+    if (entry.unitPrice === null) return total;
+    return total + entry.quantity * entry.unitPrice;
+  }, 0);
+}
