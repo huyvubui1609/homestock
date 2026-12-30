@@ -6,13 +6,13 @@
 - **Tải giả định:** Vài trăm nhà, mỗi nhà ~300 món và vài nghìn biến động/năm (~1–2 MB/năm/nhà), 2–6 thành viên/nhà thao tác đồng thời lúc đi chợ trên mạng yếu.
 - **Skill áp dụng:** `supabase`, `supabase-postgres-best-practices`, `supabase-security-audit`, `security-audit` (guidance mode), `ponytail-review`.
 
-> **Cập nhật xử lý (2026-12-30):** Toàn bộ phát hiện đã được chốt trong [DECISIONS.md](../DECISIONS.md): SEC-01 và phần unique của SEC-11 theo D-029 ([ADR 0032](../adr/0032-rang-buoc-unique-theo-nha.md)); SEC-06 theo D-069 ([ADR 0036](../adr/0036-pham-vi-sao-luu.md)); DB-02 theo D-040 ([ADR 0037](../adr/0037-xoa-tai-khoan-va-xoa-nha.md)); DB-03 theo D-027 ([ADR 0035](../adr/0035-quy-tac-kho-mua-sam-va-thong-bao.md)); phần iOS của SEC-11 theo D-054 ([ADR 0039](../adr/0039-luu-tru-ben-vung-tren-trinh-duyet.md)); SIMP-01 theo D-009, D-010, D-069 ([ADR 0038](../adr/0038-cat-giam-pham-vi-v1.md), [ADR 0036](../adr/0036-pham-vi-sao-luu.md)); các phát hiện còn lại (SEC-02 đến SEC-05, SEC-07 đến SEC-10, DB-01, DB-04 đến DB-06, PERF-01, PERF-02) được chấp nhận làm hướng dẫn triển khai (D-023, D-031, D-036 đến D-039, D-042, D-045, D-047 đến D-051, D-056).
+> **Cập nhật xử lý (2026-12-30):** Toàn bộ phát hiện đã được chốt trong [DECISIONS.md](../DECISIONS.md): SEC-01 và phần unique của SEC-11 theo D-029 ([ADR 0032](../adr/0032-household-scoped-unique-constraints.md)); SEC-06 theo D-069 ([ADR 0036](../adr/0036-backup-scope.md)); DB-02 theo D-040 ([ADR 0037](../adr/0037-account-and-household-deletion.md)); DB-03 theo D-027 ([ADR 0035](../adr/0035-stock-shopping-notification-rules.md)); phần iOS của SEC-11 theo D-054 ([ADR 0039](../adr/0039-persistent-browser-storage.md)); SIMP-01 theo D-009, D-010, D-069 ([ADR 0038](../adr/0038-v1-scope-cuts.md), [ADR 0036](../adr/0036-backup-scope.md)); các phát hiện còn lại (SEC-02 đến SEC-05, SEC-07 đến SEC-10, DB-01, DB-04 đến DB-06, PERF-01, PERF-02) được chấp nhận làm hướng dẫn triển khai (D-023, D-031, D-036 đến D-039, D-042, D-045, D-047 đến D-051, D-056).
 
 ## Phân loại xử lý
 
 - **(a)** Lỗi thực tế hoặc thiếu nhất quán giữa các tài liệu → sửa trực tiếp ngay.
 - **(b)** Chi tiết triển khai nằm trọn trong quyết định của ADR `Accepted` → thêm `Ghi chú triển khai` ngắn ở ADR tương ứng (không đổi quyết định).
-- **(c)** Thay đổi quyết định `Accepted` hoặc quyết định sản phẩm → **không** sửa ADR cũ (theo [ADR 0001](../adr/0001-ghi-lai-quyet-dinh-kien-truc.md)); ghi vào [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md) và dẫn link về đây.
+- **(c)** Thay đổi quyết định `Accepted` hoặc quyết định sản phẩm → **không** sửa ADR cũ (theo [ADR 0001](../adr/0001-record-architecture-decisions.md)); ghi vào [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md) và dẫn link về đây.
 
 ## Bảng tóm tắt phát hiện
 
@@ -47,7 +47,7 @@
 ### SEC-01. `client_op_id UNIQUE` toàn cục gây nguy cơ rò rỉ chéo nhà
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, `stock_movements`), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0010](../adr/0010-thay-doi-kho-qua-ham-postgres.md), [ADR 0011](../adr/0011-chien-luoc-mang-yeu.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, `stock_movements`), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0010](../adr/0010-stock-changes-via-postgres-functions.md), [ADR 0011](../adr/0011-weak-network-strategy.md).
 - **Vấn đề:** `stock_movements.client_op_id` đang đặt `UNIQUE` toàn cục. Nếu hàm `stock_*` tra `client_op_id` trước khi gọi `has_role()` hoặc không lọc theo `household_id`, thành viên nhà B gửi trùng UUID của nhà A sẽ đọc được kết quả biến động của nhà A (IDOR). Ngoài ra, chưa chốt cách tái tạo đúng kết quả cũ (nhất là trường hợp `clamp-to-zero`).
 - **Đề xuất:** Đổi ràng buộc thành `UNIQUE (household_id, client_op_id)` và luôn gọi `has_role(p_household_id, 'member')` trước khi tra `client_op_id`. Xác định rõ payload trả về khi phát lại (ví dụ đọc dòng `stock_movements` cũ kèm cột `result_snapshot JSONB` nếu cần trả đúng thông báo clamp-to-zero).
 
@@ -86,7 +86,7 @@ ALTER TABLE public.item_persons
 ### SEC-03. Cứng hóa `has_role()`, các RPC `SECURITY DEFINER`, quyền `GRANT`/`REVOKE` và mẫu policy RLS
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 "Bảo mật"), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0010](../adr/0010-thay-doi-kho-qua-ham-postgres.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 "Bảo mật"), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0010](../adr/0010-stock-changes-via-postgres-functions.md).
 - **Vấn đề:**
   1. Postgres mặc định cấp `EXECUTE` cho `PUBLIC` (gồm cả `anon` và `authenticated`) với mọi hàm mới trong schema `public`. Đặt `has_role()` ở `public` hoặc quên `REVOKE` biến hàm nội bộ thành endpoint PostgREST công khai.
   2. Gọi trực tiếp `auth.uid()` hoặc `has_role()` trong policy khiến Postgres tính lại cho từng dòng.
@@ -147,7 +147,7 @@ GRANT EXECUTE ON FUNCTION private.has_role(uuid, text) TO authenticated;
 ### SEC-04. Storage bucket thiếu giới hạn loại/kích thước file, kiểm tra đường dẫn và policy cho upsert
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7), [ADR 0017](../adr/0017-xu-ly-va-luu-tru-anh-san-pham.md), [ARCHITECTURE.md](../ARCHITECTURE.md) (mục 4).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7), [ADR 0017](../adr/0017-product-images.md), [ARCHITECTURE.md](../ARCHITECTURE.md) (mục 4).
 - **Vấn đề:**
   1. Không cấu hình `file_size_limit` và `allowed_mime_types` trên `storage.buckets` cho phép client xấu bỏ qua bước nén WebP để tải file lớn (làm đầy nhanh 1 GB free) hoặc file `image/svg+xml` / HTML.
   2. Ghi đè ảnh `{household_id}/{item_id}.webp` (`upsert: true`) trong Supabase Storage đòi hỏi đủ 3 policy `SELECT`, `INSERT` và `UPDATE` (`USING` + `WITH CHECK`). Thiếu `UPDATE` sẽ lỗi `42501`.
@@ -176,7 +176,7 @@ CREATE POLICY item_images_select ON storage.objects
 ### SEC-05. Race condition ở `use_count`/`max_uses`, nguy cơ bypass rate limit và thiếu ràng buộc vai trò lời mời
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 7 `household_invites`), [ADR 0013](../adr/0013-co-che-loi-moi-bang-hash-token.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 7 `household_invites`), [ADR 0013](../adr/0013-hashed-invite-tokens.md).
 - **Vấn đề:**
   1. Đọc kiểm tra `use_count < max_uses` rồi mới `UPDATE` riêng lẻ cho phép vượt quá `max_uses` khi hai người mở cùng một link đồng thời.
   2. Nếu chỉ đặt rate limit ở Edge Function nhưng lại mở trực tiếp RPC tham gia nhà cho `authenticated`, kẻ tấn công có thể gọi thẳng PostgREST `/rpc/...` để bỏ qua rate limit.
@@ -209,7 +209,7 @@ RETURNING household_id, role INTO v_household_id, v_role;
 ### SEC-06. `supabase db dump` mặc định chỉ xuất schema, bỏ sót `auth`/`storage` và file ảnh vật lý
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 9 "Supabase"), [ADR 0022](../adr/0022-sao-luu-database-hang-dem.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 9 "Supabase"), [ADR 0022](../adr/0022-nightly-database-backup.md).
 - **Vấn đề:** Theo tài liệu Supabase CLI và backup:
   1. `supabase db dump` mặc định chỉ xuất **schema** của các bảng ứng dụng; phải truyền thêm `--data-only` (và `--use-copy` nếu cần) mới xuất được dữ liệu dòng.
   2. Mặc định CLI bỏ qua các schema do Supabase quản lý (`auth`, `storage`, `realtime`). Nếu mất database production mà chỉ có dump `public`, toàn bộ `auth.users` (UUID và email người dùng) bị mất, gây gãy khóa ngoại sang `profiles` và `household_members`.
@@ -226,7 +226,7 @@ RETURNING household_id, role INTO v_household_id, v_role;
 ### SEC-07. Thiếu mô tả `pg_net` + Supabase Vault và xác thực caller cho Edge Function digest
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8), [ADR 0019](../adr/0019-thong-bao-web-push-hang-ngay.md), [ARCHITECTURE.md](../ARCHITECTURE.md) (mục 2, 3.3).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8), [ADR 0019](../adr/0019-daily-web-push-digest.md), [ARCHITECTURE.md](../ARCHITECTURE.md) (mục 2, 3.3).
 - **Vấn đề:** Tài liệu chỉ ghi "`pg_cron` kích hoạt Edge Function" nhưng chưa nêu dùng `pg_net` (`net.http_post`) và nơi giữ khóa. Nếu nhúng trực tiếp `service_role` key vào câu lệnh `cron.schedule(...)`, khóa sẽ nằm dạng rõ trong `cron.job` và có nguy cơ lộ qua log/dump. Đồng thời, nếu Edge Function không kiểm tra caller token ở đầu hàm, bất kỳ ai gọi URL công khai cũng có thể kích hoạt gửi hàng loạt push notification.
 - **Đề xuất:**
   - Lưu `project_url` và secret key (hoặc cron secret riêng) trong **Supabase Vault** (`vault.decrypted_secrets`).
@@ -259,7 +259,7 @@ SELECT cron.schedule(
 ### DB-01. `stock_movements.reverts_id` thiếu ràng buộc `UNIQUE` chống hoàn tác hai lần
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, `stock_movements`), [ADR 0010](../adr/0010-thay-doi-kho-qua-ham-postgres.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, `stock_movements`), [ADR 0010](../adr/0010-stock-changes-via-postgres-functions.md).
 - **Vấn đề:** Cột `reverts_id` cho phép hoàn tác bằng biến động ngược, nhưng không có unique index. Hai yêu cầu `stock_undo` mang `client_op_id` khác nhau (bấm từ hai thiết bị hoặc retry lỗi mạng) có thể hoàn tác cùng một biến động hai lần, làm sai lệch `stock_lots` và `items.quantity`. Chưa có quy tắc chặn hoàn tác dòng `undo` hoặc khi lô đã đổi/không đủ số lượng.
 - **Đề xuất:** Thêm partial unique index trên `(household_id, reverts_id)` và khóa dòng `items` `FOR UPDATE` trước khi kiểm tra và ghi dòng `undo`. Từ chối hoàn tác dòng `type = 'undo'` và từ chối (hoặc báo lỗi rõ) nếu hoàn tác `purchase` làm lô xuống dưới 0.
 
@@ -276,7 +276,7 @@ CREATE UNIQUE INDEX stock_movements_hh_reverts_key
 ### DB-02. Xóa tài khoản (`auth.users`) có thể lỗi FK hoặc xóa mất lịch sử kho của cả nhà
 
 - **Mức độ:** Must fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 3, 7), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0005](../adr/0005-quy-uoc-database.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 3, 7), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0005](../adr/0005-database-conventions.md).
 - **Vấn đề:** Các cột kiểm toán (`created_by`, `added_by`, `resolved_by`) và `persons.linked_user_id` tham chiếu người dùng. Nếu dùng `ON DELETE RESTRICT`/`NO ACTION` mặc định, xóa `auth.users` sẽ lỗi khóa ngoại. Nếu dùng `ON DELETE CASCADE`, xóa một thành viên sẽ cuốn mất toàn bộ biến động và hóa đơn của cả nhà. Ngoài ra, xóa user trên Supabase Auth **không tự vô hiệu hóa ngay** các access token JWT đang còn hạn.
 - **Đề xuất:**
   - Dùng `ON DELETE SET NULL` (cột cho phép `NULL`) cho mọi cột lịch sử/kiểm toán (`created_by`, `added_by`, `resolved_by`, `persons.linked_user_id`).
@@ -293,7 +293,7 @@ CREATE UNIQUE INDEX stock_movements_hh_reverts_key
 ### SEC-08. Realtime `postgres_changes` không áp dụng RLS cho sự kiện `DELETE`
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7 `shopping_list_items`), [ADR 0018](../adr/0018-realtime-cho-danh-sach-mua-sam.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7 `shopping_list_items`), [ADR 0018](../adr/0018-realtime-shopping-list.md).
 - **Vấn đề:** Supabase Realtime áp dụng RLS cho `INSERT` và `UPDATE`, nhưng **không áp dụng RLS cho `DELETE`** vì dòng đã biến mất khỏi bảng nên Postgres không đánh giá được policy (payload chỉ chứa khóa chính). Nếu cho phép hard `DELETE` trên `shopping_list_items`, các client khác đang subscribe có thể nhận thông báo PK đã xóa từ nhà khác.
 - **Đề xuất:** Không dùng hard `DELETE` trên `shopping_list_items`. Thu hồi quyền `DELETE` trực tiếp từ `authenticated` và chỉ cập nhật `status = 'dismissed' | 'bought'` bằng `UPDATE` (được RLS bảo vệ đầy đủ). Giữ `postgres_changes` cho v1.0 là đủ gọn, chưa cần đổi sang Broadcast.
 - **Phân loại:** **(b)** Chi tiết triển khai nằm trong ADR 0018.
@@ -303,7 +303,7 @@ CREATE UNIQUE INDEX stock_movements_hh_reverts_key
 ### SEC-09. Thiếu cấu hình OAuth redirect allow-list, scoped PAT trong CI và đếm ngược OTP
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [ADR 0012](../adr/0012-xac-thuc-otp-va-google.md), [ADR 0020](../adr/0020-hosting-cloudflare-pages.md), [ADR 0021](../adr/0021-moi-truong-va-quy-trinh-cicd.md).
+- **Tài liệu ảnh hưởng:** [ADR 0012](../adr/0012-otp-and-google-auth.md), [ADR 0020](../adr/0020-cloudflare-pages-hosting.md), [ADR 0021](../adr/0021-environments-and-cicd.md).
 - **Vấn đề:**
   1. Chưa quy định cấu hình `Site URL` (URL chính xác, không wildcard) và `Redirect URLs allow-list`. Đặt wildcard rộng như `https://*.pages.dev/**` có thể tạo lỗ hổng open redirect sang bất kỳ trang Cloudflare Pages nào khác.
   2. Chưa nêu rõ CI phải dùng **scoped Personal Access Token** cho `SUPABASE_ACCESS_TOKEN` (thay vì classic token từ `supabase login`) và lưu ý rằng `SUPABASE_DB_PASSWORD` dùng cho `supabase db push` / `db dump` **không** bị giới hạn bởi scope của PAT.
@@ -316,7 +316,7 @@ CREATE UNIQUE INDEX stock_movements_hh_reverts_key
 ### SEC-10. Policy `profiles` và cột `last_household_id`
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 `profiles`), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 `profiles`), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md).
 - **Vấn đề:** `profiles` không có `household_id`. Nếu policy chỉ cho `id = (select auth.uid())`, thành viên không thấy được tên người cùng nhà trong danh sách thành viên hay lịch sử biến động. Nếu mở `SELECT` cho mọi `authenticated` sẽ lộ danh sách người dùng toàn hệ thống. Ngoài ra, nếu không kiểm tra `last_household_id` khi `UPDATE`, user có thể ghi UUID nhà lạ.
 - **Đề xuất:** Cho phép `SELECT` các cột không nhạy cảm của chính mình **hoặc** người có chung ít nhất một nhà (không bao giờ lưu email/SĐT trong bảng này). Với `UPDATE`: chỉ cho sửa dòng của chính mình và kiểm tra `WITH CHECK (id = (select auth.uid()) AND (last_household_id IS NULL OR (select private.has_role(last_household_id, 'viewer'))))`.
 - **Phân loại:** **(b)** Chi tiết triển khai RLS trong ADR 0004.
@@ -326,7 +326,7 @@ CREATE UNIQUE INDEX stock_movements_hh_reverts_key
 ### DB-03. Tính `effective_expiry` cộng `pao_days` dễ lệch 1 ngày do múi giờ UTC
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 `stock_lots`), [ADR 0009](../adr/0009-quan-ly-lo-va-han-su-dung.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7 `stock_lots`), [ADR 0009](../adr/0009-lots-and-expiry.md).
 - **Vấn đề:** `opened_at` là `timestamptz` còn `expiry_date` là `date`. Nếu cộng ngày trực tiếp trên server chạy UTC khi người dùng ở Việt Nam (UTC+7) mở hộp sữa lúc 01:00 sáng, `(opened_at::date)` sẽ lùi về ngày hôm qua, làm hạn sau mở bị sớm mất 1 ngày.
 - **Đề xuất:** Khi tính trong `stock_open`, quy đổi `opened_at` sang múi giờ của nhà trước khi cắt về `date`:
 
@@ -344,7 +344,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### DB-04. Thứ tự khóa chống deadlock cho thao tác nhiều món, `PK` của `notification_prefs` và ngoại lệ index
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5 "Chế độ đi chợ", mục 7 `Quy ước chung` & `notification_prefs`), [ADR 0010](../adr/0010-thay-doi-kho-qua-ham-postgres.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5 "Chế độ đi chợ", mục 7 `Quy ước chung` & `notification_prefs`), [ADR 0010](../adr/0010-stock-changes-via-postgres-functions.md).
 - **Vấn đề:**
   1. Nếu sau này triển khai RPC lưu cả hóa đơn đi chợ gồm nhiều món trong một transaction mà không khóa theo thứ tự ID cố định, hai người lưu cùng tập món ngược thứ tự sẽ gây deadlock.
   2. `PRODUCT_SPEC.md` mục 7 không ghi rõ khóa chính của `notification_prefs` (`PK (user_id, household_id)`).
@@ -357,7 +357,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### PERF-01. Thiếu index trên các cột FK và index đảo chiều cho `has_role` / digest
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0009](../adr/0009-quan-ly-lo-va-han-su-dung.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0009](../adr/0009-lots-and-expiry.md).
 - **Vấn đề:** Postgres không tự tạo index cho khóa ngoại. Thiết kế hiện tại mới nêu index trên `stock_lots(household_id, effective_expiry)` và `stock_movements(household_id, item_id, occurred_at desc)`. Thiếu index FK sẽ làm chậm JOIN, RLS, digest hằng ngày và thao tác `ON DELETE SET NULL`/`CASCADE` khi xóa tài khoản.
 - **Đề xuất:** Lên danh sách index bắt buộc khi viết migration:
   - `household_members(user_id, household_id)` (tra nhà theo user khi đổi nhà và RLS)
@@ -378,7 +378,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### SEC-11. Index mở của `shopping_list_items` và giới hạn xóa cache trên iOS PWA
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0011](../adr/0011-chien-luoc-mang-yeu.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0011](../adr/0011-weak-network-strategy.md).
 - **Vấn đề:**
   1. `shopping_list_items` khai báo `unique (item_id) where status = 'open'`. Dù `item_id` là UUID duy nhất (không lỗi chéo nhà), thêm `household_id` đứng đầu giúp khớp quy ước chung và hỗ trợ trực tiếp truy vấn theo nhà.
   2. Trên iOS, PWA cài vào Home Screen được miễn luật xóa dữ liệu 7 ngày của Safari ITP, nhưng WebKit vẫn có thể xóa `IndexedDB`/`localStorage` khi thiết bị cạn bộ nhớ hoặc người dùng gỡ icon.
@@ -392,7 +392,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### SIMP-01. Một vài chi tiết v1.0 chưa cần dùng (`avatar_path`, hai đích backup, đa tiền tệ)
 
 - **Mức độ:** Should fix
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7, 9), [ADR 0022](../adr/0022-sao-luu-database-hang-dem.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7, 9), [ADR 0022](../adr/0022-nightly-database-backup.md).
 - **Vấn đề:**
   1. `profiles.avatar_path`: mục 5 không có màn hình tải/sửa ảnh đại diện, ADR 0017 chỉ thiết kế cho ảnh món. Giữ cột này buộc phải thiết kế thêm bucket/policy riêng hoặc để cột không dùng.
   2. ADR 0022 nêu hai lựa chọn lưu backup ("Cloudflare R2 hoặc GitHub Actions artifacts"). Artifacts có giới hạn thời gian lưu ngắn, không phù hợp làm bản sao lưu dài hạn.
@@ -419,7 +419,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### DB-05. Lựa chọn UUIDv4 vs UUIDv7 khi bảng lịch sử lớn lên
 
 - **Mức độ:** Nice to have
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0005](../adr/0005-quy-uoc-database.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0005](../adr/0005-database-conventions.md).
 - **Vấn đề:** UUIDv4 ngẫu nhiên gây phân mảnh B-tree index trên bảng rất lớn. Ở quy mô Kho Nhà (1–2 MB/năm/nhà) thì không phải vấn đề, nên không cần thêm extension hay thư viện ở v1.0.
 - **Đề xuất:** Giữ UUIDv4 ở v1.0; chỉ cân nhắc UUIDv7 khi `stock_movements` tăng lớn (hoặc khi Supabase chạy phiên bản Postgres hỗ trợ sẵn `uuidv7()`).
 - **Phân loại:** **(b)** Ghi chú triển khai tùy chọn.
@@ -429,7 +429,7 @@ v_effective_expiry := LEAST(v_expiry_date, v_opened_date + v_pao_days);
 ### DB-06. Ràng buộc dấu cho `stock_movements.delta`, giá không âm và `FORCE ROW LEVEL SECURITY`
 
 - **Mức độ:** Nice to have
-- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md), [ADR 0010](../adr/0010-thay-doi-kho-qua-ham-postgres.md).
+- **Tài liệu ảnh hưởng:** [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7), [ADR 0004](../adr/0004-multi-household-tenancy-and-rls.md), [ADR 0010](../adr/0010-stock-changes-via-postgres-functions.md).
 - **Vấn đề:** Chưa ghi ràng buộc `CHECK` cho dấu `delta` theo `type` (`purchase > 0`, `consume`/`discard < 0`, `open = 0`), giá không âm (`unit_price >= 0`, `total_paid >= 0`), ngưỡng không âm (`min_quantity >= 0`, `restock_to >= 0`). Khi viết migration cũng cần nhớ Postgres không hỗ trợ `ADD CONSTRAINT IF NOT EXISTS`.
 - **Đề xuất:** Thêm các ràng buộc `CHECK` ngay trong lệnh `CREATE TABLE` và bật thêm `FORCE ROW LEVEL SECURITY` làm lớp phòng vệ phụ cho các role không có `BYPASSRLS`.
 - **Phân loại:** **(b)** Chi tiết triển khai schema.

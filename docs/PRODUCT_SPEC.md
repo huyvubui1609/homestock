@@ -1,6 +1,6 @@
 # Đặc tả sản phẩm: App quản lý đồ dùng gia đình
 
-Trạng thái: bản nháp v0.3 (đã chốt toàn bộ quyết định sản phẩm và kỹ thuật; xem [DECISIONS.md](./DECISIONS.md)). Tên sản phẩm chính thức là **Kho Nhà** ([ADR 0030](./adr/0030-ten-san-pham-va-domain.md)).
+Trạng thái: bản nháp v0.3 (đã chốt toàn bộ quyết định sản phẩm và kỹ thuật; xem [DECISIONS.md](./DECISIONS.md)). Tên sản phẩm chính thức là **Kho Nhà** ([ADR 0030](./adr/0030-product-name-and-domain.md)).
 
 Xem thêm: [Mục lục ADR](./adr/README.md) và [Tổng quan kiến trúc](./ARCHITECTURE.md).
 
@@ -56,7 +56,7 @@ Quy tắc:
 1. Nhập tên hiển thị.
 2. Chọn **Tạo nhà mới** hoặc **Tham gia bằng lời mời**.
 3. Tạo nhà mới là một wizard 5 bước, bước nào cũng bỏ qua được:
-   1. Tên nhà. Múi giờ lấy tự động (tiền tệ cố định VND ở v1.0, xem [ADR 0038](./adr/0038-cat-giam-pham-vi-v1.md)).
+   1. Tên nhà. Múi giờ lấy tự động (tiền tệ cố định VND ở v1.0, xem [ADR 0038](./adr/0038-v1-scope-cuts.md)).
    2. Nhà bạn có gì: tick các nhóm (có em bé, thú cưng, có trang điểm...). Hệ thống sao chép bộ danh mục mẫu phù hợp vào nhà.
    3. Vị trí: tick từ mẫu (Bếp, Phòng tắm chính, Phòng tắm phụ, Phòng ngủ, Khu giặt, Tủ thuốc...) và thêm tùy ý.
    4. Người dùng đồ: Ba, Mẹ, Bé... chọn loại người lớn, trẻ em, em bé, thú cưng.
@@ -147,7 +147,7 @@ Quy tắc:
 ## 7. Thiết kế database (PostgreSQL trên Supabase)
 
 Quy ước chung:
-- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này (ngoại lệ duy nhất sau [ADR 0032](./adr/0032-rang-buoc-unique-theo-nha.md): `household_invites.token_hash` và `push_subscriptions.endpoint`).
+- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này (ngoại lệ duy nhất sau [ADR 0032](./adr/0032-household-scoped-unique-constraints.md): `household_invites.token_hash` và `push_subscriptions.endpoint`).
 - Tiền lưu `BIGINT` theo đơn vị nhỏ nhất của tiền tệ (VND không có phần lẻ). Không dùng float.
 - Dữ liệu người dùng tạo ra thì lưu trữ bằng `archived_at` thay vì xóa, để lịch sử không bị gãy.
 - Có `created_at`, `updated_at` và `created_by` ở các bảng chính.
@@ -274,12 +274,12 @@ GitHub Pages miễn phí và host được PWA này, vì app là web tĩnh còn 
 ### Supabase
 - 2 project free: `staging` và `production`.
 - Project free bị tạm dừng sau 1 tuần không hoạt động ([Supabase pricing](https://supabase.com/pricing)). Production có người nhà dùng hằng ngày nên không bị. Staging bị dừng cũng không sao, cần thì bật lại.
-- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: dump 3 file (`roles`, `schema`, `data` với `--data-only --use-copy`, kèm dữ liệu schema `auth`), mã hóa bằng `age`, chỉ lưu vào **Cloudflare R2** (giữ 30 bản hằng ngày và 12 bản hằng tháng; bỏ phương án artifact). Không sao lưu file ảnh Storage ở v1.0; thử khôi phục vào Supabase local ở M5 rồi mỗi quý một lần (xem [ADR 0036](./adr/0036-pham-vi-sao-luu.md) thay thế ADR 0022).
+- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: dump 3 file (`roles`, `schema`, `data` với `--data-only --use-copy`, kèm dữ liệu schema `auth`), mã hóa bằng `age`, chỉ lưu vào **Cloudflare R2** (giữ 30 bản hằng ngày và 12 bản hằng tháng; bỏ phương án artifact). Không sao lưu file ảnh Storage ở v1.0; thử khôi phục vào Supabase local ở M5 rồi mỗi quý một lần (xem [ADR 0036](./adr/0036-backup-scope.md) thay thế ADR 0022).
 
 ### Domain
 - GitHub Student Pack cho một domain `.me` miễn phí **năm đầu** qua Namecheap. Từ năm thứ hai trả giá thường, nên xem giá gia hạn trước khi chọn.
 - Cần domain riêng vì hai lý do. Resend chỉ gửi email đăng nhập từ domain đã xác minh. PWA gắn với domain: đổi domain sau khi người nhà đã cài thì ai cũng phải cài lại, đăng nhập lại, bật lại thông báo, và mất các thao tác đang chờ gửi.
-- Vì vậy cần **chốt domain trước khi đưa người nhà dùng**. Có thể chuyển DNS của domain sang Cloudflare (miễn phí) để quản lý chung một chỗ. Đã chốt mua `khonha.app` qua Cloudflare Registrar (dự phòng `khonha.me` nếu giá gia hạn năm 2 ổn); xem [ADR 0030](./adr/0030-ten-san-pham-va-domain.md).
+- Vì vậy cần **chốt domain trước khi đưa người nhà dùng**. Có thể chuyển DNS của domain sang Cloudflare (miễn phí) để quản lý chung một chỗ. Đã chốt mua `khonha.app` qua Cloudflare Registrar (dự phòng `khonha.me` nếu giá gia hạn năm 2 ổn); xem [ADR 0030](./adr/0030-product-name-and-domain.md).
 
 ### Quy trình CI/CD
 1. PR: lint, typecheck, Vitest, pgTAP trên Supabase local, Playwright, bản preview trên Cloudflare.
@@ -300,5 +300,5 @@ Các mốc dưới đây là thứ tự làm. Người nhà chỉ dùng sau mố
 | M5 Hoàn thiện | Xuất CSV, xóa tài khoản và nhà, chính sách quyền riêng tư, kiểm tra accessibility, test thật trên iPhone và Android, backup, chạy thử nội bộ vài tuần |
 
 ## 11. Các điểm đã chốt
-1. Tên sản phẩm chính thức là **Kho Nhà** (slug `khonha`), domain `khonha.app` — xem [ADR 0030](./adr/0030-ten-san-pham-va-domain.md).
-2. Không có món riêng tư trong v1.0; nhà là đơn vị tin cậy, người ở ghép tạo nhà riêng — xem [ADR 0031](./adr/0031-khong-co-mon-rieng-tu-v1.md).
+1. Tên sản phẩm chính thức là **Kho Nhà** (slug `khonha`), domain `khonha.app` — xem [ADR 0030](./adr/0030-product-name-and-domain.md).
+2. Không có món riêng tư trong v1.0; nhà là đơn vị tin cậy, người ở ghép tạo nhà riêng — xem [ADR 0031](./adr/0031-no-private-items-in-v1.md).

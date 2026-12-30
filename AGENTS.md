@@ -15,7 +15,7 @@ Read in this order before designing or editing anything:
 1. [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) — scope, roles, schema, security, weak-network behavior, stack, milestones.
 2. [`docs/DECISIONS.md`](docs/DECISIONS.md) — consolidated log of all accepted and superseded decisions.
 3. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system architecture, main data flows, and trust boundaries.
-4. [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (MADR-style, Vietnamese; statuses `Proposed`, `Accepted`, `Superseded`, `Deprecated`). See [`0000-template.md`](docs/adr/0000-template.md) and [`0001-ghi-lai-quyet-dinh-kien-truc.md`](docs/adr/0001-ghi-lai-quyet-dinh-kien-truc.md).
+4. [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (MADR-style, Vietnamese; statuses `Proposed`, `Accepted`, `Superseded`, `Deprecated`). See [`0000-template.md`](docs/adr/0000-template.md) and [`0001-record-architecture-decisions.md`](docs/adr/0001-record-architecture-decisions.md).
 5. [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — canonical domain vocabulary.
 6. [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) — resolved-question index, remaining user actions, and milestone verification checks.
 

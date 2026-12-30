@@ -30,4 +30,4 @@ Nêu dứt khoát giải pháp được chọn, cơ chế hoạt động và ph�
 ## Liên quan
 
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục liên quan)
-- ADR liên quan: [0001-ghi-lai-quyet-dinh-kien-truc.md](./0001-ghi-lai-quyet-dinh-kien-truc.md)
+- ADR liên quan: [0001-record-architecture-decisions.md](./0001-record-architecture-decisions.md)
