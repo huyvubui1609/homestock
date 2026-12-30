@@ -38,6 +38,7 @@ Khi có sự kiện thay đổi, client cập nhật hoặc invalidate query c�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
 - Dùng Supabase làm backend: [0003-dung-supabase-lam-backend.md](./0003-dung-supabase-lam-backend.md)
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
+- Bổ sung bởi: [ADR 0032](./0032-rang-buoc-unique-theo-nha.md), [ADR 0035](./0035-quy-tac-kho-mua-sam-va-thong-bao.md)
 
 ## Ghi chú triển khai
 

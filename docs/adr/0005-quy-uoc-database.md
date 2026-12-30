@@ -45,3 +45,4 @@ Database phải phục vụ hai yêu cầu chính: cho phép tạo dữ liệu k
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7)
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
 - Đột biến kho và giá trên lô: [0010-thay-doi-kho-qua-ham-postgres.md](./0010-thay-doi-kho-qua-ham-postgres.md)
+- Bổ sung bởi: [ADR 0032](./0032-rang-buoc-unique-theo-nha.md), [ADR 0037](./0037-xoa-tai-khoan-va-xoa-nha.md), [ADR 0038](./0038-cat-giam-pham-vi-v1.md)

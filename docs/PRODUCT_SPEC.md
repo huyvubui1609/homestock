@@ -1,6 +1,6 @@
 # Đặc tả sản phẩm: App quản lý đồ dùng gia đình
 
-Trạng thái: bản nháp v0.2 (sau khi chốt 4 câu hỏi). Tên sản phẩm tạm gọi là **Kho Nhà**.
+Trạng thái: bản nháp v0.3 (đã chốt toàn bộ quyết định sản phẩm và kỹ thuật; xem [DECISIONS.md](./DECISIONS.md)). Tên sản phẩm chính thức là **Kho Nhà** ([ADR 0030](./adr/0030-ten-san-pham-va-domain.md)).
 
 Xem thêm: [Mục lục ADR](./adr/README.md) và [Tổng quan kiến trúc](./ARCHITECTURE.md).
 
@@ -35,7 +35,7 @@ Món được phân loại theo 3 chiều độc lập: **danh mục** (loại g
 | Thêm, đánh dấu danh sách mua | ✓ | ✓ | ✓ | |
 | Quản lý danh mục, vị trí, người dùng đồ, cửa hàng | ✓ | ✓ | | |
 | Tạo, thu hồi lời mời; đổi vai trò, xóa thành viên (trừ owner) | ✓ | ✓ | | |
-| Đổi tên nhà, tiền tệ, múi giờ | ✓ | ✓ | | |
+| Đổi tên nhà, múi giờ | ✓ | ✓ | | |
 | Chuyển quyền owner, xóa nhà | ✓ | | | |
 
 Quy tắc:
@@ -56,7 +56,7 @@ Quy tắc:
 1. Nhập tên hiển thị.
 2. Chọn **Tạo nhà mới** hoặc **Tham gia bằng lời mời**.
 3. Tạo nhà mới là một wizard 5 bước, bước nào cũng bỏ qua được:
-   1. Tên nhà. Tiền tệ (mặc định VND) và múi giờ lấy tự động.
+   1. Tên nhà. Múi giờ lấy tự động (tiền tệ cố định VND ở v1.0, xem [ADR 0038](./adr/0038-cat-giam-pham-vi-v1.md)).
    2. Nhà bạn có gì: tick các nhóm (có em bé, thú cưng, có trang điểm...). Hệ thống sao chép bộ danh mục mẫu phù hợp vào nhà.
    3. Vị trí: tick từ mẫu (Bếp, Phòng tắm chính, Phòng tắm phụ, Phòng ngủ, Khu giặt, Tủ thuốc...) và thêm tùy ý.
    4. Người dùng đồ: Ba, Mẹ, Bé... chọn loại người lớn, trẻ em, em bé, thú cưng.
@@ -147,14 +147,14 @@ Quy tắc:
 ## 7. Thiết kế database (PostgreSQL trên Supabase)
 
 Quy ước chung:
-- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này (trừ các ràng buộc unique kỹ thuật đã ghi ở [ADR 0004](./adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md): `token_hash`, `client_op_id`, hoặc `item_id` trên mục mua sắm đang mở).
+- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này (ngoại lệ duy nhất sau [ADR 0032](./adr/0032-rang-buoc-unique-theo-nha.md): `household_invites.token_hash` và `push_subscriptions.endpoint`).
 - Tiền lưu `BIGINT` theo đơn vị nhỏ nhất của tiền tệ (VND không có phần lẻ). Không dùng float.
 - Dữ liệu người dùng tạo ra thì lưu trữ bằng `archived_at` thay vì xóa, để lịch sử không bị gãy.
 - Có `created_at`, `updated_at` và `created_by` ở các bảng chính.
 
 ```text
 -- Danh tính và nhà
-profiles             id (= auth.users.id), display_name, avatar_path, locale, last_household_id
+profiles             id (= auth.users.id), display_name, locale, last_household_id   -- bỏ avatar_path ở v1.0 (ADR 0038)
 households           id, name, currency CHAR(3) default 'VND', timezone default 'Asia/Ho_Chi_Minh',
                      digest_hour SMALLINT default 8, created_by, deleted_at
 household_members    household_id, user_id, role (owner|admin|member|viewer), joined_at
@@ -181,10 +181,11 @@ items                id, household_id, category_id, location_id NULL, name,
                      unit_label,                                            -- 'chai', 'gói'
                      quantity INT >= 0,                                     -- = tổng lô, chỉ RPC được ghi
                      min_quantity INT NULL, restock_to INT NULL,
+                     check: restock_to is null or restock_to > min_quantity  -- ADR 0035
                      track_expiry BOOL, pao_days INT NULL,
                      barcode NULL, image_path NULL, note,
                      version INT, archived_at
-                     unique (household_id, barcode) where barcode is not null
+                     unique (household_id, barcode) where barcode is not null and archived_at is null  -- ADR 0032
 item_persons         item_id, person_id, household_id          -- không có dòng = cả nhà
 stock_lots           id, household_id, item_id, quantity INT >= 0,
                      expiry_date NULL, opened_at NULL,
@@ -195,7 +196,8 @@ stock_lots           id, household_id, item_id, quantity INT >= 0,
 stock_movements      id, household_id, item_id, lot_id NULL,
                      type (purchase|consume|open|discard|adjust|undo),
                      delta INT, reason NULL, reverts_id NULL,
-                     client_op_id UUID UNIQUE, occurred_at, created_by
+                     client_op_id UUID, occurred_at, created_by
+                     unique (household_id, client_op_id)  -- ADR 0032
                      index (household_id, item_id, occurred_at desc)
 purchases            id, household_id, store_id NULL, total_paid BIGINT NULL, purchased_at, created_by
 
@@ -204,14 +206,15 @@ shopping_list_items  id, household_id, item_id NULL, text NULL, quantity INT,
                      source (auto|manual), status (open|bought|dismissed),
                      added_by, resolved_by, resolved_at
                      check: item_id hoặc text phải có
-                     unique (item_id) where status = 'open'
+                     unique (household_id, item_id) where status = 'open'  -- ADR 0032
 
 -- Thông báo
 push_subscriptions   id, user_id, endpoint UNIQUE, p256dh, auth, user_agent, last_used_at
 notification_prefs   user_id, household_id, expiry_soon BOOL, expired BOOL, low_stock BOOL,
                      expiry_days_before INT default 7
                      PK (user_id, household_id)
-notification_log     id, household_id, user_id, kind, ref_id, sent_on   -- unique để không gửi trùng
+notification_log     id, household_id, user_id, kind, ref_id, sent_on
+                     unique (user_id, kind, ref_id)  -- ADR 0035; sent_on chỉ để ghi nhận
 ```
 
 ### Lý do của các lựa chọn chính
@@ -271,12 +274,12 @@ GitHub Pages miễn phí và host được PWA này, vì app là web tĩnh còn 
 ### Supabase
 - 2 project free: `staging` và `production`.
 - Project free bị tạm dừng sau 1 tuần không hoạt động ([Supabase pricing](https://supabase.com/pricing)). Production có người nhà dùng hằng ngày nên không bị. Staging bị dừng cũng không sao, cần thì bật lại.
-- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: `supabase db dump`, mã hóa bằng `age`, lưu vào Cloudflare R2 (free 10 GB) hoặc artifact. Lưu ý: mặc định `supabase db dump` chỉ xuất schema (cần `--data-only` để xuất dữ liệu), bỏ qua các schema Supabase quản lý (`auth`, `storage`, `realtime`) và không chứa file ảnh nhị phân trong Storage (xem [SEC-06](./reviews/2026-12-30-supabase-security-review.md#sec-06) và [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md)).
+- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: dump 3 file (`roles`, `schema`, `data` với `--data-only --use-copy`, kèm dữ liệu schema `auth`), mã hóa bằng `age`, chỉ lưu vào **Cloudflare R2** (giữ 30 bản hằng ngày và 12 bản hằng tháng; bỏ phương án artifact). Không sao lưu file ảnh Storage ở v1.0; thử khôi phục vào Supabase local ở M5 rồi mỗi quý một lần (xem [ADR 0036](./adr/0036-pham-vi-sao-luu.md) thay thế ADR 0022).
 
 ### Domain
 - GitHub Student Pack cho một domain `.me` miễn phí **năm đầu** qua Namecheap. Từ năm thứ hai trả giá thường, nên xem giá gia hạn trước khi chọn.
 - Cần domain riêng vì hai lý do. Resend chỉ gửi email đăng nhập từ domain đã xác minh. PWA gắn với domain: đổi domain sau khi người nhà đã cài thì ai cũng phải cài lại, đăng nhập lại, bật lại thông báo, và mất các thao tác đang chờ gửi.
-- Vì vậy cần **chốt domain trước khi đưa người nhà dùng**. Có thể chuyển DNS của domain sang Cloudflare (miễn phí) để quản lý chung một chỗ.
+- Vì vậy cần **chốt domain trước khi đưa người nhà dùng**. Có thể chuyển DNS của domain sang Cloudflare (miễn phí) để quản lý chung một chỗ. Đã chốt mua `khonha.app` qua Cloudflare Registrar (dự phòng `khonha.me` nếu giá gia hạn năm 2 ổn); xem [ADR 0030](./adr/0030-ten-san-pham-va-domain.md).
 
 ### Quy trình CI/CD
 1. PR: lint, typecheck, Vitest, pgTAP trên Supabase local, Playwright, bản preview trên Cloudflare.
@@ -296,6 +299,6 @@ Các mốc dưới đây là thứ tự làm. Người nhà chỉ dùng sau mố
 | M4 Nhắc nhở và thống kê | Trang Cần chú ý, web push hằng ngày, thống kê chi tiêu |
 | M5 Hoàn thiện | Xuất CSV, xóa tài khoản và nhà, chính sách quyền riêng tư, kiểm tra accessibility, test thật trên iPhone và Android, backup, chạy thử nội bộ vài tuần |
 
-## 11. Còn cần chốt
-1. Tên sản phẩm và domain.
-2. Có cần món riêng tư chỉ một người thấy không (ví dụ khi ở ghép)? Hiện tại mọi thành viên trong nhà thấy mọi món.
+## 11. Các điểm đã chốt
+1. Tên sản phẩm chính thức là **Kho Nhà** (slug `khonha`), domain `khonha.app` — xem [ADR 0030](./adr/0030-ten-san-pham-va-domain.md).
+2. Không có món riêng tư trong v1.0; nhà là đơn vị tin cậy, người ở ghép tạo nhà riêng — xem [ADR 0031](./adr/0031-khong-co-mon-rieng-tu-v1.md).

@@ -46,6 +46,7 @@ Nhiều đồ dùng gia đình (sữa công thức, mỹ phẩm, thuốc) có c�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 1, 2, 5, 7)
 - Đột biến kho qua hàm Postgres: [0010-thay-doi-kho-qua-ham-postgres.md](./0010-thay-doi-kho-qua-ham-postgres.md)
 - Thông báo web push: [0019-thong-bao-web-push-hang-ngay.md](./0019-thong-bao-web-push-hang-ngay.md)
+- Bổ sung bởi: [ADR 0035](./0035-quy-tac-kho-mua-sam-va-thong-bao.md)
 
 ## Ghi chú triển khai
 

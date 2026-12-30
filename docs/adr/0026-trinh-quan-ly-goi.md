@@ -1,7 +1,8 @@
 # 0026. Chọn trình quản lý gói JavaScript (`pnpm`)
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-30
+- **Ngày chấp nhận:** 2026-12-30
 
 ## Bối cảnh
 
@@ -9,9 +10,7 @@
 
 ## Quyết định
 
-*(Đề xuất — cần chốt ở đầu mốc M0)*
-
-Đề xuất sử dụng **`pnpm`** kèm file `pnpm-lock.yaml`, khóa phiên bản bằng trường `packageManager` trong `package.json`.
+Sử dụng **`pnpm`** kèm file `pnpm-lock.yaml`, khóa phiên bản bằng trường `packageManager` trong `package.json` (quản lý qua Corepack).
 
 ## Các phương án đã cân nhắc
 

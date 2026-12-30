@@ -40,6 +40,7 @@ Xử lý và lưu trữ ảnh theo các quy tắc sau:
 
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7)
 - Multi-tenancy và RLS: [0004-mo-hinh-da-nha-va-phan-quyen-rls.md](./0004-mo-hinh-da-nha-va-phan-quyen-rls.md)
+- Bổ sung bởi: [ADR 0036](./0036-pham-vi-sao-luu.md), [ADR 0037](./0037-xoa-tai-khoan-va-xoa-nha.md)
 
 ## Ghi chú triển khai
 

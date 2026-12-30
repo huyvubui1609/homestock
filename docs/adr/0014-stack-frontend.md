@@ -44,3 +44,4 @@ Chốt bộ công nghệ frontend:
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
 - Đóng gói PWA: [0015-dong-goi-pwa-inject-manifest.md](./0015-dong-goi-pwa-inject-manifest.md)
 - Hosting Cloudflare Pages: [0020-hosting-cloudflare-pages.md](./0020-hosting-cloudflare-pages.md)
+- Bổ sung bởi: [ADR 0040](./0040-phan-vai-skill-ui-va-nguyen-tac-thiet-ke.md)

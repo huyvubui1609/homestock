@@ -1,11 +1,11 @@
 # AGENTS.md — Kho Nhà
 
-> Agent-facing operating rules for **Kho Nhà** (tentative name), a household inventory PWA.
+> Agent-facing operating rules for **Kho Nhà** (slug `khonha`), a household inventory PWA.
 > Planned stack: TypeScript (strict), React, Vite, Tailwind CSS, shadcn/ui, TanStack Router/Query, React Hook Form + Zod, i18next, `vite-plugin-pwa` (`injectManifest`), and Supabase (Postgres, Auth, RLS, Storage, Realtime, Edge Functions, `pg_cron`), hosted on Cloudflare Pages.
 
 ## Status
 
-Documentation only. No application code, `package.json`, or Supabase project exists yet.
+Documentation only. All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). No application code, `package.json`, or Supabase project exists yet.
 Next milestone: **M0 (Foundation)** per `docs/PRODUCT_SPEC.md` section 10.
 
 ## Sources of Truth & Reading Order
@@ -13,10 +13,11 @@ Next milestone: **M0 (Foundation)** per `docs/PRODUCT_SPEC.md` section 10.
 Read in this order before designing or editing anything:
 
 1. [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) — scope, roles, schema, security, weak-network behavior, stack, milestones.
-2. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system architecture, main data flows, and trust boundaries.
-3. [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (MADR-style, Vietnamese; statuses `Proposed`, `Accepted`, `Superseded`, `Deprecated`). See [`0000-template.md`](docs/adr/0000-template.md) and [`0001-ghi-lai-quyet-dinh-kien-truc.md`](docs/adr/0001-ghi-lai-quyet-dinh-kien-truc.md).
-4. [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — canonical domain vocabulary.
-5. [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) — unresolved product and technical decisions.
+2. [`docs/DECISIONS.md`](docs/DECISIONS.md) — consolidated log of all accepted and superseded decisions.
+3. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system architecture, main data flows, and trust boundaries.
+4. [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (MADR-style, Vietnamese; statuses `Proposed`, `Accepted`, `Superseded`, `Deprecated`). See [`0000-template.md`](docs/adr/0000-template.md) and [`0001-ghi-lai-quyet-dinh-kien-truc.md`](docs/adr/0001-ghi-lai-quyet-dinh-kien-truc.md).
+5. [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — canonical domain vocabulary.
+6. [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) — resolved-question index, remaining user actions, and milestone verification checks.
 
 If code and docs disagree, **stop and ask**. Do not silently pick one side.
 If a rule in this file conflicts with the current task, flag it and get sign-off before breaking it.
@@ -30,6 +31,7 @@ Create a new ADR under `docs/adr/NNNN-<slug>.md` before implementing:
 - Any decision that is hard to reverse.
 
 Never edit an `Accepted` ADR's decision. Write a new ADR and mark the old one `Superseded`.
+Whenever a decision is added or superseded, update [`docs/DECISIONS.md`](docs/DECISIONS.md) in the same change.
 
 ## Workflow Rules
 
@@ -62,12 +64,15 @@ If a skill is unavailable in your environment, say so in your reply and follow t
 - **`security-audit`**: Run in guidance mode on changes touching non-database trust boundaries (auth/OTP/OAuth flows, invite tokens, rate limits, CSP/`_headers`, service worker and Web Push, Edge Function HTTP handlers and webhooks, client bundle secret exposure, and new dependencies). Run the full 6-phase audit with report artifacts once before family rollout at the end of M5, and whenever explicitly requested. Do not duplicate DB/RLS checks owned by `supabase-security-audit`.
 
 ### UI and Design
-- **`hallmark`**: Use for new pages, app screens, or standalone components built from scratch (initial visual direction, hard Floor, and `sloplint --render` sweep). Never use it on an existing design unless the user names Hallmark (`redesign <path>`, `audit <path>`). If `DESIGN.md` exists, defer to it instead of dealing a new theme.
-- **`impeccable`**: Own product and design records (`init` -> `PRODUCT.md`, `document` -> `DESIGN.md`), task shaping (`shape`), and all evaluation or refinement of existing UI (`critique`, `audit`, `polish`, `harden`, `clarify`, `adapt`, `animate`, `bolder`, `quieter`, `distill`, `optimize`). Skip its `new-work` visual-world selection when `hallmark` sets direction.
-- **`ui-ux-pro-max`**: Query domain UX outcomes (accessibility, touch, responsive, forms, navigation, icons) and stack guidance (`react`, `html-tailwind`, `shadcn`). Do not run `--design-system` to overwrite a locked `DESIGN.md` or `hallmark` theme.
-- **`design-system`**: Use only in M0 (or when changing token architecture) to structure three-layer CSS tokens (primitive -> semantic -> component), component state matrices, and hardcoded-value checks. Skip its slide-generation features.
-- **`ui-styling`**: Use when implementing or refactoring React UI with shadcn/ui (Radix), Tailwind CSS utilities, mobile-first layouts, dark mode, or ARIA wiring.
-- **Typical new screen order:** `impeccable` `shape` (when scope is unclear) -> `ui-ux-pro-max` (targeted `--domain ux` / `--stack` rules) -> `hallmark` (greenfield direction and `sloplint --render`, or follow existing `DESIGN.md`) -> `ui-styling` (React/Tailwind/shadcn implementation) -> `impeccable` (`harden`, `polish`, `critique`, `audit`; then `document` to update `DESIGN.md` if tokens changed).
+Use all five UI skills together; do not drop any. Each skill owns its strength (see ADR 0040):
+- **`impeccable`**: Own `PRODUCT.md` (`init`), screen scoping (`shape`), and review/refinement of existing UI (`critique`, `audit`, `harden`, `clarify`, `adapt`, `polish`, etc.). Generate `.impeccable/design.json` from `DESIGN.md` and update only the "Tokens and components" section of `DESIGN.md` via `document`.
+- **`ui-ux-pro-max`**: Rule library for UX (accessibility, touch, forms, navigation, responsive) and stack guidance (`react`, `shadcn`, `html-tailwind`) consulted for every screen. Run `--design-system` once in M0 as research input saved to `docs/design/research/`; it feeds `hallmark` and does not define official tokens.
+- **`hallmark`**: Set initial design direction in M0 from `PRODUCT.md` and `docs/design/research/`; own the "Direction" section of `DESIGN.md`; enforce its hard Floor and run `sloplint --render` for each new screen. Never use it on an existing design unless explicitly named (`redesign <path>`, `audit <path>`). Keep its CSS stamp comment in source (minifier strips it from release builds).
+- **`design-system`**: Structure three-layer CSS tokens (primitive -> semantic -> component) in `src/styles/tokens.css` mapped into Tailwind `@theme`, component state matrices, and the CI hardcoded-value check (`validate-tokens`). Skip slide generation.
+- **`ui-styling`**: Implement React components with shadcn/ui (Radix) + Tailwind CSS utilities, mobile-first layouts, and ARIA wiring.
+- **Single `DESIGN.md` ownership:** Split `DESIGN.md` into two sections — "Direction" (owned by `hallmark`) and "Tokens and components" (structured by `design-system`, updated by `impeccable` `document`). Each skill edits only its own section; no skill overwrites the whole file.
+- **Conflict rule:** When two skills disagree, the stricter standard wins. Standards in `AGENTS.md` are the floor; skills may raise them, never lower them.
+- **Order for a new screen:** `impeccable shape` -> `ui-ux-pro-max` (UX/stack rules) -> `hallmark` (direction, or follow existing `DESIGN.md`) -> `design-system` (tokens, state matrices) -> `ui-styling` (implementation) -> `hallmark sloplint --render` + `impeccable critique/audit/harden/polish` -> `impeccable document` (update the tokens section of `DESIGN.md`).
 
 ## Project Invariants
 
@@ -76,7 +81,7 @@ Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
 - **RLS everywhere:** Enable Row Level Security on every table. Every household-owned table includes `household_id` with an index leading with `household_id`.
 - **Role checks via `has_role`:** Check household permissions (`owner`, `admin`, `member`, `viewer`) through `has_role(household_id, min_role)` (`SECURITY DEFINER`, empty `search_path`).
 - **Stock mutations via RPC only:** Change stock only through the `stock_*` Postgres functions (`stock_purchase`, `stock_consume`, `stock_open`, `stock_discard`, `stock_adjust`, `stock_undo`). Never `UPDATE items.quantity` directly from client code.
-- **Idempotent movements:** Every stock movement carries a client-generated UUID `client_op_id` with a unique constraint on the server.
+- **Idempotent movements:** Every stock movement carries a client-generated UUID `client_op_id` with a `UNIQUE (household_id, client_op_id)` constraint on the server.
 - **Delta operations:** Send stock changes as deltas (consume 1, purchase 2), never absolute sets.
 - **Money as integers:** Store money as `BIGINT` minor units (e.g., VND). Never use floating-point numbers.
 - **UUID primary keys:** Use `UUID` for primary keys (supports offline/queued creation).

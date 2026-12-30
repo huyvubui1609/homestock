@@ -54,6 +54,7 @@ Các quy tắc dữ liệu liên quan:
 - Multi-tenancy và RLS: [0004-mo-hinh-da-nha-va-phan-quyen-rls.md](./0004-mo-hinh-da-nha-va-phan-quyen-rls.md)
 - Quản lý lô và hạn sử dụng: [0009-quan-ly-lo-va-han-su-dung.md](./0009-quan-ly-lo-va-han-su-dung.md)
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
+- Bổ sung bởi: [ADR 0032](./0032-rang-buoc-unique-theo-nha.md), [ADR 0034](./0034-bao-ve-cot-items-bang-column-grant.md), [ADR 0035](./0035-quy-tac-kho-mua-sam-va-thong-bao.md)
 
 ## Ghi chú triển khai
 

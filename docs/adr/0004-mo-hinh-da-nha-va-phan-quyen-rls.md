@@ -52,6 +52,7 @@ Kho Nhà phục vụ gia đình mình trước nhưng kiến trúc phải sẵn 
 - Lời mời: [0013-co-che-loi-moi-bang-hash-token.md](./0013-co-che-loi-moi-bang-hash-token.md)
 - Storage ảnh: [0017-xu-ly-va-luu-tru-anh-san-pham.md](./0017-xu-ly-va-luu-tru-anh-san-pham.md)
 - Kiểm thử pgTAP: [0023-chien-luoc-kiem-thu.md](./0023-chien-luoc-kiem-thu.md)
+- Bổ sung bởi: [ADR 0031](./0031-khong-co-mon-rieng-tu-v1.md), [ADR 0032](./0032-rang-buoc-unique-theo-nha.md), [ADR 0033](./0033-quyen-admin-va-gioi-han-loi-moi.md), [ADR 0034](./0034-bao-ve-cot-items-bang-column-grant.md), [ADR 0037](./0037-xoa-tai-khoan-va-xoa-nha.md)
 
 ## Ghi chú triển khai
 

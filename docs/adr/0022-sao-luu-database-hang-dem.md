@@ -1,6 +1,6 @@
 # 0022. Sao lưu database hằng đêm bằng `supabase db dump` và mã hóa `age`
 
-- **Trạng thái:** Accepted
+- **Trạng thái:** Superseded by [0036](./0036-pham-vi-sao-luu.md)
 - **Ngày:** 2026-12-30
 
 ## Bối cảnh

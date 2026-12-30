@@ -42,3 +42,4 @@ Trước khi chọn đuôi domain:
 - Xác thực OTP qua Resend: [0012-xac-thuc-otp-va-google.md](./0012-xac-thuc-otp-va-google.md)
 - Hosting Cloudflare Pages: [0020-hosting-cloudflare-pages.md](./0020-hosting-cloudflare-pages.md)
 - Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Bổ sung bởi: [ADR 0030](./0030-ten-san-pham-va-domain.md)

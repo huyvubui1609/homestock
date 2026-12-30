@@ -1,7 +1,8 @@
 # 0028. Chọn công cụ lint và format (ESLint + Prettier)
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-30
+- **Ngày chấp nhận:** 2026-12-30
 
 ## Bối cảnh
 
@@ -9,9 +10,7 @@ Quy trình CI cho mỗi PR yêu cầu bước kiểm tra lint và định dạng
 
 ## Quyết định
 
-*(Đề xuất — cần chốt ở đầu mốc M0)*
-
-Đề xuất sử dụng **ESLint** (flat config) kết hợp **Prettier** để kiểm tra tĩnh và định dạng mã nguồn JavaScript/TypeScript/CSS. Cấu hình chạy trong script `lint` và `format:check` của CI.
+Sử dụng **ESLint** (flat config) kết hợp **Prettier** để kiểm tra tĩnh và định dạng mã nguồn JavaScript/TypeScript/CSS. Cấu hình chạy trong script `lint` và `format:check` của CI. Lý do giữ ESLint thay vì Biome: dự án cần bộ plugin `react-hooks`, `jsx-a11y` và `@tanstack/eslint-plugin-query`.
 
 ## Các phương án đã cân nhắc
 

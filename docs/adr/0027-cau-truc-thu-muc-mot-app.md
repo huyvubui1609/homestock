@@ -1,7 +1,8 @@
 # 0027. Bố cục repository một ứng dụng (single app) thay vì monorepo
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-30
+- **Ngày chấp nhận:** 2026-12-30
 
 ## Bối cảnh
 
@@ -9,12 +10,10 @@ Dự án chỉ có một frontend PWA duy nhất (React + Vite) và một thư m
 
 ## Quyết định
 
-*(Đề xuất — cần chốt ở đầu mốc M0)*
-
-Dùng bố cục **một ứng dụng đơn (single app)** ở gốc repo:
+Dùng bố cục **một ứng dụng đơn (single app)** ở gốc repo (`src/` + `supabase/` + `tests/`):
 - `src/`: mã nguồn React + TypeScript, service worker, i18n, schema Zod và type Supabase sinh tự động.
 - `supabase/`: migrations SQL, seed mẫu, Edge Functions (Deno) và test pgTAP.
-- `tests/` (hoặc `e2e/`): kiểm thử Playwright.
+- `tests/`: kiểm thử Playwright.
 - `docs/`: tài liệu và ADR.
 
 Không dùng monorepo (Turborepo, Nx hoặc pnpm workspaces) ở v1.0.

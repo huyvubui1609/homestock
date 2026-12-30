@@ -27,14 +27,25 @@ Các quyết định kỹ thuật của Kho Nhà được ghi lại theo quy đ�
 | 0019 | [Thông báo web push tổng hợp hằng ngày qua `pg_cron` và Edge Function](./0019-thong-bao-web-push-hang-ngay.md) | Accepted | 2026-12-30 |
 | 0020 | [Host frontend trên Cloudflare Pages thay vì GitHub Pages](./0020-hosting-cloudflare-pages.md) | Accepted | 2026-12-30 |
 | 0021 | [Tách môi trường staging/production và quy trình CI/CD](./0021-moi-truong-va-quy-trinh-cicd.md) | Accepted | 2026-12-30 |
-| 0022 | [Sao lưu database hằng đêm bằng `supabase db dump` và mã hóa `age`](./0022-sao-luu-database-hang-dem.md) | Accepted | 2026-12-30 |
+| 0022 | [Sao lưu database hằng đêm bằng `supabase db dump` và mã hóa `age`](./0022-sao-luu-database-hang-dem.md) | Superseded by [0036](./0036-pham-vi-sao-luu.md) | 2026-12-30 |
 | 0023 | [Chiến lược kiểm thử đa tầng (Vitest, Playwright, pgTAP)](./0023-chien-luoc-kiem-thu.md) | Accepted | 2026-12-30 |
 | 0024 | [Giám sát lỗi runtime bằng Sentry gói free](./0024-giam-sat-loi-voi-sentry.md) | Accepted | 2026-12-30 |
 | 0025 | [Bắt buộc chốt domain riêng trước khi đưa người nhà dùng](./0025-yeu-cau-domain-rieng.md) | Accepted | 2026-12-30 |
-| 0026 | [Chọn trình quản lý gói JavaScript (`pnpm`)](./0026-trinh-quan-ly-goi.md) | Proposed | 2026-12-30 |
-| 0027 | [Bố cục repository một ứng dụng (single app) thay vì monorepo](./0027-cau-truc-thu-muc-mot-app.md) | Proposed | 2026-12-30 |
-| 0028 | [Chọn công cụ lint và format (ESLint + Prettier)](./0028-cong-cu-lint-va-format.md) | Proposed | 2026-12-30 |
-| 0029 | [Ghim phiên bản Node.js LTS cho phát triển và CI](./0029-phien-ban-node-js.md) | Proposed | 2026-12-30 |
+| 0026 | [Chọn trình quản lý gói JavaScript (`pnpm`)](./0026-trinh-quan-ly-goi.md) | Accepted | 2026-12-30 |
+| 0027 | [Bố cục repository một ứng dụng (single app) thay vì monorepo](./0027-cau-truc-thu-muc-mot-app.md) | Accepted | 2026-12-30 |
+| 0028 | [Chọn công cụ lint và format (ESLint + Prettier)](./0028-cong-cu-lint-va-format.md) | Accepted | 2026-12-30 |
+| 0029 | [Ghim phiên bản Node.js LTS cho phát triển và CI](./0029-phien-ban-node-js.md) | Accepted | 2026-12-30 |
+| 0030 | [Chốt tên sản phẩm Kho Nhà và domain `khonha.app`](./0030-ten-san-pham-va-domain.md) | Accepted | 2026-12-30 |
+| 0031 | [Không hỗ trợ món riêng tư trong v1.0](./0031-khong-co-mon-rieng-tu-v1.md) | Accepted | 2026-12-30 |
+| 0032 | [Phạm vi ràng buộc `UNIQUE` theo nhà](./0032-rang-buoc-unique-theo-nha.md) | Accepted | 2026-12-30 |
+| 0033 | [Quyền `admin`, khóa đồng thời và rate limit lời mời trong Postgres](./0033-quyen-admin-va-gioi-han-loi-moi.md) | Accepted | 2026-12-30 |
+| 0034 | [Bảo vệ cột nhạy cảm của `items` bằng column-level GRANT](./0034-bao-ve-cot-items-bang-column-grant.md) | Accepted | 2026-12-30 |
+| 0035 | [Quy tắc chi tiết cho kho, mua sắm, snapshot và thông báo](./0035-quy-tac-kho-mua-sam-va-thong-bao.md) | Accepted | 2026-12-30 |
+| 0036 | [Phạm vi sao lưu database hằng đêm lên Cloudflare R2](./0036-pham-vi-sao-luu.md) | Accepted | 2026-12-30 |
+| 0037 | [Cơ chế xóa nhà và xóa tài khoản](./0037-xoa-tai-khoan-va-xoa-nha.md) | Accepted | 2026-12-30 |
+| 0038 | [Cắt giảm phạm vi v1.0 (`avatar_path` và đa tiền tệ)](./0038-cat-giam-pham-vi-v1.md) | Accepted | 2026-12-30 |
+| 0039 | [Lưu trữ bền vững trên trình duyệt cho hàng đợi chờ gửi](./0039-luu-tru-ben-vung-tren-trinh-duyet.md) | Accepted | 2026-12-30 |
+| 0040 | [Phân vai 5 skill UI và nguyên tắc thiết kế v1.0](./0040-phan-vai-skill-ui-va-nguyen-tac-thiet-ke.md) | Accepted | 2026-12-30 |
 
 ## Cách thêm ADR mới
 

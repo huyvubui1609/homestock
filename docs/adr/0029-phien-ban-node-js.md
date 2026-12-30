@@ -1,7 +1,8 @@
 # 0029. Ghim phiên bản Node.js LTS cho phát triển và CI
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-30
+- **Ngày chấp nhận:** 2026-12-30
 
 ## Bối cảnh
 
@@ -9,9 +10,7 @@ Vite, Vitest, Playwright, ESLint và quá trình build trên Cloudflare Pages đ
 
 ## Quyết định
 
-*(Đề xuất — cần chốt ở đầu mốc M0)*
-
-Ghim **một phiên bản Node.js Active LTS** thống nhất (kiểm tra phiên bản LTS hiện hành tại thời điểm khởi tạo M0, ưu tiên nhánh LTS chính như Node 22 LTS hoặc LTS mới hơn tương thích Vite/Playwright) ở cả 3 nơi:
+Ghim **bản Node.js Active LTS tại thời điểm làm M0** (dự kiến Node 26, xem [Node.js Previous Releases](https://nodejs.org/en/about/previous-releases)). Ở M0 kiểm tra Vite, Supabase CLI, Playwright và Cloudflare Pages build chạy được trên bản đó; nếu không tương thích thì dùng **Node 24 LTS**. Ghim thống nhất ở cả 3 nơi:
 - File `.nvmrc` ở gốc repo (và/hoặc `.node-version` để Cloudflare Pages đọc trực tiếp).
 - Trường `engines.node` trong `package.json`.
 - Tham số `node-version-file` trong workflow GitHub Actions.

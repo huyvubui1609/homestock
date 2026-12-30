@@ -16,10 +16,10 @@ Quy ước: tài liệu sản phẩm và giao diện dùng thuật ngữ tiếng
 | Hóa đơn / Lần mua | `purchase` (`purchases`) | Nhóm các lô nhập trong cùng một lần đi chợ, lưu `store_id`, `purchased_at` và tổng tiền thực trả (`total_paid`). |
 | Danh sách mua sắm | `shopping list` (`shopping_list_items`) | Các món cần mua, gồm mục tự động (`source = 'auto'`) khi chạm ngưỡng và mục nhập tay (`source = 'manual'`). Đồng bộ realtime. |
 | Hạn dùng sau khi mở (PAO) | `pao_days` | Period After Opening: số ngày được dùng an toàn kể từ khi mở nắp bao bì (ví dụ sữa công thức 21 ngày, mascara 90 ngày). |
-| Hạn hiệu lực | `effective_expiry` | Ngày hết hạn thực tế của lô: `min(expiry_date, opened_at + pao_days)` (bỏ qua giá trị `NULL`). |
+| Hạn hiệu lực | `effective_expiry` | Ngày (`date`) hết hạn thực tế của lô: `min(expiry_date, (opened_at theo múi giờ nhà)::date + pao_days)` (bỏ qua giá trị `NULL`). |
 | Ngưỡng tối thiểu | `min_quantity` | Mức tồn kho để coi là "sắp hết hàng" và tự động thêm vào danh sách mua (khi `quantity <= min_quantity`). |
-| Mức mua bù | `restock_to` | Số lượng mục tiêu khi mua bổ sung. Số lượng tự động thêm vào danh sách mua là `restock_to - quantity`. |
-| Mã thao tác phía máy khách | `client_op_id` | UUID do client sinh cho mỗi thao tác kho; có ràng buộc `UNIQUE` trên `stock_movements` để gửi lại không bị thực thi hai lần. |
+| Mức mua bù | `restock_to` | Số lượng mục tiêu khi mua bổ sung (`restock_to IS NULL OR restock_to > min_quantity`). Nếu để trống, mức cần đạt là `min_quantity + 1`. |
+| Mã thao tác phía máy khách | `client_op_id` | UUID do client sinh cho mỗi thao tác kho; có ràng buộc `UNIQUE (household_id, client_op_id)` trên `stock_movements` để gửi lại không bị thực thi hai lần. |
 | Bản chụp dữ liệu nhà | `snapshot` (`get_household_snapshot`) | Một RPC tải toàn bộ dữ liệu hoạt động của nhà (món, lô, danh mục, vị trí, người, danh sách mua) khi mở app (~100–200 KB). |
 | Đơn vị bao bì | `unit_label` | Đơn vị đếm nguyên của món (chai, gói, hộp, tuýp). |
 | Dung tích / Quy cách | `size_value`, `size_unit` | Dung tích hoặc khối lượng của một bao bì (ví dụ `650`, `'ml'`), dùng để hiển thị và tính giá theo đơn vị, không dùng để trừ tồn kho lẻ. |

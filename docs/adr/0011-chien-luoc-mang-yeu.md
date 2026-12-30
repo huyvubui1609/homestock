@@ -48,6 +48,7 @@ Không làm offline hoàn toàn trong v1.0 (đưa vào danh sách "Để sau v1.
 - Đột biến kho qua hàm Postgres: [0010-thay-doi-kho-qua-ham-postgres.md](./0010-thay-doi-kho-qua-ham-postgres.md)
 - Đóng gói PWA: [0015-dong-goi-pwa-inject-manifest.md](./0015-dong-goi-pwa-inject-manifest.md)
 - Yêu cầu domain riêng: [0025-yeu-cau-domain-rieng.md](./0025-yeu-cau-domain-rieng.md)
+- Bổ sung bởi: [ADR 0032](./0032-rang-buoc-unique-theo-nha.md), [ADR 0034](./0034-bao-ve-cot-items-bang-column-grant.md), [ADR 0039](./0039-luu-tru-ben-vung-tren-trinh-duyet.md), [ADR 0040](./0040-phan-vai-skill-ui-va-nguyen-tac-thiet-ke.md)
 
 ## Ghi chú triển khai
 

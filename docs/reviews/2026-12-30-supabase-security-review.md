@@ -6,6 +6,8 @@
 - **Tải giả định:** Vài trăm nhà, mỗi nhà ~300 món và vài nghìn biến động/năm (~1–2 MB/năm/nhà), 2–6 thành viên/nhà thao tác đồng thời lúc đi chợ trên mạng yếu.
 - **Skill áp dụng:** `supabase`, `supabase-postgres-best-practices`, `supabase-security-audit`, `security-audit` (guidance mode), `ponytail-review`.
 
+> **Cập nhật xử lý (2026-12-30):** Toàn bộ phát hiện đã được chốt trong [DECISIONS.md](../DECISIONS.md): SEC-01 và phần unique của SEC-11 theo D-029 ([ADR 0032](../adr/0032-rang-buoc-unique-theo-nha.md)); SEC-06 theo D-069 ([ADR 0036](../adr/0036-pham-vi-sao-luu.md)); DB-02 theo D-040 ([ADR 0037](../adr/0037-xoa-tai-khoan-va-xoa-nha.md)); DB-03 theo D-027 ([ADR 0035](../adr/0035-quy-tac-kho-mua-sam-va-thong-bao.md)); phần iOS của SEC-11 theo D-054 ([ADR 0039](../adr/0039-luu-tru-ben-vung-tren-trinh-duyet.md)); SIMP-01 theo D-009, D-010, D-069 ([ADR 0038](../adr/0038-cat-giam-pham-vi-v1.md), [ADR 0036](../adr/0036-pham-vi-sao-luu.md)); các phát hiện còn lại (SEC-02 đến SEC-05, SEC-07 đến SEC-10, DB-01, DB-04 đến DB-06, PERF-01, PERF-02) được chấp nhận làm hướng dẫn triển khai (D-023, D-031, D-036 đến D-039, D-042, D-045, D-047 đến D-051, D-056).
+
 ## Phân loại xử lý
 
 - **(a)** Lỗi thực tế hoặc thiếu nhất quán giữa các tài liệu → sửa trực tiếp ngay.

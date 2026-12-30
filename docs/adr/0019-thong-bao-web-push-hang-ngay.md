@@ -42,6 +42,7 @@ Gửi thông báo dạng **bản tin tổng hợp (digest) mỗi ngày một l�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 5, 7)
 - PWA và giới hạn iOS: [0002-xay-dung-dang-pwa.md](./0002-xay-dung-dang-pwa.md)
 - Đóng gói PWA (`injectManifest`): [0015-dong-goi-pwa-inject-manifest.md](./0015-dong-goi-pwa-inject-manifest.md)
+- Bổ sung bởi: [ADR 0035](./0035-quy-tac-kho-mua-sam-va-thong-bao.md)
 
 ## Ghi chú triển khai
 
