@@ -7,25 +7,25 @@ import {
 } from '@/lib/csv-export';
 import type { Category, Item, Location, Purchase, Store } from '@/types/database';
 
-async function readBlobText(blob: unknown): Promise<string> {
-  const b = blob as Blob & { _buffer?: Buffer; text?: () => Promise<string> };
-  if (typeof b.text === 'function') {
-    return b.text();
+// Text decoding strips the BOM, so tests read raw bytes to assert it is present.
+async function readBlobBytes(blob: Blob | undefined): Promise<Uint8Array> {
+  if (!blob) {
+    throw new Error('createObjectURL was not called with a Blob.');
   }
-  if (b._buffer) {
-    return b._buffer.toString('utf-8');
+  if (typeof blob.arrayBuffer === 'function') {
+    return new Uint8Array(await blob.arrayBuffer());
   }
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<Uint8Array>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
     reader.onerror = () => reject(reader.error);
-    reader.readAsText(b);
+    reader.readAsArrayBuffer(blob);
   });
 }
 
 describe('CSV export', () => {
   it('adds a UTF-8 BOM and formats the inventory header', async () => {
-    const createObjectUrl = vi.fn(() => 'blob:test');
+    const createObjectUrl = vi.fn<(blob: Blob) => string>(() => 'blob:test');
     const revokeObjectUrl = vi.fn();
     vi.stubGlobal('URL', {
       createObjectURL: createObjectUrl,
@@ -48,16 +48,15 @@ describe('CSV export', () => {
     exportInventoryCsv([], [], [], []);
 
     expect(createObjectUrl).toHaveBeenCalledOnce();
-    const blob = createObjectUrl.mock.calls[0]?.[0];
-    expect(blob).toBeDefined();
-    const text = await readBlobText(blob);
-    expect(text.startsWith('\uFEFF')).toBe(true);
+    const bytes = await readBlobBytes(createObjectUrl.mock.calls[0]?.[0]);
+    expect(Array.from(bytes.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    const text = new TextDecoder().decode(bytes);
     expect(text).toContain('Tên món,Danh mục,Vị trí,Số lượng,Đơn vị');
     expect(click).toHaveBeenCalledOnce();
   });
 
   it('escapes commas, quotes, and newlines', async () => {
-    const createObjectUrl = vi.fn(() => 'blob:test');
+    const createObjectUrl = vi.fn<(blob: Blob) => string>(() => 'blob:test');
     vi.stubGlobal('URL', {
       createObjectURL: createObjectUrl,
       revokeObjectURL: vi.fn(),
@@ -122,9 +121,8 @@ describe('CSV export', () => {
     } satisfies Location;
 
     exportInventoryCsv([item], [], [category], [location]);
-    const blob = createObjectUrl.mock.calls[0]?.[0];
-    expect(blob).toBeDefined();
-    const text = await readBlobText(blob);
+    const bytes = await readBlobBytes(createObjectUrl.mock.calls[0]?.[0]);
+    const text = new TextDecoder().decode(bytes);
     expect(text).toContain('"Dầu gội, ""xịn""\nTúi"');
     expect(text).toContain('"ghi, chú"');
   });
