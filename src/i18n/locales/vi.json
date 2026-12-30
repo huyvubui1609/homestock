@@ -51,6 +51,17 @@
     "fabScan": "Quét",
     "comingSoonAction": "Tính năng \"{{action}}\" sẽ sẵn sàng ở giai đoạn tiếp theo."
   },
+  "sync": {
+    "status": {
+      "offlinePending": "Đang ngoại tuyến · {{count}} thay đổi chờ gửi",
+      "offlineViewing": "Đang ngoại tuyến (chế độ xem)",
+      "syncing": "Đang đồng bộ {{count}} thay đổi...",
+      "pending": "Có {{count}} thay đổi chờ gửi",
+      "stalePending": "Thay đổi đã chờ quá 24 giờ. Hãy kết nối để đồng bộ.",
+      "offlinePendingStale": "Đang ngoại tuyến · {{count}} thay đổi chờ gửi · đã chờ quá 24 giờ"
+    },
+    "queueSaved": "Đã lưu thay đổi vào hàng đợi ngoại tuyến"
+  },
   "barcode": {
     "title": "Quét mã vạch",
     "scanCode": "Quét mã vạch",

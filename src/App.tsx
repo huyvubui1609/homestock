@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   Outlet,
@@ -36,8 +36,10 @@ import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
 import { HouseholdProvider } from '@/context/household-context';
 import { UndoProvider } from '@/context/undo-context';
+import { OfflineSyncProvider } from '@/context/offline-sync-context';
 import { useHousehold } from '@/hooks/use-household';
 import { cn } from '@/lib/utils';
+import { requestPersistentStorage } from '@/lib/offline-queue';
 
 const queryClient = new QueryClient();
 
@@ -350,18 +352,24 @@ declare module '@tanstack/react-router' {
 export function App() {
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <HouseholdProvider>
-          <UndoRoot>
-            <RouterProvider
-              router={router}
-              context={{ notice, onNotice: setNotice }}
-            />
-          </UndoRoot>
-        </HouseholdProvider>
-      </AuthProvider>
+      <OfflineSyncProvider>
+        <AuthProvider>
+          <HouseholdProvider>
+            <UndoRoot>
+              <RouterProvider
+                router={router}
+                context={{ notice, onNotice: setNotice }}
+              />
+            </UndoRoot>
+          </HouseholdProvider>
+        </AuthProvider>
+      </OfflineSyncProvider>
     </QueryClientProvider>
   );
 }

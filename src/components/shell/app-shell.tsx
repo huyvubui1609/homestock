@@ -1,10 +1,8 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   AlertCircle,
   BarChart3,
-  Cloud,
-  CloudOff,
   Home,
   Package,
   Plus,
@@ -21,6 +19,7 @@ import { useHousehold } from '@/hooks/use-household';
 import { cn } from '@/lib/utils';
 import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
 import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
+import { SyncStatusBar } from '@/components/shell/sync-status-bar';
 
 const navItems = [
   {
@@ -52,19 +51,6 @@ const navItems = [
 
 const FAB_ROUTES = new Set(['/', '/inventory']);
 
-function subscribeOnlineStatus(callback: () => void): () => void {
-  window.addEventListener('online', callback);
-  window.addEventListener('offline', callback);
-  return () => {
-    window.removeEventListener('online', callback);
-    window.removeEventListener('offline', callback);
-  };
-}
-
-function getOnlineSnapshot(): boolean {
-  return typeof navigator === 'undefined' ? true : navigator.onLine;
-}
-
 interface AppShellProps {
   notice: string | null;
   onNotice: (message: string | null) => void;
@@ -86,14 +72,19 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const isOnline = useSyncExternalStore(
-    subscribeOnlineStatus,
-    getOnlineSnapshot,
-    () => true,
-  );
-  // shortcut: fixed 0 pending operations until IndexedDB mutation queue lands in M2 (ADR 0011).
-  const pendingCount = 0;
   const showFab = FAB_ROUTES.has(pathname) && households.length > 0;
+
+  useEffect(() => {
+    const handleOfflineNotice = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return;
+      if (event.detail === 'sync.queueSaved') {
+        onNotice(t('sync.queueSaved'));
+      }
+    };
+    window.addEventListener('homestock:notice', handleOfflineNotice);
+    return () =>
+      window.removeEventListener('homestock:notice', handleOfflineNotice);
+  }, [onNotice, t]);
 
   const handleDeferredAction = (actionLabel: string) => {
     onNotice(t('shell.comingSoonAction', { action: actionLabel }));
@@ -146,29 +137,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
         </nav>
 
         <div className="order-1 flex min-w-0 flex-1 flex-col lg:order-2">
-          <div
-            role="status"
-            aria-live="polite"
-            className={cn(
-              'border-b px-4 py-2 text-sm',
-              isOnline
-                ? 'border-pending-border bg-pending-soft text-pending-text'
-                : 'border-warning-border bg-warning-soft text-warning-text',
-            )}
-          >
-            <div className="mx-auto flex max-w-5xl items-center gap-2 lg:px-4">
-              {isOnline ? (
-                <Cloud className="size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <CloudOff className="size-4 shrink-0" aria-hidden="true" />
-              )}
-              <span className="tabular-nums">
-                {isOnline
-                  ? t('shell.pendingSync', { count: pendingCount })
-                  : t('shell.pendingSyncOffline', { count: pendingCount })}
-              </span>
-            </div>
-          </div>
+          <SyncStatusBar />
 
           {notice ? (
             <div
