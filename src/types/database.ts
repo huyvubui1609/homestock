@@ -857,8 +857,8 @@ export interface Database {
         Args: {
           p_household_id: string;
           p_item_id: string;
-          p_lot_id?: string | null;
           p_client_op_id: string;
+          p_lot_id?: string | null;
         };
         Returns: Database['public']['Tables']['stock_movements']['Row'];
       };

@@ -203,10 +203,10 @@ SELECT is(
 
 SELECT is(
   (SELECT public.stock_open(
-    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    '72000000-0000-4000-8000-000000000001',
-    '83000000-0000-4000-8000-000000000001',
-    '86000000-0000-4000-8000-000000000001'
+    p_household_id := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    p_item_id := '72000000-0000-4000-8000-000000000001',
+    p_client_op_id := '86000000-0000-4000-8000-000000000001',
+    p_lot_id := '83000000-0000-4000-8000-000000000001'
   )->>'delta')::integer,
   0,
   'stock_open records a zero-delta movement'

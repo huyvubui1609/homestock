@@ -570,8 +570,8 @@ $$;
 CREATE OR REPLACE FUNCTION public.stock_open(
   p_household_id uuid,
   p_item_id uuid,
-  p_lot_id uuid DEFAULT NULL,
-  p_client_op_id uuid
+  p_client_op_id uuid,
+  p_lot_id uuid DEFAULT NULL
 )
 RETURNS public.stock_movements
 LANGUAGE plpgsql

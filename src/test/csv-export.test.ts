@@ -9,7 +9,7 @@ import type { Category, Item, Location, Purchase, Store } from '@/types/database
 
 describe('CSV export', () => {
   it('adds a UTF-8 BOM and formats the inventory header', async () => {
-    const createObjectUrl = vi.fn(() => 'blob:test');
+    const createObjectUrl = vi.fn((_blob?: unknown) => 'blob:test');
     const revokeObjectUrl = vi.fn();
     vi.stubGlobal('URL', {
       createObjectURL: createObjectUrl,
@@ -32,7 +32,7 @@ describe('CSV export', () => {
     exportInventoryCsv([], [], [], []);
 
     expect(createObjectUrl).toHaveBeenCalledOnce();
-    const blob = createObjectUrl.mock.calls[0]?.[0] as Blob;
+    const blob = createObjectUrl.mock.calls[0]?.[0] as unknown as Blob;
     expect(blob).toBeInstanceOf(Blob);
     const text = await blob.text();
     expect(text.startsWith('\uFEFF')).toBe(true);
@@ -41,7 +41,7 @@ describe('CSV export', () => {
   });
 
   it('escapes commas, quotes, and newlines', async () => {
-    const createObjectUrl = vi.fn(() => 'blob:test');
+    const createObjectUrl = vi.fn((_blob?: unknown) => 'blob:test');
     vi.stubGlobal('URL', {
       createObjectURL: createObjectUrl,
       revokeObjectURL: vi.fn(),
@@ -106,7 +106,7 @@ describe('CSV export', () => {
     } satisfies Location;
 
     exportInventoryCsv([item], [], [category], [location]);
-    const blob = createObjectUrl.mock.calls[0]?.[0] as Blob;
+    const blob = createObjectUrl.mock.calls[0]?.[0] as unknown as Blob;
     expect(blob).toBeInstanceOf(Blob);
     const text = await blob.text();
     expect(text).toContain('"Dầu gội, ""xịn""\nTúi"');
@@ -119,7 +119,7 @@ describe('CSV export', () => {
   });
 
   it('exports shopping history with the required header', () => {
-    const createObjectUrl = vi.fn(() => 'blob:test');
+    const createObjectUrl = vi.fn((_blob?: unknown) => 'blob:test');
     vi.stubGlobal('URL', {
       createObjectURL: createObjectUrl,
       revokeObjectURL: vi.fn(),

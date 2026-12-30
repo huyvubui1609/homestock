@@ -5,7 +5,7 @@ import type {
   LocationRow,
   PersonRow,
 } from '@/lib/taxonomy-validation';
-import type { PersonKind } from '@/types/database';
+import type { Database, PersonKind } from '@/types/database';
 
 export const taxonomyKeys = {
   all: ['taxonomy'] as const,
@@ -108,7 +108,7 @@ export function useUpdateCategory() {
       icon?: string;
       sort_order?: number;
     }) => {
-      const updates: Partial<CategoryRow> = {};
+      const updates: Database['public']['Tables']['categories']['Update'] = {};
       if (name !== undefined) updates.name = name.trim();
       if (icon !== undefined) updates.icon = icon.trim();
       if (sort_order !== undefined) updates.sort_order = sort_order;
@@ -281,7 +281,7 @@ export function useUpdateLocation() {
       icon?: string;
       sort_order?: number;
     }) => {
-      const updates: Partial<LocationRow> = {};
+      const updates: Database['public']['Tables']['locations']['Update'] = {};
       if (name !== undefined) updates.name = name.trim();
       if (icon !== undefined) updates.icon = icon.trim();
       if (sort_order !== undefined) updates.sort_order = sort_order;
@@ -458,7 +458,7 @@ export function useUpdatePerson() {
       color?: string;
       linked_user_id?: string | null;
     }) => {
-      const updates: Partial<PersonRow> = {};
+      const updates: Database['public']['Tables']['persons']['Update'] = {};
       if (name !== undefined) updates.name = name.trim();
       if (kind !== undefined) updates.kind = kind;
       if (color !== undefined) updates.color = color.trim();

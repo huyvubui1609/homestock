@@ -63,7 +63,7 @@ export const personColorSchema = z
   .default('#64748b');
 
 export const personKindSchema = z.enum(['adult', 'child', 'baby', 'pet'], {
-  errorMap: () => ({ message: 'taxonomy.persons.errors.kindInvalid' }),
+  message: 'taxonomy.persons.errors.kindInvalid',
 });
 
 export const personFormSchema = z.object({
