@@ -333,7 +333,27 @@
     "title": "Thống kê",
     "emptyTitle": "Chưa có dữ liệu thống kê",
     "emptyDescription": "Chi tiêu theo tháng, danh mục và cửa hàng sẽ hiển thị khi có hóa đơn ghi nhận giá tiền.",
-    "emptyAction": "Xem kho đồ"
+    "emptyAction": "Xem kho đồ",
+    "emptyPurchaseTitle": "Chưa có chi tiêu ghi nhận",
+    "emptyPurchaseDescription": "Thêm giá tiền khi nhập kho để xem chi tiêu, danh mục và cửa hàng.",
+    "loadError": "Không thể tải dữ liệu thống kê.",
+    "timeRangeLabel": "Khoảng thời gian thống kê",
+    "timeRanges": {
+      "months": "{{count}} tháng"
+    },
+    "totalSpentThisMonth": "Tổng chi tiêu tháng này",
+    "averageMonthlySpending": "Trung bình mỗi tháng",
+    "monthlySpending": "Chi tiêu theo tháng",
+    "monthlyChartLabel": "Biểu đồ chi tiêu theo tháng",
+    "monthValue": "{{month}}: {{value}}",
+    "categorySpending": "Chi tiêu theo danh mục",
+    "storeSpending": "Chi tiêu theo cửa hàng",
+    "topConsumed": "Món tiêu thụ nhiều nhất",
+    "topDiscarded": "Món bỏ đi nhiều nhất",
+    "noCategoryData": "Chưa có dữ liệu theo danh mục.",
+    "noStoreData": "Chưa có dữ liệu theo cửa hàng.",
+    "noUsageData": "Chưa có dữ liệu sử dụng.",
+    "dataNote": "Lưu ý: Thống kê chỉ tính các lần mua có lưu lại giá tiền."
   },
   "household": {
     "title": "Nhà",

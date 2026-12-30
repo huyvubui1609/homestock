@@ -10,7 +10,6 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import {
-  BarChart3,
   FolderTree,
   Home,
   Loader2,
@@ -31,6 +30,7 @@ import { PersonManager } from '@/components/taxonomy/person-manager';
 import { InventoryView } from '@/components/inventory/inventory-view';
 import { ShoppingView } from '@/components/shopping/shopping-view';
 import { NeedsAttentionView } from '@/components/dashboard/needs-attention-view';
+import { StatisticsView } from '@/components/statistics/statistics-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
@@ -86,19 +86,7 @@ function ShoppingScreen() {
 }
 
 function StatsScreen() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  return (
-    <EmptyState
-      icon={BarChart3}
-      title={t('stats.emptyTitle')}
-      description={t('stats.emptyDescription')}
-      actionLabel={t('stats.emptyAction')}
-      onAction={() => {
-        void navigate({ to: '/inventory' });
-      }}
-    />
-  );
+  return <StatisticsView />;
 }
 
 type HouseholdSubTab = 'members' | 'categories' | 'locations' | 'persons';

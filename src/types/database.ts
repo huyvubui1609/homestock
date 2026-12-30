@@ -46,6 +46,42 @@ export type InviteAcceptResult =
       error: InviteAcceptErrorCode;
     };
 
+export interface MonthlySpendingStatistics {
+  month: string;
+  total: number;
+  purchases_count: number;
+}
+
+export interface CategorySpendingStatistics {
+  category_id: string;
+  category_name: string;
+  total: number;
+  percentage: number;
+}
+
+export interface StoreSpendingStatistics {
+  store_id: string;
+  store_name: string;
+  total: number;
+  percentage: number;
+}
+
+export interface ItemUsageStatistics {
+  item_id: string;
+  item_name: string;
+  unit_label: string;
+  total_quantity: number;
+}
+
+export interface HouseholdStatistics {
+  monthly_spending: MonthlySpendingStatistics[];
+  category_spending: CategorySpendingStatistics[];
+  store_spending: StoreSpendingStatistics[];
+  top_consumed: ItemUsageStatistics[];
+  top_discarded: ItemUsageStatistics[];
+  currency: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -875,6 +911,13 @@ export interface Database {
       get_needs_attention: {
         Args: {
           p_household_id: string;
+        };
+        Returns: Json;
+      };
+      get_household_statistics: {
+        Args: {
+          p_household_id: string;
+          p_months_back?: number;
         };
         Returns: Json;
       };
