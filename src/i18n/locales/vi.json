@@ -144,6 +144,112 @@
         "nameTooLong": "Tên nhà không được vượt quá 100 ký tự.",
         "generic": "Đã xảy ra lỗi khi tạo nhà. Vui lòng thử lại."
       }
+    },
+    "members": {
+      "title": "Thành viên",
+      "count": "{{count}} thành viên",
+      "youBadge": "(Bạn)",
+      "joinedDate": "Tham gia {{date}}",
+      "changeRole": "Đổi vai trò",
+      "changeRoleTitle": "Đổi vai trò thành viên",
+      "changeRoleDescription": "Chọn vai trò mới cho {{name}} trong nhà này.",
+      "selectNewRole": "Vai trò mới",
+      "saveRole": "Lưu thay đổi",
+      "savingRole": "Đang lưu...",
+      "removeMember": "Xóa khỏi nhà",
+      "removeMemberTitle": "Xác nhận xóa thành viên",
+      "removeMemberDescription": "Bạn có chắc chắn muốn xóa {{name}} khỏi nhà không? Thành viên này sẽ không thể xem hoặc chỉnh sửa kho đồ nữa.",
+      "leaveHousehold": "Rời khỏi nhà",
+      "leaveHouseholdTitle": "Xác nhận rời nhà",
+      "leaveHouseholdDescription": "Bạn có chắc chắn muốn rời khỏi nhà \"{{name}}\" không? Bạn sẽ cần lời mời mới nếu muốn tham gia lại.",
+      "confirmRemove": "Xóa thành viên",
+      "confirmLeave": "Rời nhà",
+      "removing": "Đang xử lý...",
+      "cancel": "Hủy",
+      "updateSuccess": "Đã cập nhật vai trò của {{name}} thành công.",
+      "removeSuccess": "Đã xóa {{name}} khỏi nhà.",
+      "leaveSuccess": "Bạn đã rời khỏi nhà thành công.",
+      "errors": {
+        "cannotManageAdmin": "Chỉ chủ nhà mới có thể quản lý thành viên có vai trò Quản trị.",
+        "ownerCannotLeave": "Chủ nhà cần chuyển quyền sở hữu hoặc xóa nhà trước khi rời đi.",
+        "insufficientPrivileges": "Bạn không có quyền thực hiện thao tác này.",
+        "generic": "Đã xảy ra lỗi khi cập nhật thành viên. Vui lòng thử lại."
+      }
+    },
+    "invites": {
+      "title": "Lời mời đang hoạt động",
+      "createInvite": "Mời thành viên",
+      "empty": "Chưa có lời mời nào đang hoạt động.",
+      "emptyDescription": "Tạo liên kết mời để thêm người thân hoặc bạn cùng phòng vào nhà.",
+      "createTitle": "Tạo liên kết mời",
+      "createDescription": "Tạo liên kết để người thân tham gia nhà với vai trò được chọn.",
+      "roleLabel": "Vai trò được gán",
+      "roleHelper": "Chỉ chủ nhà mới có thể tạo lời mời vai trò Quản trị.",
+      "roleDescriptions": {
+        "member": "Thành viên: thêm, dùng, kiểm kho và mua sắm",
+        "viewer": "Xem: chỉ xem danh sách và thống kê",
+        "admin": "Quản trị: toàn quyền quản lý kho, thành viên và lời mời"
+      },
+      "expiryLabel": "Thời hạn liên kết",
+      "expiryOptions": {
+        "1day": "1 ngày (24 giờ)",
+        "7days": "7 ngày (mặc định)",
+        "30days": "30 ngày"
+      },
+      "maxUsesLabel": "Số lượt tham gia tối đa",
+      "maxUsesOptions": {
+        "1": "1 lượt (khuyên dùng cho 1 người)",
+        "5": "5 lượt",
+        "10": "10 lượt",
+        "unlimited": "Không giới hạn lượt"
+      },
+      "generateButton": "Tạo liên kết",
+      "generatingButton": "Đang tạo liên kết...",
+      "readyTitle": "Liên kết mời đã sẵn sàng",
+      "readyDescription": "Gửi liên kết này cho người bạn muốn mời. Vì lý do bảo mật, liên kết chỉ hiển thị một lần duy nhất này.",
+      "copyLink": "Sao chép liên kết",
+      "copied": "Đã sao chép liên kết",
+      "copyFailed": "Không thể sao chép tự động. Vui lòng sao chép thủ công.",
+      "linkDetails": "Hết hạn: {{expiry}} · Số lượt: {{uses}}",
+      "unlimitedUses": "Không giới hạn",
+      "singleUse": "1 lượt",
+      "multipleUses": "{{count}} lượt",
+      "done": "Xong",
+      "revoke": "Thu hồi",
+      "revoking": "Đang thu hồi...",
+      "revokeTitle": "Xác nhận thu hồi lời mời",
+      "revokeDescription": "Bạn có chắc chắn muốn thu hồi liên kết mời này không? Người nhận sẽ không thể sử dụng liên kết này nữa.",
+      "revokeSuccess": "Đã thu hồi liên kết mời thành công.",
+      "usageProgress": "{{used}}/{{max}} lượt",
+      "usageUnlimited": "{{used}} lượt đã dùng (không giới hạn)",
+      "expiresIn": "Hết hạn {{time}}",
+      "expired": "Đã hết hạn",
+      "errors": {
+        "genericCreate": "Đã xảy ra lỗi khi tạo liên kết mời. Vui lòng thử lại.",
+        "genericRevoke": "Đã xảy ra lỗi khi thu hồi lời mời. Vui lòng thử lại."
+      }
+    },
+    "join": {
+      "pageTitle": "Tham gia Kho Nhà",
+      "checking": "Đang kiểm tra lời mời...",
+      "signInPromptTitle": "Bạn nhận được lời mời tham gia nhà",
+      "signInPromptDescription": "Vui lòng đăng nhập hoặc tạo tài khoản để chấp nhận lời mời và bắt đầu quản lý đồ đạc cùng gia đình.",
+      "signInAction": "Đăng nhập để tham gia",
+      "successTitle": "Gia nhập thành công!",
+      "successDescription": "Bạn đã gia nhập nhà \"{{name}}\" với vai trò {{role}}.",
+      "alreadyMemberTitle": "Bạn đã là thành viên!",
+      "alreadyMemberDescription": "Bạn đã thuộc nhà \"{{name}}\" với vai trò {{role}}.",
+      "enterApp": "Vào Kho Nhà",
+      "retry": "Thử lại",
+      "backHome": "Về trang chủ",
+      "errors": {
+        "rateLimited": "Bạn đã thử quá 10 lần. Vui lòng thử lại sau 1 giờ.",
+        "invalidToken": "Lời mời không hợp lệ hoặc đã hết hạn.",
+        "revoked": "Lời mời này đã bị thu hồi bởi người quản trị.",
+        "expired": "Lời mời này đã hết hạn sử dụng.",
+        "maxUsesReached": "Lời mời này đã đạt số lượt tham gia tối đa.",
+        "generic": "Đã xảy ra lỗi khi tham gia nhà. Vui lòng thử lại."
+      }
     }
   }
 }
