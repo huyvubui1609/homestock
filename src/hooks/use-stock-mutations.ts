@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
+import { useOfflineSync } from '@/hooks/use-offline-sync';
 
 export type StockMovement =
   Database['public']['Tables']['stock_movements']['Row'];
@@ -95,12 +96,62 @@ function updateItemQuantity(
   );
 }
 
+function isTransientNetworkError(error: unknown): boolean {
+  if (!navigator.onLine) return true;
+  if (error instanceof TypeError) return true;
+  if (!(error instanceof Error) && typeof error !== 'object') return false;
+  const candidate = error as {
+    name?: string;
+    message?: string;
+    status?: number;
+  };
+  if (candidate.status === 0) return true;
+  const text = `${candidate.name ?? ''} ${candidate.message ?? ''}`.toLowerCase();
+  return (
+    text.includes('fetch') ||
+    text.includes('network') ||
+    text.includes('timeout') ||
+    text.includes('timed out')
+  );
+}
+
+function notifyQueuedMutation(): void {
+  window.dispatchEvent(
+    new CustomEvent('homestock:notice', { detail: 'sync.queueSaved' }),
+  );
+}
+
 export function useStockPurchase(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (input: StockPurchaseInput): Promise<StockMovement> => {
+    mutationFn: async (
+      input: StockPurchaseInput,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
       const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_purchase',
+          payload: {
+            p_item_id: input.itemId,
+            p_quantity: input.quantity,
+            p_expiry_date: input.expiryDate ?? null,
+            p_unit_price: input.unitPrice ?? null,
+            p_store_id: input.storeId ?? null,
+            p_purchase_id: input.purchaseId ?? null,
+            p_brand: input.brand ?? null,
+            p_size_value: input.sizeValue ?? null,
+            p_size_unit: input.sizeUnit ?? null,
+            p_purchased_at: input.purchasedAt ?? undefined,
+          },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_purchase', {
         p_household_id: householdId,
         p_item_id: input.itemId,
@@ -115,7 +166,31 @@ export function useStockPurchase(householdId: string | null) {
         p_size_unit: input.sizeUnit ?? null,
         p_purchased_at: input.purchasedAt ?? undefined,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_purchase',
+            payload: {
+              p_item_id: input.itemId,
+              p_quantity: input.quantity,
+              p_expiry_date: input.expiryDate ?? null,
+              p_unit_price: input.unitPrice ?? null,
+              p_store_id: input.storeId ?? null,
+              p_purchase_id: input.purchaseId ?? null,
+              p_brand: input.brand ?? null,
+              p_size_value: input.sizeValue ?? null,
+              p_size_unit: input.sizeUnit ?? null,
+              p_purchased_at: input.purchasedAt ?? undefined,
+            },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onMutate: async (input) => {
@@ -126,6 +201,7 @@ export function useStockPurchase(householdId: string | null) {
       updateItemQuantity(queryClient, householdId, input.itemId, input.quantity);
     },
     onSuccess: (movement) => {
+      if (!movement) return;
       if (householdId) invalidateStockQueries(queryClient, householdId);
       window.dispatchEvent(
         new CustomEvent<StockMovement>('homestock:undo', { detail: movement }),
@@ -136,17 +212,53 @@ export function useStockPurchase(householdId: string | null) {
 
 export function useStockConsume(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (input: StockConsumeInput): Promise<StockMovement> => {
+    mutationFn: async (
+      input: StockConsumeInput,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
+      const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_consume',
+          payload: {
+            p_item_id: input.itemId,
+            p_quantity: input.quantity,
+            p_reason: input.reason ?? null,
+          },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_consume', {
         p_household_id: householdId,
         p_item_id: input.itemId,
         p_quantity: input.quantity,
-        p_client_op_id: crypto.randomUUID(),
+        p_client_op_id: clientOpId,
         p_reason: input.reason ?? null,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_consume',
+            payload: {
+              p_item_id: input.itemId,
+              p_quantity: input.quantity,
+              p_reason: input.reason ?? null,
+            },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onMutate: async (input) => {
@@ -157,6 +269,7 @@ export function useStockConsume(householdId: string | null) {
       updateItemQuantity(queryClient, householdId, input.itemId, -input.quantity);
     },
     onSuccess: (movement) => {
+      if (!movement) return;
       if (householdId) invalidateStockQueries(queryClient, householdId);
       window.dispatchEvent(
         new CustomEvent<StockMovement>('homestock:undo', { detail: movement }),
@@ -167,16 +280,50 @@ export function useStockConsume(householdId: string | null) {
 
 export function useStockOpen(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (input: StockLotInput): Promise<StockMovement> => {
+    mutationFn: async (
+      input: StockLotInput,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
+      const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_open',
+          payload: {
+            p_item_id: input.itemId,
+            p_lot_id: input.lotId ?? null,
+          },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_open', {
         p_household_id: householdId,
         p_item_id: input.itemId,
         p_lot_id: input.lotId ?? null,
-        p_client_op_id: crypto.randomUUID(),
+        p_client_op_id: clientOpId,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_open',
+            payload: {
+              p_item_id: input.itemId,
+              p_lot_id: input.lotId ?? null,
+            },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onSuccess: () => {
@@ -187,18 +334,56 @@ export function useStockOpen(householdId: string | null) {
 
 export function useStockDiscard(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (input: StockDiscardInput): Promise<StockMovement> => {
+    mutationFn: async (
+      input: StockDiscardInput,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
+      const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_discard',
+          payload: {
+            p_item_id: input.itemId,
+            p_lot_id: input.lotId,
+            p_quantity: input.quantity,
+            p_reason: input.reason ?? null,
+          },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_discard', {
         p_household_id: householdId,
         p_item_id: input.itemId,
         p_lot_id: input.lotId,
         p_quantity: input.quantity,
-        p_client_op_id: crypto.randomUUID(),
+        p_client_op_id: clientOpId,
         p_reason: input.reason ?? null,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_discard',
+            payload: {
+              p_item_id: input.itemId,
+              p_lot_id: input.lotId,
+              p_quantity: input.quantity,
+              p_reason: input.reason ?? null,
+            },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onMutate: async (input) => {
@@ -213,17 +398,53 @@ export function useStockDiscard(householdId: string | null) {
 
 export function useStockAdjust(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (input: StockAdjustInput): Promise<StockMovement> => {
+    mutationFn: async (
+      input: StockAdjustInput,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
+      const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_adjust',
+          payload: {
+            p_item_id: input.itemId,
+            p_new_quantity: input.newQuantity,
+            p_reason: input.reason ?? null,
+          },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_adjust', {
         p_household_id: householdId,
         p_item_id: input.itemId,
         p_new_quantity: input.newQuantity,
-        p_client_op_id: crypto.randomUUID(),
+        p_client_op_id: clientOpId,
         p_reason: input.reason ?? null,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_adjust',
+            payload: {
+              p_item_id: input.itemId,
+              p_new_quantity: input.newQuantity,
+              p_reason: input.reason ?? null,
+            },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onMutate: async (input) => {
@@ -252,15 +473,43 @@ export function useStockAdjust(householdId: string | null) {
 
 export function useStockUndo(householdId: string | null) {
   const queryClient = useQueryClient();
+  const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (movementId: string): Promise<StockMovement> => {
+    mutationFn: async (
+      movementId: string,
+    ): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
+      const clientOpId = crypto.randomUUID();
+      if (!navigator.onLine) {
+        await enqueue({
+          id: crypto.randomUUID(),
+          household_id: householdId,
+          client_op_id: clientOpId,
+          type: 'stock_undo',
+          payload: { p_movement_id: movementId },
+        });
+        notifyQueuedMutation();
+        return null;
+      }
       const { data, error } = await supabase.rpc('stock_undo', {
         p_household_id: householdId,
         p_movement_id: movementId,
-        p_client_op_id: crypto.randomUUID(),
+        p_client_op_id: clientOpId,
       });
-      if (error) throw error;
+      if (error) {
+        if (isTransientNetworkError(error)) {
+          await enqueue({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            client_op_id: clientOpId,
+            type: 'stock_undo',
+            payload: { p_movement_id: movementId },
+          });
+          notifyQueuedMutation();
+          return null;
+        }
+        throw error;
+      }
       return data;
     },
     onSuccess: () => {
