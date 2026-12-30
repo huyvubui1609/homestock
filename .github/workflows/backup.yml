@@ -1,0 +1,132 @@
+name: Nightly Database Backup
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_EC2_METADATA_DISABLED: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Install age encryption tool
+        run: sudo apt-get update && sudo apt-get install -y age
+
+      - name: Validate backup secrets
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in SUPABASE_DB_URL AGE_PUBLIC_KEY R2_BUCKET_NAME CF_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error title=Missing backup secret::$name is not configured"
+              missing=1
+            fi
+          done
+          test "$missing" -eq 0
+
+      - name: Dump database
+        run: |
+          set -euo pipefail
+          supabase db dump --db-url "${SUPABASE_DB_URL}" -f roles.sql --role-only
+          supabase db dump --db-url "${SUPABASE_DB_URL}" -f schema.sql
+          supabase db dump --db-url "${SUPABASE_DB_URL}" -f data.sql --data-only --use-copy
+
+      - name: Package and encrypt backup
+        run: |
+          set -euo pipefail
+          tar -czf backup.tar.gz roles.sql schema.sql data.sql
+          archive_name="homestock-backup-$(date -u +%Y%m%d-%H%M%S).tar.gz.age"
+          echo "ARCHIVE_NAME=${archive_name}" >> "$GITHUB_ENV"
+          age -r "${AGE_PUBLIC_KEY}" -o "${archive_name}" backup.tar.gz
+
+      - name: Zero and remove plaintext files
+        if: always()
+        run: |
+          if command -v shred >/dev/null 2>&1; then
+            for file in roles.sql schema.sql data.sql backup.tar.gz; do
+              if [ -f "$file" ]; then
+                shred -u -z -n 3 -- "$file"
+              fi
+            done
+          else
+            rm -f roles.sql schema.sql data.sql backup.tar.gz
+          fi
+
+      - name: Upload encrypted backup to R2
+        run: |
+          set -euo pipefail
+          endpoint="https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "${ARCHIVE_NAME}" "s3://${R2_BUCKET_NAME}/backups/daily/${ARCHIVE_NAME}" \
+            --endpoint-url "${endpoint}"
+
+          if [ "$(date -u +%d)" = "01" ]; then
+            aws s3 cp \
+              "s3://${R2_BUCKET_NAME}/backups/daily/${ARCHIVE_NAME}" \
+              "s3://${R2_BUCKET_NAME}/backups/monthly/${ARCHIVE_NAME}" \
+              --endpoint-url "${endpoint}"
+          fi
+
+      - name: Apply backup retention
+        run: |
+          set -euo pipefail
+          endpoint="https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com"
+
+          cleanup_prefix() {
+            local prefix="$1"
+            local keep="$2"
+            mapfile -t keys < <(
+              aws s3api list-objects-v2 \
+                --endpoint-url "${endpoint}" \
+                --bucket "${R2_BUCKET_NAME}" \
+                --prefix "${prefix}" \
+                --query 'Contents[].Key' \
+                --output text |
+                tr '\t' '\n' |
+                sed '/^$/d' |
+                sort -r
+            )
+
+            if [ "${#keys[@]}" -le "${keep}" ]; then
+              return
+            fi
+
+            for ((index = keep; index < ${#keys[@]}; index++)); do
+              aws s3api delete-object \
+                --endpoint-url "${endpoint}" \
+                --bucket "${R2_BUCKET_NAME}" \
+                --key "${keys[$index]}"
+            done
+          }
+
+          cleanup_prefix 'backups/daily/' 30
+          cleanup_prefix 'backups/monthly/' 12
+
+      - name: Alert when backup fails
+        if: failure()
+        run: |
+          echo "::error title=Nightly database backup failed::Check the workflow logs and verify the backup, R2 credentials, and retention cleanup."

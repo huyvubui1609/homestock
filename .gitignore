@@ -36,6 +36,10 @@ supabase/.temp/
 *.bak
 dump.sql
 backup*.sql
+roles.sql
+schema.sql
+data.sql
+backup.tar.gz
 
 # Logs
 *.log
