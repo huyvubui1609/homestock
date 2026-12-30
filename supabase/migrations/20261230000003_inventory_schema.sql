@@ -28,7 +28,7 @@ CREATE TABLE public.items (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   created_by uuid NOT NULL REFERENCES auth.users(id),
-  CONSTRAINT items_restock_to_check
+  CONSTRAINT items_restock_to_greater_than_min_check
     CHECK (restock_to IS NULL OR restock_to > min_quantity),
   CONSTRAINT items_household_id_key UNIQUE (household_id, id),
   CONSTRAINT items_household_category_fk

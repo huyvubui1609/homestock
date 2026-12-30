@@ -116,7 +116,7 @@ jobs:
         with:
           # shortcut: unpinned latest CLI; pin a specific version once supabase/ lands (ADR 0043)
           version: latest
-      - run: supabase db start
+      - run: supabase start
       - run: supabase test db
       - if: always()
-        run: supabase db stop
+        run: supabase stop
