@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginView } from '@/components/auth/login-view';
+import { PrivacyPolicyView } from '@/components/legal/privacy-policy-view';
 import { ActiveInvitesList } from '@/components/household/active-invites-list';
 import { CreateInviteDialog } from '@/components/household/create-invite-dialog';
 import { JoinInviteView } from '@/components/household/join-invite-view';
@@ -38,6 +39,7 @@ import { HouseholdProvider } from '@/context/household-context';
 import { UndoProvider } from '@/context/undo-context';
 import { OfflineSyncProvider } from '@/context/offline-sync-context';
 import { useHousehold } from '@/hooks/use-household';
+import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { requestPersistentStorage } from '@/lib/offline-queue';
 
@@ -58,7 +60,11 @@ function RootLayout() {
     select: (state) => state.location.pathname,
   });
 
-  if (pathname === '/login' || pathname.startsWith('/join')) {
+  if (
+    pathname === '/login' ||
+    pathname === '/privacy' ||
+    pathname.startsWith('/join')
+  ) {
     return <Outlet />;
   }
 
@@ -236,11 +242,36 @@ function HouseholdScreen() {
 }
 
 function LoginScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <LoginView
-      onSuccess={() => {
-        void navigate({ to: '/' });
+    <div className="bg-canvas min-h-dvh">
+      <LoginView
+        onSuccess={() => {
+          void navigate({ to: '/' });
+        }}
+      />
+      <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+        <button
+          type="button"
+          onClick={() => void navigate({ to: '/privacy' })}
+          className="text-ink-secondary hover:text-ink inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium"
+        >
+          {t('privacy.title')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PrivacyPolicyScreen() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <PrivacyPolicyView
+      onBack={() => {
+        void navigate({ to: isAuthenticated ? '/' : '/login' });
       }}
     />
   );
@@ -287,6 +318,12 @@ const loginRoute = createRoute({
   component: LoginScreen,
 });
 
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/privacy',
+  component: PrivacyPolicyScreen,
+});
+
 const joinRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/join/$token',
@@ -300,6 +337,7 @@ const routeTree = rootRoute.addChildren([
   statsRoute,
   householdRoute,
   loginRoute,
+  privacyRoute,
   joinRoute,
 ]);
 
