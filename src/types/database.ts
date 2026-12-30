@@ -16,6 +16,8 @@ export type StockMovementType =
   | 'discard'
   | 'adjust'
   | 'undo';
+export type ShoppingListItemSource = 'auto' | 'manual';
+export type ShoppingListItemStatus = 'open' | 'bought' | 'dismissed';
 
 export interface CreateHouseholdWizardResult {
   household_id: string;
@@ -510,6 +512,61 @@ export interface Database {
         };
         Relationships: [];
       };
+      shopping_list_items: {
+        Row: {
+          id: string;
+          household_id: string;
+          item_id: string | null;
+          text: string | null;
+          quantity: number;
+          source: ShoppingListItemSource;
+          status: ShoppingListItemStatus;
+          added_by: string | null;
+          resolved_by: string | null;
+          resolved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          item_id?: string | null;
+          text?: string | null;
+          quantity?: number;
+          source: ShoppingListItemSource;
+          status?: ShoppingListItemStatus;
+          added_by?: string | null;
+          resolved_by?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          item_id?: string | null;
+          text?: string | null;
+          quantity?: number;
+          source?: ShoppingListItemSource;
+          status?: ShoppingListItemStatus;
+          resolved_by?: string | null;
+          resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_list_items_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'shopping_list_items_household_item_fk';
+            columns: ['household_id', 'item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
       stock_lots: {
         Row: {
           id: string;
@@ -715,6 +772,17 @@ export interface Database {
           p_client_op_id: string;
         };
         Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      complete_shopping_trip: {
+        Args: {
+          p_household_id: string;
+          p_purchase_id: string;
+          p_store_id?: string | null;
+          p_total_paid?: number | null;
+          p_purchased_at?: string;
+          p_items?: Json;
+        };
+        Returns: Json;
       };
       get_household_snapshot: {
         Args: {
