@@ -679,5 +679,46 @@
         "generic": "Đã xảy ra lỗi khi lưu thông tin người dùng. Vui lòng thử lại."
       }
     }
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "back": "Quay lại",
+    "navigationLabel": "Mục lục chính sách quyền riêng tư",
+    "sectionsTitle": "Nội dung",
+    "effectiveDate": "Có hiệu lực từ: 30 tháng 12 năm 2026",
+    "introduction": "Kho Nhà tôn trọng quyền riêng tư của gia đình bạn. Chính sách này giải thích dữ liệu nào được thu thập, vì sao dữ liệu được xử lý và các quyền bạn có thể sử dụng trong ứng dụng.",
+    "sections": {
+      "purpose": {
+        "title": "Mục đích thu thập dữ liệu",
+        "body": "Dữ liệu được thu thập để quản lý kho gia đình, danh sách mua sắm, cảnh báo sắp hết hạn hoặc đã hết hạn, theo dõi tồn kho sau khi mở, và thống kê chi tiêu theo tháng, danh mục hoặc cửa hàng."
+      },
+      "data-collected": {
+        "title": "Dữ liệu được thu thập",
+        "body": "Ứng dụng có thể lưu địa chỉ email, tên người dùng, thông tin hàng hóa, ảnh sản phẩm, mã vạch barcode, hóa đơn và giá mua, cùng danh tính thành viên trong gia đình. Người dùng chỉ nên ghi lại những thông tin cần thiết để sử dụng các tính năng này."
+      },
+      "device-permissions": {
+        "title": "Quyền truy cập thiết bị",
+        "camera": "Máy ảnh / Camera: máy ảnh chỉ được dùng trực tiếp trong trình duyệt để quét mã vạch bằng Shape Detection API hoặc polyfill tương thích. Hình ảnh camera trực tiếp không bao giờ được ghi lại hoặc gửi lên máy chủ.",
+        "push": "Thông báo / Web Push: quyền thông báo chỉ được dùng để gửi cảnh báo sắp hết hạn hoặc bản tin tóm tắt hàng ngày bằng VAPID. Bạn có thể bật hoặc tắt từng loại thông báo trong cài đặt."
+      },
+      "storage": {
+        "title": "Lưu trữ và xử lý dữ liệu",
+        "supabase": "Supabase lưu cơ sở dữ liệu PostgreSQL tại Singapore và lưu trữ ảnh sản phẩm trong không gian riêng tư được bảo vệ bằng RLS (Row Level Security).",
+        "cloudflare": "Cloudflare Pages phân phối giao diện PWA và tài nguyên tĩnh qua CDN.",
+        "local": "Service Worker chỉ dùng bộ nhớ đệm cục bộ để hỗ trợ mở ứng dụng và tài nguyên khi mạng yếu. TanStack Query và IndexedDB lưu dữ liệu đọc đã bộ nhớ đệm cùng hàng đợi đồng bộ offline."
+      },
+      "security": {
+        "title": "Bảo mật và chia sẻ dữ liệu",
+        "body": "Kho Nhà không bán dữ liệu, không sử dụng mã theo dõi quảng cáo, và không chia sẻ dữ liệu kho, gia đình, hình ảnh hoặc hồ sơ người dùng cho mục đích quảng bá với bên thứ ba. Dữ liệu được truyền qua SSL/TLS và các token xác thực được dùng để giới hạn truy cập; báo cáo lỗi kỹ thuật được thu gọn và loại bỏ thông tin cá nhân cũng như đường dẫn lời mời."
+      },
+      "user-rights": {
+        "title": "Quyền của người dùng",
+        "body": "Bạn có thể xuất dữ liệu ra file CSV bất cứ lúc nào, rời khỏi một gia đình hoặc nhà, và yêu cầu xóa tài khoản vĩnh viễn. Việc xóa hộ gia đình có thời gian ân hạn 30 ngày để chủ nhà có thể khôi phục trước khi dữ liệu bị xóa vĩnh viễn."
+      },
+      "contact": {
+        "title": "Thông tin liên hệ và phản hồi",
+        "body": "Nếu bạn có câu hỏi, yêu cầu quyền riêng tư hoặc muốn gửi phản hồi, vui lòng liên hệ chúng tôi qua email bên dưới."
+      }
+    }
   }
 }

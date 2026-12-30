@@ -201,6 +201,14 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
             ) : (
               <Outlet />
             )}
+            <footer className="mt-auto pt-8 text-center">
+              <Link
+                to="/privacy"
+                className="text-ink-secondary hover:text-ink inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium"
+              >
+                {t('privacy.title')}
+              </Link>
+            </footer>
           </main>
         </div>
       </div>
