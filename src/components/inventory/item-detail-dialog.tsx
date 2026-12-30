@@ -47,10 +47,7 @@ export interface ItemDetailDialogProps {
   onEdit: (item: ItemRow) => void;
 }
 
-type LotAction =
-  | { type: 'discard'; lot: LotRow }
-  | { type: 'adjust' }
-  | null;
+type LotAction = { type: 'discard'; lot: LotRow } | { type: 'adjust' } | null;
 
 function formatDate(value: string | null, fallback = '') {
   if (!value) return fallback;
@@ -130,8 +127,9 @@ export function ItemDetailDialog({
     (candidate) => candidate.id === item.location_id,
   );
   const assignedPersons = itemPersons
-    .map((relation) =>
-      persons.find((person) => person.id === relation.person_id)?.name,
+    .map(
+      (relation) =>
+        persons.find((person) => person.id === relation.person_id)?.name,
     )
     .filter((name): name is string => Boolean(name));
   const activeLots = lots.filter((lot) => lot.quantity > 0);
@@ -179,13 +177,16 @@ export function ItemDetailDialog({
         className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="bg-surface relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-card border border-b-0 border-line sm:max-w-2xl sm:rounded-card sm:border-b">
-        <div className="border-line flex min-h-14 items-center justify-between border-b px-4">
+      <div className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:max-w-2xl sm:rounded-card sm:border-b">
+        <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <div className="min-w-0">
-            <h2 id="item-detail-title" className="text-ink truncate text-lg font-bold">
+            <h2
+              id="item-detail-title"
+              className="truncate text-lg font-bold text-ink"
+            >
               {item.name}
             </h2>
-            <p className="text-ink-muted truncate text-xs">
+            <p className="truncate text-xs text-ink-muted">
               {[category?.name, location?.name].filter(Boolean).join(' · ')}
             </p>
           </div>
@@ -193,50 +194,72 @@ export function ItemDetailDialog({
             type="button"
             onClick={onClose}
             aria-label={t('common.dismiss')}
-            className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="min-h-0 overflow-y-auto p-4">
-          <section aria-labelledby="item-information-title" className="space-y-3">
-            <h3 id="item-information-title" className="text-ink text-sm font-bold">
+          <section
+            aria-labelledby="item-information-title"
+            className="space-y-3"
+          >
+            <h3
+              id="item-information-title"
+              className="text-sm font-bold text-ink"
+            >
               {t('inventory.detail.information')}
             </h3>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
               {item.brand && (
                 <div>
-                  <dt className="text-ink-muted">{t('inventory.form.brand')}</dt>
-                  <dd className="text-ink font-medium break-words">{item.brand}</dd>
+                  <dt className="text-ink-muted">
+                    {t('inventory.form.brand')}
+                  </dt>
+                  <dd className="font-medium break-words text-ink">
+                    {item.brand}
+                  </dd>
                 </div>
               )}
               {size && (
                 <div>
                   <dt className="text-ink-muted">{t('inventory.form.size')}</dt>
-                  <dd className="text-ink font-medium">{size}</dd>
+                  <dd className="font-medium text-ink">{size}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-ink-muted">{t('inventory.form.unitLabel')}</dt>
-                <dd className="text-ink font-medium">{item.unit_label}</dd>
+                <dt className="text-ink-muted">
+                  {t('inventory.form.unitLabel')}
+                </dt>
+                <dd className="font-medium text-ink">{item.unit_label}</dd>
               </div>
               {item.barcode && (
                 <div>
-                  <dt className="text-ink-muted">{t('inventory.form.barcode')}</dt>
-                  <dd className="text-ink break-all font-medium">{item.barcode}</dd>
+                  <dt className="text-ink-muted">
+                    {t('inventory.form.barcode')}
+                  </dt>
+                  <dd className="font-medium break-all text-ink">
+                    {item.barcode}
+                  </dd>
                 </div>
               )}
               {assignedPersons.length > 0 && (
                 <div className="col-span-2">
-                  <dt className="text-ink-muted">{t('inventory.form.persons')}</dt>
-                  <dd className="text-ink font-medium">{assignedPersons.join(', ')}</dd>
+                  <dt className="text-ink-muted">
+                    {t('inventory.form.persons')}
+                  </dt>
+                  <dd className="font-medium text-ink">
+                    {assignedPersons.join(', ')}
+                  </dd>
                 </div>
               )}
               {item.note && (
                 <div className="col-span-2 sm:col-span-3">
                   <dt className="text-ink-muted">{t('inventory.form.note')}</dt>
-                  <dd className="text-ink whitespace-pre-wrap break-words">{item.note}</dd>
+                  <dd className="break-words whitespace-pre-wrap text-ink">
+                    {item.note}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -260,25 +283,34 @@ export function ItemDetailDialog({
           </section>
 
           <section aria-labelledby="stock-summary-title" className="mt-5">
-            <h3 id="stock-summary-title" className="text-ink mb-2 text-sm font-bold">
+            <h3
+              id="stock-summary-title"
+              className="mb-2 text-sm font-bold text-ink"
+            >
               {t('inventory.detail.stockSummary')}
             </h3>
             <div className="grid grid-cols-3 gap-2">
-              <div className="border-line rounded-control border p-3">
-                <p className="text-ink-muted text-xs">{t('inventory.detail.quantity')}</p>
-                <p className="text-ink text-lg font-bold tabular-nums">
+              <div className="rounded-control border border-line p-3">
+                <p className="text-xs text-ink-muted">
+                  {t('inventory.detail.quantity')}
+                </p>
+                <p className="text-lg font-bold text-ink tabular-nums">
                   {item.quantity} {item.unit_label}
                 </p>
               </div>
-              <div className="border-line rounded-control border p-3">
-                <p className="text-ink-muted text-xs">{t('inventory.detail.minimum')}</p>
-                <p className="text-ink text-lg font-bold tabular-nums">
+              <div className="rounded-control border border-line p-3">
+                <p className="text-xs text-ink-muted">
+                  {t('inventory.detail.minimum')}
+                </p>
+                <p className="text-lg font-bold text-ink tabular-nums">
                   {item.min_quantity ?? '—'}
                 </p>
               </div>
-              <div className="border-line rounded-control border p-3">
-                <p className="text-ink-muted text-xs">{t('inventory.detail.restockTo')}</p>
-                <p className="text-ink text-lg font-bold tabular-nums">
+              <div className="rounded-control border border-line p-3">
+                <p className="text-xs text-ink-muted">
+                  {t('inventory.detail.restockTo')}
+                </p>
+                <p className="text-lg font-bold text-ink tabular-nums">
                   {item.restock_to ?? '—'}
                 </p>
               </div>
@@ -287,34 +319,42 @@ export function ItemDetailDialog({
 
           {(item.track_expiry || activeLots.length > 0) && (
             <section aria-labelledby="lot-list-title" className="mt-5">
-              <h3 id="lot-list-title" className="text-ink mb-2 text-sm font-bold">
+              <h3
+                id="lot-list-title"
+                className="mb-2 text-sm font-bold text-ink"
+              >
                 {t('inventory.detail.lots')}
               </h3>
               {activeLots.length === 0 ? (
-                <p className="text-ink-muted text-sm">{t('inventory.detail.noLots')}</p>
+                <p className="text-sm text-ink-muted">
+                  {t('inventory.detail.noLots')}
+                </p>
               ) : (
-                <div className="divide-line border-line divide-y overflow-hidden rounded-control border">
+                <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
                   {activeLots.map((lot) => {
                     const statuses = getLotStatuses(lot);
                     return (
                       <div key={lot.id} className="p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-ink font-semibold tabular-nums">
+                            <p className="font-semibold text-ink tabular-nums">
                               {lot.quantity} {item.unit_label}
                             </p>
-                            <p className="text-ink-muted text-xs">
+                            <p className="text-xs text-ink-muted">
                               {t('inventory.detail.printedExpiry')}:{' '}
-                              {formatDate(lot.expiry_date, t('inventory.detail.notSet'))}
+                              {formatDate(
+                                lot.expiry_date,
+                                t('inventory.detail.notSet'),
+                              )}
                             </p>
                             {lot.opened_at && (
-                              <p className="text-ink-muted text-xs">
+                              <p className="text-xs text-ink-muted">
                                 {t('inventory.detail.openedAt')}:{' '}
                                 {formatDate(lot.opened_at)}
                               </p>
                             )}
                             {lot.effective_expiry && (
-                              <p className="text-ink-muted text-xs">
+                              <p className="text-xs text-ink-muted">
                                 {t('inventory.detail.effectiveExpiry')}:{' '}
                                 {formatDate(lot.effective_expiry)}
                               </p>
@@ -325,7 +365,7 @@ export function ItemDetailDialog({
                                   <span
                                     key={status}
                                     className={cn(
-                                      'rounded-pill inline-flex min-h-6 items-center gap-1 px-2 text-xs font-medium',
+                                      'inline-flex min-h-6 items-center gap-1 rounded-pill px-2 text-xs font-medium',
                                       status === 'expired'
                                         ? 'bg-danger-soft text-danger-text'
                                         : status === 'expiring_soon'
@@ -334,13 +374,24 @@ export function ItemDetailDialog({
                                     )}
                                   >
                                     {status === 'expired' ? (
-                                      <AlertOctagon className="text-danger size-3.5" aria-hidden="true" />
+                                      <AlertOctagon
+                                        className="size-3.5 text-danger"
+                                        aria-hidden="true"
+                                      />
                                     ) : status === 'expiring_soon' ? (
-                                      <Clock className="text-warning size-3.5" aria-hidden="true" />
+                                      <Clock
+                                        className="size-3.5 text-warning"
+                                        aria-hidden="true"
+                                      />
                                     ) : (
-                                      <PackageOpen className="text-info size-3.5" aria-hidden="true" />
+                                      <PackageOpen
+                                        className="size-3.5 text-info"
+                                        aria-hidden="true"
+                                      />
                                     )}
-                                    {t(`inventory.status.${status === 'expiring_soon' ? 'expiringSoon' : status === 'expired' ? 'expired' : 'open'}`)}
+                                    {t(
+                                      `inventory.status.${status === 'expiring_soon' ? 'expiringSoon' : status === 'expired' ? 'expired' : 'open'}`,
+                                    )}
                                   </span>
                                 ))}
                               </div>
@@ -351,12 +402,21 @@ export function ItemDetailDialog({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  openMutation.mutate({ itemId: item.id, lotId: lot.id })
+                                  openMutation.mutate({
+                                    itemId: item.id,
+                                    lotId: lot.id,
+                                  })
                                 }
-                                disabled={lot.opened_at !== null || openMutation.isPending}
-                                className="border-line-strong text-ink inline-flex min-h-11 items-center gap-1 rounded-control border px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={
+                                  lot.opened_at !== null ||
+                                  openMutation.isPending
+                                }
+                                className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line-strong px-3 text-xs font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                               >
-                                <PackageOpen className="size-4" aria-hidden="true" />
+                                <PackageOpen
+                                  className="size-4"
+                                  aria-hidden="true"
+                                />
                                 {t('inventory.detail.openOne')}
                               </button>
                               <button
@@ -366,7 +426,7 @@ export function ItemDetailDialog({
                                   setActionReason('expired');
                                   setLotAction({ type: 'discard', lot });
                                 }}
-                                className="border-line-strong text-danger inline-flex min-h-11 items-center gap-1 rounded-control border px-3 text-xs font-semibold"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-control border border-line-strong px-3 text-xs font-semibold text-danger"
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
                                 {t('inventory.detail.discard')}
@@ -391,7 +451,7 @@ export function ItemDetailDialog({
                   setActionReason('counted');
                   setLotAction({ type: 'adjust' });
                 }}
-                className="border-line-strong text-ink inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
               >
                 <Scale className="size-4" aria-hidden="true" />
                 {t('inventory.detail.adjust')}
@@ -400,42 +460,55 @@ export function ItemDetailDialog({
           )}
 
           <section aria-labelledby="movement-history-title" className="mt-5">
-            <h3 id="movement-history-title" className="text-ink mb-2 text-sm font-bold">
+            <h3
+              id="movement-history-title"
+              className="mb-2 text-sm font-bold text-ink"
+            >
               {t('inventory.detail.history')}
             </h3>
             {movementsQuery.isLoading ? (
-              <p className="text-ink-muted text-sm">{t('common.loading')}</p>
+              <p className="text-sm text-ink-muted">{t('common.loading')}</p>
             ) : movementsQuery.isError ? (
-              <p className="text-danger-text text-sm">{t('inventory.detail.historyError')}</p>
+              <p className="text-sm text-danger-text">
+                {t('inventory.detail.historyError')}
+              </p>
             ) : movementsQuery.data?.length ? (
-              <ul className="divide-line border-line divide-y rounded-control border">
+              <ul className="divide-y divide-line rounded-control border border-line">
                 {movementsQuery.data.map((movement) => (
-                  <li key={movement.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                    <span className="text-ink font-medium">
+                  <li
+                    key={movement.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                  >
+                    <span className="font-medium text-ink">
                       {t(`inventory.movements.${movement.type}`)}
                     </span>
                     <span className="text-ink-muted tabular-nums">
                       {movement.delta > 0 ? '+' : ''}
                       {movement.delta}
                     </span>
-                    <time className="text-ink-muted text-xs tabular-nums" dateTime={movement.occurred_at}>
+                    <time
+                      className="text-xs text-ink-muted tabular-nums"
+                      dateTime={movement.occurred_at}
+                    >
                       {formatDate(movement.occurred_at)}
                     </time>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-ink-muted text-sm">{t('inventory.detail.noHistory')}</p>
+              <p className="text-sm text-ink-muted">
+                {t('inventory.detail.noHistory')}
+              </p>
             )}
           </section>
         </div>
 
         {canMutate && (
-          <div className="border-line flex items-center justify-between gap-2 border-t px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
             <button
               type="button"
               onClick={() => setShowArchiveConfirm(true)}
-              className="text-danger inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm font-semibold text-danger"
             >
               <Archive className="size-4" aria-hidden="true" />
               {t('inventory.detail.archive')}
@@ -443,7 +516,7 @@ export function ItemDetailDialog({
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="bg-accent text-on-accent inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent"
             >
               <Pencil className="size-4" aria-hidden="true" />
               {t('inventory.detail.edit')}
@@ -465,15 +538,15 @@ export function ItemDetailDialog({
             className="absolute inset-0 bg-neutral-900/40"
             onClick={() => setLotAction(null)}
           />
-          <div className="bg-surface border-line relative z-10 w-full max-w-sm rounded-card border p-4">
-            <h3 id="lot-action-title" className="text-ink text-base font-bold">
+          <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
+            <h3 id="lot-action-title" className="text-base font-bold text-ink">
               {lotAction.type === 'discard'
                 ? t('inventory.detail.discardTitle')
                 : t('inventory.detail.adjustTitle')}
             </h3>
             <div className="mt-4 space-y-3">
               <label className="block">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {lotAction.type === 'discard'
                     ? t('inventory.detail.quantity')
                     : t('inventory.detail.actualCount')}
@@ -483,34 +556,40 @@ export function ItemDetailDialog({
                   min={lotAction.type === 'discard' ? 1 : 0}
                   value={actionQuantity}
                   onChange={(event) => setActionQuantity(event.target.value)}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
               </label>
               <label className="block">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('inventory.detail.reason')}
                 </span>
                 {lotAction.type === 'discard' ? (
                   <select
                     value={actionReason}
                     onChange={(event) => setActionReason(event.target.value)}
-                    className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                    className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                   >
-                    <option value="expired">{t('inventory.detail.reasons.expired')}</option>
-                    <option value="damaged">{t('inventory.detail.reasons.damaged')}</option>
-                    <option value="other">{t('inventory.detail.reasons.other')}</option>
+                    <option value="expired">
+                      {t('inventory.detail.reasons.expired')}
+                    </option>
+                    <option value="damaged">
+                      {t('inventory.detail.reasons.damaged')}
+                    </option>
+                    <option value="other">
+                      {t('inventory.detail.reasons.other')}
+                    </option>
                   </select>
                 ) : (
                   <input
                     type="text"
                     value={actionReason}
                     onChange={(event) => setActionReason(event.target.value)}
-                    className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                    className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                   />
                 )}
               </label>
               {(discardMutation.isError || adjustMutation.isError) && (
-                <p role="alert" className="text-danger-text text-sm">
+                <p role="alert" className="text-sm text-danger-text">
                   {t('inventory.detail.actionError')}
                 </p>
               )}
@@ -518,15 +597,17 @@ export function ItemDetailDialog({
                 <button
                   type="button"
                   onClick={() => setLotAction(null)}
-                  className="border-line-strong text-ink inline-flex min-h-11 rounded-control border px-4 text-sm font-semibold"
+                  className="inline-flex min-h-11 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
                 >
                   {t('common.dismiss')}
                 </button>
                 <button
                   type="button"
                   onClick={() => void submitLotAction()}
-                  disabled={discardMutation.isPending || adjustMutation.isPending}
-                  className="bg-accent text-on-accent inline-flex min-h-11 rounded-control px-4 text-sm font-semibold disabled:opacity-50"
+                  disabled={
+                    discardMutation.isPending || adjustMutation.isPending
+                  }
+                  className="inline-flex min-h-11 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-50"
                 >
                   {t('inventory.detail.confirm')}
                 </button>
@@ -549,20 +630,28 @@ export function ItemDetailDialog({
             className="absolute inset-0 bg-neutral-900/40"
             onClick={() => setShowArchiveConfirm(false)}
           />
-          <div className="bg-surface border-line relative z-10 w-full max-w-sm rounded-card border p-4">
+          <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <div className="flex items-start gap-3">
-              <AlertCircle className="text-danger mt-0.5 size-5 shrink-0" aria-hidden="true" />
+              <AlertCircle
+                className="mt-0.5 size-5 shrink-0 text-danger"
+                aria-hidden="true"
+              />
               <div>
-                <h3 id="archive-confirm-title" className="text-ink text-base font-bold">
+                <h3
+                  id="archive-confirm-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('inventory.detail.archiveTitle')}
                 </h3>
-                <p className="text-ink-secondary mt-1 text-sm">
-                  {t('inventory.detail.archiveDescription', { name: item.name })}
+                <p className="mt-1 text-sm text-ink-secondary">
+                  {t('inventory.detail.archiveDescription', {
+                    name: item.name,
+                  })}
                 </p>
               </div>
             </div>
             {archiveMutation.isError && (
-              <p role="alert" className="text-danger-text mt-3 text-sm">
+              <p role="alert" className="mt-3 text-sm text-danger-text">
                 {t('inventory.detail.archiveError')}
               </p>
             )}
@@ -570,7 +659,7 @@ export function ItemDetailDialog({
               <button
                 type="button"
                 onClick={() => setShowArchiveConfirm(false)}
-                className="border-line-strong text-ink inline-flex min-h-11 rounded-control border px-4 text-sm font-semibold"
+                className="inline-flex min-h-11 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
               >
                 {t('common.dismiss')}
               </button>
@@ -578,7 +667,7 @@ export function ItemDetailDialog({
                 type="button"
                 onClick={() => void confirmArchive()}
                 disabled={archiveMutation.isPending}
-                className="bg-danger text-on-accent inline-flex min-h-11 rounded-control px-4 text-sm font-semibold disabled:opacity-50"
+                className="inline-flex min-h-11 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent disabled:opacity-50"
               >
                 {t('inventory.detail.archiveConfirm')}
               </button>

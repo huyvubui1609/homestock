@@ -18,10 +18,7 @@ import {
   type QueuedMutation,
 } from '@/lib/offline-queue';
 
-type EnqueueMutationInput = Omit<
-  QueuedMutation,
-  'created_at' | 'retry_count'
->;
+type EnqueueMutationInput = Omit<QueuedMutation, 'created_at' | 'retry_count'>;
 
 export interface OfflineSyncContextValue {
   isOnline: boolean;
@@ -33,8 +30,9 @@ export interface OfflineSyncContextValue {
   enqueue: (mutation: EnqueueMutationInput) => Promise<void>;
 }
 
-export const OfflineSyncContext =
-  createContext<OfflineSyncContextValue | null>(null);
+export const OfflineSyncContext = createContext<OfflineSyncContextValue | null>(
+  null,
+);
 
 function isTransientError(error: unknown): boolean {
   if (error instanceof TypeError) return true;
@@ -45,7 +43,8 @@ function isTransientError(error: unknown): boolean {
     status?: number;
   };
   if (candidate.status === 0) return true;
-  const text = `${candidate.name ?? ''} ${candidate.message ?? ''}`.toLowerCase();
+  const text =
+    `${candidate.name ?? ''} ${candidate.message ?? ''}`.toLowerCase();
   return (
     text.includes('fetch') ||
     text.includes('network') ||
@@ -55,9 +54,7 @@ function isTransientError(error: unknown): boolean {
   );
 }
 
-async function executeMutation(
-  mutation: QueuedMutation,
-): Promise<void> {
+async function executeMutation(mutation: QueuedMutation): Promise<void> {
   const payload = mutation.payload;
   switch (mutation.type) {
     case 'stock_purchase': {

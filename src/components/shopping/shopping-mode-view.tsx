@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type {
-  ItemRow,
-  StoreRow,
-} from '@/hooks/use-household-snapshot';
+import type { ItemRow, StoreRow } from '@/hooks/use-household-snapshot';
 import type { ShoppingListItem } from '@/hooks/use-shopping-list';
 import {
   useCheckOffShoppingItem,
@@ -45,12 +42,15 @@ export function ShoppingModeView({
   const checkOffMutation = useCheckOffShoppingItem(householdId);
   const storageKey = `homestock-shopping-mode-${householdId}`;
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
-  const [purchaseId, setPurchaseId] = useState<string>(() => crypto.randomUUID());
-  const [entries, setEntries] = useState<
-    Record<string, ShoppingPurchaseEntry>
-  >({});
-  const [purchaseItem, setPurchaseItem] =
-    useState<ShoppingListItem | null>(null);
+  const [purchaseId, setPurchaseId] = useState<string>(() =>
+    crypto.randomUUID(),
+  );
+  const [entries, setEntries] = useState<Record<string, ShoppingPurchaseEntry>>(
+    {},
+  );
+  const [purchaseItem, setPurchaseItem] = useState<ShoppingListItem | null>(
+    null,
+  );
   const [isFinishOpen, setIsFinishOpen] = useState(false);
   const [totalPaid, setTotalPaid] = useState('');
   const [isCompleting, setIsCompleting] = useState(false);
@@ -61,7 +61,9 @@ export function ShoppingModeView({
       const saved = sessionStorage.getItem(storageKey);
       if (!saved) return;
       const progress = JSON.parse(saved) as ShoppingModeProgress;
-      setCheckedIds(Array.isArray(progress.checkedIds) ? progress.checkedIds : []);
+      setCheckedIds(
+        Array.isArray(progress.checkedIds) ? progress.checkedIds : [],
+      );
       setEntries(progress.entries ?? {});
       if (typeof progress.purchaseId === 'string') {
         setPurchaseId(progress.purchaseId);
@@ -94,7 +96,7 @@ export function ShoppingModeView({
     })),
   );
   const purchaseInventoryItem = purchaseItem?.item_id
-    ? inventoryItems.find((item) => item.id === purchaseItem.item_id) ?? null
+    ? (inventoryItems.find((item) => item.id === purchaseItem.item_id) ?? null)
     : null;
 
   const toggleItem = (item: ShoppingListItem, checked: boolean) => {
@@ -117,8 +119,7 @@ export function ShoppingModeView({
   };
 
   const finishTrip = async () => {
-    const parsedTotal =
-      totalPaid.trim() === '' ? null : Number(totalPaid);
+    const parsedTotal = totalPaid.trim() === '' ? null : Number(totalPaid);
     if (
       parsedTotal !== null &&
       (!Number.isInteger(parsedTotal) || parsedTotal < 0)
@@ -171,9 +172,7 @@ export function ShoppingModeView({
         return Boolean(shoppingItem && !shoppingItem.item_id);
       });
       await Promise.all(
-        freeTextIds.map((id) =>
-          checkOffMutation.mutateAsync({ id }),
-        ),
+        freeTextIds.map((id) => checkOffMutation.mutateAsync({ id })),
       );
 
       sessionStorage.removeItem(storageKey);
@@ -203,17 +202,17 @@ export function ShoppingModeView({
       role="dialog"
       aria-modal="true"
       aria-labelledby="shopping-mode-title"
-      className="bg-canvas fixed inset-0 z-[70] flex flex-col"
+      className="fixed inset-0 z-[70] flex flex-col bg-canvas"
     >
-      <header className="border-line bg-surface flex min-h-14 items-center justify-between gap-3 border-b px-4">
-        <h1 id="shopping-mode-title" className="text-ink text-lg font-bold">
+      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4">
+        <h1 id="shopping-mode-title" className="text-lg font-bold text-ink">
           {t('shopping.mode.title')}
         </h1>
         <button
           type="button"
           onClick={onClose}
           aria-label={t('shopping.mode.exit')}
-          className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control"
+          className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
         >
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -221,7 +220,7 @@ export function ShoppingModeView({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {sortedItems.length === 0 ? (
-          <div className="text-ink-muted flex min-h-48 items-center justify-center text-center">
+          <div className="flex min-h-48 items-center justify-center text-center text-ink-muted">
             {t('shopping.emptyList')}
           </div>
         ) : (
@@ -232,7 +231,7 @@ export function ShoppingModeView({
               return (
                 <label
                   key={item.id}
-                  className="bg-surface flex min-h-20 cursor-pointer items-center gap-3 px-2"
+                  className="flex min-h-20 cursor-pointer items-center gap-3 bg-surface px-2"
                 >
                   <input
                     type="checkbox"
@@ -242,15 +241,15 @@ export function ShoppingModeView({
                     className="size-7 shrink-0 cursor-pointer accent-accent"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="text-ink block truncate text-lg font-semibold">
+                    <span className="block truncate text-lg font-semibold text-ink">
                       {name}
                     </span>
-                    <span className="text-ink-secondary text-sm">
+                    <span className="text-sm text-ink-secondary">
                       {t('shopping.mode.quantity', { quantity: item.quantity })}
                     </span>
                   </span>
                   {checked && (
-                    <span className="bg-accent-soft text-accent-text rounded-pill px-2 py-1 text-xs font-semibold">
+                    <span className="rounded-pill bg-accent-soft px-2 py-1 text-xs font-semibold text-accent-text">
                       {t('shopping.mode.selected')}
                     </span>
                   )}
@@ -261,15 +260,15 @@ export function ShoppingModeView({
         )}
       </div>
 
-      <div className="border-line bg-surface border-t pb-[env(safe-area-inset-bottom)]">
+      <div className="border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-ink font-semibold tabular-nums">
+            <p className="font-semibold text-ink tabular-nums">
               {t('shopping.mode.selectedCount', {
                 count: checkedIds.length,
               })}
             </p>
-            <p className="text-ink-secondary text-sm tabular-nums">
+            <p className="text-sm text-ink-secondary tabular-nums">
               {t('shopping.mode.estimatedTotal', {
                 total: new Intl.NumberFormat('vi-VN', {
                   style: 'currency',
@@ -283,7 +282,7 @@ export function ShoppingModeView({
             type="button"
             onClick={() => setIsFinishOpen(true)}
             disabled={checkedIds.length === 0 || isCompleting}
-            className="bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-11 items-center justify-center rounded-control px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isCompleting ? (
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -297,14 +296,10 @@ export function ShoppingModeView({
       <ShoppingItemPurchaseDialog
         isOpen={Boolean(purchaseItem)}
         item={purchaseInventoryItem}
-        shoppingQuantity={
-          purchaseItem?.quantity ?? 1
-        }
+        shoppingQuantity={purchaseItem?.quantity ?? 1}
         stores={stores}
         initialStoreId={firstStoreId}
-        initialEntry={
-          purchaseItem ? entries[purchaseItem.id] : undefined
-        }
+        initialEntry={purchaseItem ? entries[purchaseItem.id] : undefined}
         onClose={() => setPurchaseItem(null)}
         onConfirm={(entry) => {
           if (!purchaseItem) return;
@@ -334,8 +329,8 @@ export function ShoppingModeView({
             className="fixed inset-0 bg-neutral-900/40"
             onClick={() => !isCompleting && setIsFinishOpen(false)}
           />
-          <div className="border-line bg-surface relative z-10 w-full max-w-md rounded-t-card border p-5 sm:rounded-card">
-            <h2 id="finish-trip-title" className="text-ink text-lg font-bold">
+          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 sm:rounded-card">
+            <h2 id="finish-trip-title" className="text-lg font-bold text-ink">
               {t('shopping.mode.finishTitle')}
             </h2>
             <label className="mt-4 grid gap-2 text-sm font-medium text-ink">
@@ -347,7 +342,7 @@ export function ShoppingModeView({
                 inputMode="numeric"
                 value={totalPaid}
                 onChange={(event) => setTotalPaid(event.target.value)}
-                className="border-line-strong bg-surface text-ink h-11 rounded-control border px-3 text-base"
+                className="h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               />
             </label>
             <div className="mt-5 flex justify-end gap-2">
@@ -355,7 +350,7 @@ export function ShoppingModeView({
                 type="button"
                 onClick={() => setIsFinishOpen(false)}
                 disabled={isCompleting}
-                className="border-line-strong text-ink hover:bg-surface-subtle inline-flex min-h-11 items-center justify-center rounded-control border px-4 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-control border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-surface-subtle"
               >
                 {t('common.cancel')}
               </button>
@@ -363,7 +358,7 @@ export function ShoppingModeView({
                 type="button"
                 onClick={() => void finishTrip()}
                 disabled={isCompleting}
-                className="bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-11 items-center justify-center rounded-control px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCompleting ? (
                   <Loader2 className="size-5 animate-spin" aria-hidden="true" />

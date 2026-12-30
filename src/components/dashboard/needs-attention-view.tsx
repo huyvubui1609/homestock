@@ -28,8 +28,7 @@ export function NeedsAttentionView() {
   const snapshot = useHouseholdSnapshot(currentHouseholdId);
   const attention = useNeedsAttention(currentHouseholdId);
   const addShoppingItem = useAddShoppingItem(currentHouseholdId);
-  const updateShoppingQuantity =
-    useUpdateShoppingQuantity(currentHouseholdId);
+  const updateShoppingQuantity = useUpdateShoppingQuantity(currentHouseholdId);
   const consumeStock = useStockConsume(currentHouseholdId);
   const [discardItemId, setDiscardItemId] = useState<string | null>(null);
 
@@ -42,7 +41,7 @@ export function NeedsAttentionView() {
 
   if (attention.isLoading) {
     return (
-      <div className="text-ink-muted flex min-h-48 items-center justify-center">
+      <div className="flex min-h-48 items-center justify-center text-ink-muted">
         {t('common.loading')}
       </div>
     );
@@ -51,13 +50,13 @@ export function NeedsAttentionView() {
   if (attention.error) {
     return (
       <div className="rounded-card border border-danger-border bg-danger-soft p-4">
-        <p className="text-danger-text text-sm">
+        <p className="text-sm text-danger-text">
           {t('needsAttention.loadError')}
         </p>
         <button
           type="button"
           onClick={() => void attention.refetch()}
-          className="rounded-control mt-3 min-h-11 border border-line-strong bg-surface px-4 text-sm font-semibold"
+          className="mt-3 min-h-11 rounded-control border border-line-strong bg-surface px-4 text-sm font-semibold"
         >
           {t('common.retry')}
         </button>
@@ -81,8 +80,8 @@ export function NeedsAttentionView() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-ink-muted text-sm">{greeting}</p>
-        <h1 className="text-ink text-xl font-bold sm:text-2xl">
+        <p className="text-sm text-ink-muted">{greeting}</p>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">
           {currentHousehold?.name ?? t('needsAttention.title')}
         </h1>
       </header>
@@ -90,8 +89,10 @@ export function NeedsAttentionView() {
       <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new Event('homestock:open-scanner'))}
-          className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border px-2 text-sm font-semibold"
+          onClick={() =>
+            window.dispatchEvent(new Event('homestock:open-scanner'))
+          }
+          className="inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border border-line-strong bg-surface px-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
         >
           <Barcode className="size-5" aria-hidden="true" />
           {t('needsAttention.quickScan')}
@@ -102,7 +103,7 @@ export function NeedsAttentionView() {
             void navigate({ to: '/inventory' });
             window.dispatchEvent(new Event('homestock:add-item'));
           }}
-          className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border px-2 text-sm font-semibold"
+          className="inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border border-line-strong bg-surface px-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
         >
           <PackagePlus className="size-5" aria-hidden="true" />
           {t('needsAttention.quickAdd')}
@@ -110,7 +111,7 @@ export function NeedsAttentionView() {
         <button
           type="button"
           onClick={() => void navigate({ to: '/shopping' })}
-          className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border px-2 text-sm font-semibold"
+          className="inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-card border border-line-strong bg-surface px-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
         >
           <ShoppingCart className="size-5" aria-hidden="true" />
           {t('needsAttention.quickShopping')}
@@ -119,25 +120,37 @@ export function NeedsAttentionView() {
 
       {!hasAttention ? (
         <div className="rounded-card border border-line bg-surface p-6 text-center">
-          <div className="bg-success-soft text-success-text mx-auto mb-3 flex size-12 items-center justify-center rounded-full">
+          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-success-soft text-success-text">
             <Clock3 className="size-6" aria-hidden="true" />
           </div>
-          <p className="text-ink font-bold">{t('needsAttention.emptyAllGood')}</p>
+          <p className="font-bold text-ink">
+            {t('needsAttention.emptyAllGood')}
+          </p>
         </div>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {data?.expired.map((lot) => (
-            <article key={lot.lot_id} className="rounded-card border border-danger-border bg-danger-soft p-4">
+            <article
+              key={lot.lot_id}
+              className="rounded-card border border-danger-border bg-danger-soft p-4"
+            >
               <div className="flex items-start gap-3">
-                <AlertTriangle className="text-danger-text size-5 shrink-0" aria-hidden="true" />
+                <AlertTriangle
+                  className="size-5 shrink-0 text-danger-text"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="text-danger-text text-xs font-bold">{t('status.expired')}</p>
-                  <p className="text-ink truncate font-semibold">{lot.item_name}</p>
+                  <p className="text-xs font-bold text-danger-text">
+                    {t('status.expired')}
+                  </p>
+                  <p className="truncate font-semibold text-ink">
+                    {lot.item_name}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDiscardItemId(lot.item_id)}
-                  className="rounded-control text-danger-text inline-flex min-h-11 shrink-0 items-center gap-1 border border-danger-border bg-surface px-3 text-sm font-semibold"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control border border-danger-border bg-surface px-3 text-sm font-semibold text-danger-text"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                   {t('needsAttention.discard')}
@@ -147,24 +160,44 @@ export function NeedsAttentionView() {
           ))}
 
           {data?.out_of_stock.map((item) => (
-            <article key={item.item_id} className="rounded-card border border-danger-border bg-danger-soft p-4">
+            <article
+              key={item.item_id}
+              className="rounded-card border border-danger-border bg-danger-soft p-4"
+            >
               <div className="flex items-start gap-3">
-                <Minus className="text-danger-text size-5 shrink-0" aria-hidden="true" />
+                <Minus
+                  className="size-5 shrink-0 text-danger-text"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0">
-                  <p className="text-danger-text text-xs font-bold">{t('status.outOfStock')}</p>
-                  <p className="text-ink truncate font-semibold">{item.item_name}</p>
+                  <p className="text-xs font-bold text-danger-text">
+                    {t('status.outOfStock')}
+                  </p>
+                  <p className="truncate font-semibold text-ink">
+                    {item.item_name}
+                  </p>
                 </div>
               </div>
             </article>
           ))}
 
           {data?.expiring_soon.map((lot) => (
-            <article key={lot.lot_id} className="rounded-card border border-warning-border bg-warning-soft p-4">
+            <article
+              key={lot.lot_id}
+              className="rounded-card border border-warning-border bg-warning-soft p-4"
+            >
               <div className="flex items-start gap-3">
-                <Clock3 className="text-warning-text size-5 shrink-0" aria-hidden="true" />
+                <Clock3
+                  className="size-5 shrink-0 text-warning-text"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="text-warning-text text-xs font-bold">{t('status.expiringSoon')}</p>
-                  <p className="text-ink truncate font-semibold">{lot.item_name}</p>
+                  <p className="text-xs font-bold text-warning-text">
+                    {t('status.expiringSoon')}
+                  </p>
+                  <p className="truncate font-semibold text-ink">
+                    {lot.item_name}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -172,7 +205,7 @@ export function NeedsAttentionView() {
                   onClick={() =>
                     consumeStock.mutate({ itemId: lot.item_id, quantity: 1 })
                   }
-                  className="rounded-control text-warning-text inline-flex min-h-11 shrink-0 items-center gap-1 border border-warning-border bg-surface px-3 text-sm font-semibold"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control border border-warning-border bg-surface px-3 text-sm font-semibold text-warning-text"
                 >
                   <Minus className="size-4" aria-hidden="true" />
                   {t('needsAttention.consumeOne')}
@@ -182,12 +215,22 @@ export function NeedsAttentionView() {
           ))}
 
           {data?.low_stock.map((item) => (
-            <article key={item.item_id} className="rounded-card border border-warning-border bg-warning-soft p-4">
+            <article
+              key={item.item_id}
+              className="rounded-card border border-warning-border bg-warning-soft p-4"
+            >
               <div className="flex items-start gap-3">
-                <ShoppingCart className="text-warning-text size-5 shrink-0" aria-hidden="true" />
+                <ShoppingCart
+                  className="size-5 shrink-0 text-warning-text"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="text-warning-text text-xs font-bold">{t('status.lowStock')}</p>
-                  <p className="text-ink truncate font-semibold">{item.item_name}</p>
+                  <p className="text-xs font-bold text-warning-text">
+                    {t('status.lowStock')}
+                  </p>
+                  <p className="truncate font-semibold text-ink">
+                    {item.item_name}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -214,7 +257,7 @@ export function NeedsAttentionView() {
                       });
                     }
                   }}
-                  className="rounded-control text-warning-text inline-flex min-h-11 shrink-0 items-center gap-1 border border-warning-border bg-surface px-3 text-sm font-semibold"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control border border-warning-border bg-surface px-3 text-sm font-semibold text-warning-text"
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   {t('needsAttention.addToShopping')}

@@ -38,9 +38,9 @@ describe('inventory UI helpers', () => {
     expect(
       matchesInventoryStatusFilter(item, activeLots, 'expiring_soon', now),
     ).toBe(true);
-    expect(
-      matchesInventoryStatusFilter(item, activeLots, 'opened', now),
-    ).toBe(true);
+    expect(matchesInventoryStatusFilter(item, activeLots, 'opened', now)).toBe(
+      true,
+    );
   });
 
   it('formats lot status for expired, expiring soon, and opened lots', () => {

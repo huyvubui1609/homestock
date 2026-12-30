@@ -77,7 +77,8 @@ export function UndoProvider({ householdId, children }: UndoProviderProps) {
   return (
     <UndoContext.Provider value={value}>
       {children}
-      {movement && (movement.type === 'purchase' || movement.type === 'consume') ? (
+      {movement &&
+      (movement.type === 'purchase' || movement.type === 'consume') ? (
         <UndoSnackbar
           householdId={householdId}
           movement={movement}

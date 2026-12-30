@@ -60,7 +60,9 @@ describe('auth validation schemas', () => {
         const result = emailSchema.safeParse(invalid);
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('auth.errors.emailInvalid');
+          expect(result.error.issues[0].message).toBe(
+            'auth.errors.emailInvalid',
+          );
         }
       }
     });
@@ -97,13 +99,23 @@ describe('auth validation schemas', () => {
         const result = otpSchema.safeParse(emptyInput);
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('auth.errors.otpRequired');
+          expect(result.error.issues[0].message).toBe(
+            'auth.errors.otpRequired',
+          );
         }
       }
     });
 
     it('rejects OTPs with fewer or more than 6 digits', () => {
-      const wrongLengths = ['1', '12', '123', '1234', '12345', '1234567', '12345678'];
+      const wrongLengths = [
+        '1',
+        '12',
+        '123',
+        '1234',
+        '12345',
+        '1234567',
+        '12345678',
+      ];
 
       for (const val of wrongLengths) {
         const result = otpSchema.safeParse(val);
@@ -255,9 +267,9 @@ describe('auth i18n localization keys', () => {
     expect(i18n.t('auth.orDivider')).toBe('hoặc');
     expect(i18n.t('auth.signInWithGoogle')).toBe('Đăng nhập bằng Google');
     expect(i18n.t('auth.otpTitle')).toBe('Nhập mã xác nhận');
-    expect(
-      i18n.t('auth.otpSubtitle', { email: 'user@example.com' }),
-    ).toBe('Mã 6 chữ số đã được gửi đến user@example.com');
+    expect(i18n.t('auth.otpSubtitle', { email: 'user@example.com' })).toBe(
+      'Mã 6 chữ số đã được gửi đến user@example.com',
+    );
     expect(i18n.t('auth.otpLabel')).toBe('Mã xác nhận 6 chữ số');
     expect(i18n.t('auth.verifyOtp')).toBe('Xác nhận');
     expect(i18n.t('auth.resendCountdown', { seconds: 45 })).toBe(

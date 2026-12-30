@@ -22,9 +22,7 @@ export function formatMonthLabel(month: string) {
     .replace('.', '');
 }
 
-export function calculateAverageMonthlySpending(
-  monthlyTotals: number[],
-) {
+export function calculateAverageMonthlySpending(monthlyTotals: number[]) {
   if (monthlyTotals.length === 0) return 0;
   const sum = monthlyTotals.reduce(
     (total, monthTotal) =>

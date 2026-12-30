@@ -1,10 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import type {
-  HouseholdRole,
-  Database,
-} from '@/types/database';
+import type { HouseholdRole, Database } from '@/types/database';
 
 export type ItemRow = Database['public']['Tables']['items']['Row'];
 export type LotRow = Database['public']['Tables']['stock_lots']['Row'];
@@ -50,7 +47,10 @@ export function useHouseholdSnapshot(householdId: string | null) {
   useEffect(() => {
     if (!householdId || !query.data) return;
     const snapshot = query.data;
-    queryClient.setQueryData(['inventory', householdId, 'items'], snapshot.items);
+    queryClient.setQueryData(
+      ['inventory', householdId, 'items'],
+      snapshot.items,
+    );
     queryClient.setQueryData(['inventory', householdId, 'lots'], snapshot.lots);
     queryClient.setQueryData(
       ['inventory', householdId, 'item_persons'],
@@ -68,7 +68,10 @@ export function useHouseholdSnapshot(householdId: string | null) {
       ['taxonomy', householdId, 'persons'],
       snapshot.persons,
     );
-    queryClient.setQueryData(['taxonomy', householdId, 'stores'], snapshot.stores);
+    queryClient.setQueryData(
+      ['taxonomy', householdId, 'stores'],
+      snapshot.stores,
+    );
   }, [householdId, query.data, queryClient]);
 
   return {

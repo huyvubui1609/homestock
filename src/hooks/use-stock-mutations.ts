@@ -109,7 +109,8 @@ function isTransientNetworkError(error: unknown): boolean {
     status?: number;
   };
   if (candidate.status === 0) return true;
-  const text = `${candidate.name ?? ''} ${candidate.message ?? ''}`.toLowerCase();
+  const text =
+    `${candidate.name ?? ''} ${candidate.message ?? ''}`.toLowerCase();
   return (
     text.includes('fetch') ||
     text.includes('network') ||
@@ -201,7 +202,12 @@ export function useStockPurchase(householdId: string | null) {
       await queryClient.cancelQueries({
         queryKey: ['inventory', householdId, 'items'],
       });
-      updateItemQuantity(queryClient, householdId, input.itemId, input.quantity);
+      updateItemQuantity(
+        queryClient,
+        householdId,
+        input.itemId,
+        input.quantity,
+      );
     },
     onSuccess: (movement) => {
       if (!movement) return;
@@ -269,7 +275,12 @@ export function useStockConsume(householdId: string | null) {
       await queryClient.cancelQueries({
         queryKey: ['inventory', householdId, 'items'],
       });
-      updateItemQuantity(queryClient, householdId, input.itemId, -input.quantity);
+      updateItemQuantity(
+        queryClient,
+        householdId,
+        input.itemId,
+        -input.quantity,
+      );
     },
     onSuccess: (movement) => {
       if (!movement) return;
@@ -285,9 +296,7 @@ export function useStockOpen(householdId: string | null) {
   const queryClient = useQueryClient();
   const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (
-      input: StockLotInput,
-    ): Promise<StockMovement | null> => {
+    mutationFn: async (input: StockLotInput): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
       const clientOpId = crypto.randomUUID();
       if (!navigator.onLine) {
@@ -391,7 +400,12 @@ export function useStockDiscard(householdId: string | null) {
     },
     onMutate: async (input) => {
       if (!householdId) return;
-      updateItemQuantity(queryClient, householdId, input.itemId, -input.quantity);
+      updateItemQuantity(
+        queryClient,
+        householdId,
+        input.itemId,
+        -input.quantity,
+      );
     },
     onSuccess: () => {
       if (householdId) invalidateStockQueries(queryClient, householdId);
@@ -478,9 +492,7 @@ export function useStockUndo(householdId: string | null) {
   const queryClient = useQueryClient();
   const { enqueue } = useOfflineSync();
   return useMutation({
-    mutationFn: async (
-      movementId: string,
-    ): Promise<StockMovement | null> => {
+    mutationFn: async (movementId: string): Promise<StockMovement | null> => {
       if (!householdId) throw new Error('Household ID is required');
       const clientOpId = crypto.randomUUID();
       if (!navigator.onLine) {

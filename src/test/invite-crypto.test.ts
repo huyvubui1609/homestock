@@ -51,7 +51,8 @@ describe('invite-crypto helpers', () => {
 
   describe('buildInviteUrl', () => {
     it('constructs an invite link with the /join/ path', () => {
-      const token = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
+      const token =
+        'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
       const url = buildInviteUrl(token);
       expect(url).toContain(`/join/${token}`);
     });

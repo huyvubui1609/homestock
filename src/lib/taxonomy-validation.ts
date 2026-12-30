@@ -107,7 +107,9 @@ export const PRESET_PERSON_COLORS: PresetColor[] = [
  * Any orphans (categories with an unknown parent_id) are elevated to root level
  * so no category is hidden or dropped from the UI.
  */
-export function buildCategoryTree(categories: CategoryRow[]): CategoryTreeNode[] {
+export function buildCategoryTree(
+  categories: CategoryRow[],
+): CategoryTreeNode[] {
   const rootMap = new Map<string, CategoryTreeNode>();
   const pendingChildren: CategoryRow[] = [];
 

@@ -43,17 +43,11 @@ function getItemMetadata(
 > | null {
   if (!itemId) return null;
   const items =
-    queryClient.getQueryData<ItemRow[]>([
-      'inventory',
-      householdId,
-      'items',
-    ]) ??
-    (
-      queryClient.getQueryData<{
-        items?: ItemRow[];
-      }>(['household_snapshot', householdId])?.items ??
-      []
-    );
+    queryClient.getQueryData<ItemRow[]>(['inventory', householdId, 'items']) ??
+    queryClient.getQueryData<{
+      items?: ItemRow[];
+    }>(['household_snapshot', householdId])?.items ??
+    [];
   const item = items.find((candidate) => candidate.id === itemId);
   if (!item) return null;
   return {
@@ -143,22 +137,22 @@ export function useShoppingList(householdId: string | null) {
           table: 'shopping_list_items',
           filter: `household_id=eq.${householdId}`,
         },
-        (
-          payload: RealtimePostgresChangesPayload<ShoppingListRow>,
-        ) => {
+        (payload: RealtimePostgresChangesPayload<ShoppingListRow>) => {
           if (payload.eventType === 'DELETE') {
             const oldRow = payload.old as Partial<ShoppingListRow>;
             if (!oldRow.id) return;
-            queryClient.setQueryData<ShoppingListItem[]>(queryKey, (items) =>
-              items?.filter((item) => item.id !== oldRow.id) ?? [],
+            queryClient.setQueryData<ShoppingListItem[]>(
+              queryKey,
+              (items) => items?.filter((item) => item.id !== oldRow.id) ?? [],
             );
             return;
           }
 
           const row = payload.new as ShoppingListRow;
           if (row.status !== 'open') {
-            queryClient.setQueryData<ShoppingListItem[]>(queryKey, (items) =>
-              items?.filter((item) => item.id !== row.id) ?? [],
+            queryClient.setQueryData<ShoppingListItem[]>(
+              queryKey,
+              (items) => items?.filter((item) => item.id !== row.id) ?? [],
             );
             void queryClient.invalidateQueries({
               queryKey: ['shopping_list_recent', householdId],

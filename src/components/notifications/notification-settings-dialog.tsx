@@ -65,11 +65,11 @@ export function NotificationSettingsDialog({
         className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="bg-surface relative z-10 w-full rounded-t-card border border-b-0 border-line sm:max-w-md sm:rounded-card sm:border-b">
-        <div className="border-line flex min-h-14 items-center justify-between border-b px-4">
+      <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface sm:max-w-md sm:rounded-card sm:border-b">
+        <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2
             id="notification-settings-title"
-            className="text-ink text-lg font-bold"
+            className="text-lg font-bold text-ink"
           >
             {t('notifications.title')}
           </h2>
@@ -77,7 +77,7 @@ export function NotificationSettingsDialog({
             type="button"
             aria-label={t('common.dismiss')}
             onClick={onClose}
-            className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -88,15 +88,21 @@ export function NotificationSettingsDialog({
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 {notifications.status === 'enabled' ? (
-                  <Bell className="text-accent size-5 shrink-0" aria-hidden="true" />
+                  <Bell
+                    className="size-5 shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <BellOff className="text-ink-muted size-5 shrink-0" aria-hidden="true" />
+                  <BellOff
+                    className="size-5 shrink-0 text-ink-muted"
+                    aria-hidden="true"
+                  />
                 )}
                 <div>
-                  <p className="text-ink text-sm font-semibold">
+                  <p className="text-sm font-semibold text-ink">
                     {t('notifications.pushTitle')}
                   </p>
-                  <p className="text-ink-muted text-xs">{pushLabel}</p>
+                  <p className="text-xs text-ink-muted">{pushLabel}</p>
                 </div>
               </div>
               <button
@@ -116,7 +122,7 @@ export function NotificationSettingsDialog({
                     ),
                   );
                 }}
-                className="rounded-control border-line-strong bg-surface text-ink inline-flex min-h-11 shrink-0 items-center justify-center border px-3 text-sm font-semibold"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink"
               >
                 {notifications.isPushBusy ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -130,13 +136,13 @@ export function NotificationSettingsDialog({
           </section>
 
           {notifications.isLoadingPrefs ? (
-            <div className="text-ink-muted flex min-h-24 items-center justify-center">
+            <div className="flex min-h-24 items-center justify-center text-ink-muted">
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
             </div>
           ) : (
             <div className="space-y-3">
-              <label className="border-line flex min-h-14 items-center justify-between gap-3 border-b py-2">
-                <span className="text-ink text-sm font-medium">
+              <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-2">
+                <span className="text-sm font-medium text-ink">
                   {t('notifications.expirySoon')}
                 </span>
                 <input
@@ -150,8 +156,8 @@ export function NotificationSettingsDialog({
               </label>
 
               {notifications.prefs.expiry_soon && (
-                <label className="border-line flex min-h-14 items-center justify-between gap-3 border-b py-2">
-                  <span className="text-ink text-sm font-medium">
+                <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-2">
+                  <span className="text-sm font-medium text-ink">
                     {t('notifications.daysBefore')}
                   </span>
                   <select
@@ -161,7 +167,7 @@ export function NotificationSettingsDialog({
                         expiry_days_before: Number(event.target.value),
                       })
                     }
-                    className="border-line-strong bg-surface text-ink min-h-11 rounded-control border px-3 text-sm"
+                    className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink"
                   >
                     {Array.from({ length: 30 }, (_, index) => index + 1).map(
                       (days) => (
@@ -174,8 +180,8 @@ export function NotificationSettingsDialog({
                 </label>
               )}
 
-              <label className="border-line flex min-h-14 items-center justify-between gap-3 border-b py-2">
-                <span className="text-ink text-sm font-medium">
+              <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-2">
+                <span className="text-sm font-medium text-ink">
                   {t('notifications.expired')}
                 </span>
                 <input
@@ -189,7 +195,7 @@ export function NotificationSettingsDialog({
               </label>
 
               <label className="flex min-h-14 items-center justify-between gap-3 py-2">
-                <span className="text-ink text-sm font-medium">
+                <span className="text-sm font-medium text-ink">
                   {t('notifications.lowStock')}
                 </span>
                 <input
@@ -205,13 +211,13 @@ export function NotificationSettingsDialog({
           )}
 
           {notifications.isUpdatingPrefs && (
-            <p className="text-ink-muted flex items-center gap-2 text-xs">
+            <p className="flex items-center gap-2 text-xs text-ink-muted">
               <ShieldCheck className="size-4" aria-hidden="true" />
               {t('notifications.saving')}
             </p>
           )}
           {error && (
-            <p role="alert" className="text-danger-text text-sm">
+            <p role="alert" className="text-sm text-danger-text">
               {error}
             </p>
           )}

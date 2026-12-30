@@ -59,10 +59,7 @@ export function incrementQueuedMutationRetry(
 
 export function openOfflineDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (
-      typeof window === 'undefined' ||
-      !window.indexedDB
-    ) {
+    if (typeof window === 'undefined' || !window.indexedDB) {
       reject(new Error('IndexedDB is unavailable'));
       return;
     }
@@ -83,15 +80,13 @@ export function openOfflineDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function enqueueMutation(
-  mutation: QueuedMutation,
-): Promise<void> {
+export async function enqueueMutation(mutation: QueuedMutation): Promise<void> {
   const database = await openOfflineDb();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, 'readwrite');
-    transaction.objectStore(STORE_NAME).put(
-      JSON.parse(serializeMutation(mutation)) as QueuedMutation,
-    );
+    transaction
+      .objectStore(STORE_NAME)
+      .put(JSON.parse(serializeMutation(mutation)) as QueuedMutation);
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
       reject(transaction.error ?? new Error('Could not enqueue mutation'));
@@ -137,7 +132,8 @@ export async function incrementRetryCount(id: string): Promise<void> {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
       reject(
-        transaction.error ?? new Error('Could not increment mutation retry count'),
+        transaction.error ??
+          new Error('Could not increment mutation retry count'),
       );
   }).finally(() => database.close());
 }

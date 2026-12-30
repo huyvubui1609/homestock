@@ -36,7 +36,8 @@ export function ActiveInvitesList({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
-  const [confirmRevokeInvite, setConfirmRevokeInvite] = useState<HouseholdInvite | null>(null);
+  const [confirmRevokeInvite, setConfirmRevokeInvite] =
+    useState<HouseholdInvite | null>(null);
 
   const fetchInvites = useCallback(async () => {
     if (!activeHouseholdId || !isAdminOrOwner) {
@@ -65,7 +66,9 @@ export function ActiveInvitesList({
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('household.invites.errors.genericRevoke'),
+        err instanceof Error
+          ? err.message
+          : t('household.invites.errors.genericRevoke'),
       );
     } finally {
       setIsLoading(false);
@@ -90,14 +93,18 @@ export function ActiveInvitesList({
       });
 
       if (rpcError) {
-        setError(rpcError.message ?? t('household.invites.errors.genericRevoke'));
+        setError(
+          rpcError.message ?? t('household.invites.errors.genericRevoke'),
+        );
       } else {
         setConfirmRevokeInvite(null);
         await fetchInvites();
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('household.invites.errors.genericRevoke'),
+        err instanceof Error
+          ? err.message
+          : t('household.invites.errors.genericRevoke'),
       );
     } finally {
       setRevokingId(null);
@@ -119,13 +126,18 @@ export function ActiveInvitesList({
   };
 
   return (
-    <div className={cn('rounded-card border-line bg-surface border p-4 sm:p-5', className)}>
+    <div
+      className={cn(
+        'rounded-card border border-line bg-surface p-4 sm:p-5',
+        className,
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
         <div>
-          <h3 className="text-ink text-base font-semibold">
+          <h3 className="text-base font-semibold text-ink">
             {t('household.invites.title')}
           </h3>
-          <p className="text-ink-secondary text-xs sm:text-sm">
+          <p className="text-xs text-ink-secondary sm:text-sm">
             {t('household.invites.emptyDescription')}
           </p>
         </div>
@@ -134,7 +146,7 @@ export function ActiveInvitesList({
           <button
             type="button"
             onClick={onOpenCreateDialog}
-            className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center gap-2 px-3.5 text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-accent px-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>{t('household.invites.createInvite')}</span>
@@ -145,9 +157,12 @@ export function ActiveInvitesList({
       {error && (
         <div
           role="alert"
-          className="bg-danger-soft text-danger-text border-danger-border rounded-control mb-4 flex items-center gap-2 border p-3 text-sm"
+          className="mb-4 flex items-center gap-2 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger-text"
         >
-          <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />
+          <AlertCircle
+            className="size-4 shrink-0 text-danger"
+            aria-hidden="true"
+          />
           <span>{error}</span>
         </div>
       )}
@@ -158,28 +173,28 @@ export function ActiveInvitesList({
           <span className="ml-2 text-sm">{t('common.loading')}</span>
         </div>
       ) : invites.length === 0 ? (
-        <div className="border-line rounded-control bg-surface-subtle/50 flex flex-col items-center justify-center border border-dashed py-8 text-center">
-          <Link2 className="size-8 text-ink-muted mb-2" aria-hidden="true" />
-          <p className="text-ink text-sm font-medium">
+        <div className="flex flex-col items-center justify-center rounded-control border border-dashed border-line bg-surface-subtle/50 py-8 text-center">
+          <Link2 className="mb-2 size-8 text-ink-muted" aria-hidden="true" />
+          <p className="text-sm font-medium text-ink">
             {t('household.invites.empty')}
           </p>
         </div>
       ) : (
-        <ul className="divide-line divide-y">
+        <ul className="divide-y divide-line">
           {invites.map((invite) => {
             const isRevoking = revokingId === invite.id;
             return (
               <li
                 key={invite.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5"
+                className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="bg-accent-soft text-accent-text rounded-pill px-2 py-0.5 text-xs font-semibold">
+                    <span className="rounded-pill bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-text">
                       {t(`household.roles.${invite.role}`)}
                     </span>
 
-                    <span className="text-ink-secondary text-xs flex items-center gap-1">
+                    <span className="flex items-center gap-1 text-xs text-ink-secondary">
                       <Clock className="size-3.5" aria-hidden="true" />
                       <span>
                         {t('household.invites.expiresIn', {
@@ -189,7 +204,7 @@ export function ActiveInvitesList({
                     </span>
                   </div>
 
-                  <p className="text-ink-muted text-xs flex items-center gap-1">
+                  <p className="flex items-center gap-1 text-xs text-ink-muted">
                     <Users className="size-3.5" aria-hidden="true" />
                     <span>
                       {invite.max_uses !== null
@@ -209,10 +224,13 @@ export function ActiveInvitesList({
                     type="button"
                     onClick={() => setConfirmRevokeInvite(invite)}
                     disabled={isRevoking}
-                    className="border-line text-danger hover:bg-danger-soft active:bg-danger-soft/80 rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border px-3 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-line px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft active:bg-danger-soft/80 disabled:opacity-50"
                   >
                     {isRevoking ? (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     )}
@@ -239,11 +257,14 @@ export function ActiveInvitesList({
             aria-hidden="true"
           />
 
-          <div className="rounded-card border-line bg-surface shadow-fab relative z-10 w-full max-w-md border p-5 space-y-4">
-            <h3 id="revoke-dialog-title" className="text-ink text-base font-semibold">
+          <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
+            <h3
+              id="revoke-dialog-title"
+              className="text-base font-semibold text-ink"
+            >
               {t('household.invites.revokeTitle')}
             </h3>
-            <p className="text-ink-secondary text-sm">
+            <p className="text-sm text-ink-secondary">
               {t('household.invites.revokeDescription')}
             </p>
 
@@ -252,7 +273,7 @@ export function ActiveInvitesList({
                 type="button"
                 onClick={() => setConfirmRevokeInvite(null)}
                 disabled={Boolean(revokingId)}
-                className="rounded-control border-line bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 items-center justify-center border px-4 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle active:bg-line disabled:opacity-50"
               >
                 {t('household.members.cancel')}
               </button>
@@ -260,11 +281,14 @@ export function ActiveInvitesList({
                 type="button"
                 onClick={() => void handleRevoke(confirmRevokeInvite.id)}
                 disabled={Boolean(revokingId)}
-                className="bg-danger text-on-accent hover:bg-rose-800 active:bg-rose-900 rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-rose-800 active:bg-rose-900 disabled:opacity-50"
               >
                 {revokingId ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                     <span>{t('household.invites.revoking')}</span>
                   </>
                 ) : (

@@ -126,10 +126,7 @@ export function useAddShoppingItem(householdId: string | null) {
     },
     onError: (_error, _input, context) => {
       if (!householdId || !context) return;
-      queryClient.setQueryData(
-        shoppingListKey(householdId),
-        context.previous,
-      );
+      queryClient.setQueryData(shoppingListKey(householdId), context.previous);
     },
     onSuccess: () => {
       if (householdId) invalidateShoppingCaches(queryClient, householdId);
@@ -144,13 +141,11 @@ export function useUpdateShoppingQuantity(householdId: string | null) {
       input: UpdateShoppingQuantityMutationInput,
     ): Promise<ShoppingListRow> => {
       if (!householdId) throw new Error('Household ID is required');
-      const parsed: UpdateShoppingItemInput =
-        updateShoppingItemSchema.parse({
-          quantity: input.quantity,
-          text: input.text,
-        });
-      const id =
-        input.shopping_item_id ?? input.shoppingItemId ?? input.id;
+      const parsed: UpdateShoppingItemInput = updateShoppingItemSchema.parse({
+        quantity: input.quantity,
+        text: input.text,
+      });
+      const id = input.shopping_item_id ?? input.shoppingItemId ?? input.id;
       const updates: Database['public']['Tables']['shopping_list_items']['Update'] =
         {
           quantity: parsed.quantity,
@@ -171,8 +166,7 @@ export function useUpdateShoppingQuantity(householdId: string | null) {
       await queryClient.cancelQueries({
         queryKey: shoppingListKey(householdId),
       });
-      const id =
-        input.shopping_item_id ?? input.shoppingItemId ?? input.id;
+      const id = input.shopping_item_id ?? input.shoppingItemId ?? input.id;
       const previous = queryClient.getQueryData<ShoppingListRow[]>(
         shoppingListKey(householdId),
       );
@@ -193,10 +187,7 @@ export function useUpdateShoppingQuantity(householdId: string | null) {
     },
     onError: (_error, _input, context) => {
       if (!householdId || !context) return;
-      queryClient.setQueryData(
-        shoppingListKey(householdId),
-        context.previous,
-      );
+      queryClient.setQueryData(shoppingListKey(householdId), context.previous);
     },
     onSuccess: () => {
       if (householdId) invalidateShoppingCaches(queryClient, householdId);
@@ -218,8 +209,7 @@ function useResolveShoppingItem(
         await supabase.auth.getUser();
       if (authError) throw authError;
       if (!authData.user) throw new Error('Authentication required');
-      const id =
-        input.shopping_item_id ?? input.shoppingItemId ?? input.id;
+      const id = input.shopping_item_id ?? input.shoppingItemId ?? input.id;
       const resolvedAt = new Date().toISOString();
       const { data, error } = await supabase
         .from('shopping_list_items')
@@ -240,8 +230,7 @@ function useResolveShoppingItem(
       await queryClient.cancelQueries({
         queryKey: shoppingListKey(householdId),
       });
-      const id =
-        input.shopping_item_id ?? input.shoppingItemId ?? input.id;
+      const id = input.shopping_item_id ?? input.shoppingItemId ?? input.id;
       const previous = queryClient.getQueryData<ShoppingListRow[]>(
         shoppingListKey(householdId),
       );
@@ -253,10 +242,7 @@ function useResolveShoppingItem(
     },
     onError: (_error, _input, context) => {
       if (!householdId || !context) return;
-      queryClient.setQueryData(
-        shoppingListKey(householdId),
-        context.previous,
-      );
+      queryClient.setQueryData(shoppingListKey(householdId), context.previous);
     },
     onSuccess: () => {
       if (householdId) invalidateShoppingCaches(queryClient, householdId);
@@ -275,9 +261,7 @@ export function useCheckOffShoppingItem(householdId: string | null) {
 export function useCompleteShoppingTrip(householdId: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (
-      input: CompleteShoppingTripInput,
-    ): Promise<Json> => {
+    mutationFn: async (input: CompleteShoppingTripInput): Promise<Json> => {
       if (!householdId) throw new Error('Household ID is required');
       const parsed = completeShoppingTripSchema.parse(input);
       const { data, error } = await supabase.rpc('complete_shopping_trip', {

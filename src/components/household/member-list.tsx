@@ -14,7 +14,11 @@ import { useAuth } from '@/hooks/use-auth';
 import { useHousehold } from '@/hooks/use-household';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import type { HouseholdMember, HouseholdRole, InviteRole } from '@/types/database';
+import type {
+  HouseholdMember,
+  HouseholdRole,
+  InviteRole,
+} from '@/types/database';
 
 export interface MemberListProps {
   householdId?: string;
@@ -28,7 +32,8 @@ interface MemberWithProfile extends HouseholdMember {
 export function MemberList({ householdId, className }: MemberListProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { currentHousehold, currentHouseholdId, refreshHouseholds } = useHousehold();
+  const { currentHousehold, currentHouseholdId, refreshHouseholds } =
+    useHousehold();
 
   const activeHouseholdId = householdId ?? currentHouseholdId;
   const callerRole: HouseholdRole = currentHousehold?.role ?? 'viewer';
@@ -42,12 +47,14 @@ export function MemberList({ householdId, className }: MemberListProps) {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   // Role update dialog state
-  const [roleModalMember, setRoleModalMember] = useState<MemberWithProfile | null>(null);
+  const [roleModalMember, setRoleModalMember] =
+    useState<MemberWithProfile | null>(null);
   const [selectedNewRole, setSelectedNewRole] = useState<InviteRole>('member');
   const [isUpdatingRole, setIsUpdatingRole] = useState(false);
 
   // Remove / Leave dialog state
-  const [removeModalMember, setRemoveModalMember] = useState<MemberWithProfile | null>(null);
+  const [removeModalMember, setRemoveModalMember] =
+    useState<MemberWithProfile | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
   const fetchMembers = useCallback(async () => {
@@ -101,7 +108,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
       setMembers(joinedList);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('household.members.errors.generic'),
+        err instanceof Error
+          ? err.message
+          : t('household.members.errors.generic'),
       );
     } finally {
       setIsLoading(false);
@@ -117,7 +126,8 @@ export function MemberList({ householdId, className }: MemberListProps) {
     if (target.user_id === currentUserId) return false; // Cannot update own role
     if (target.role === 'owner') return false; // Owner cannot be changed via role update
     if (isOwner) return true; // Owner can manage admin, member, viewer
-    if (isAdmin && (target.role === 'member' || target.role === 'viewer')) return true; // Admin can manage member & viewer
+    if (isAdmin && (target.role === 'member' || target.role === 'viewer'))
+      return true; // Admin can manage member & viewer
     return false;
   };
 
@@ -129,13 +139,16 @@ export function MemberList({ householdId, className }: MemberListProps) {
     }
     if (target.role === 'owner') return false; // Nobody can remove the owner
     if (isOwner) return true; // Owner can remove admin, member, viewer
-    if (isAdmin && (target.role === 'member' || target.role === 'viewer')) return true; // Admin can remove member, viewer
+    if (isAdmin && (target.role === 'member' || target.role === 'viewer'))
+      return true; // Admin can remove member, viewer
     return false;
   };
 
   const handleOpenRoleModal = (target: MemberWithProfile) => {
     setRoleModalMember(target);
-    setSelectedNewRole((target.role === 'owner' ? 'member' : target.role) as InviteRole);
+    setSelectedNewRole(
+      (target.role === 'owner' ? 'member' : target.role) as InviteRole,
+    );
     setError(null);
     setActionSuccess(null);
   };
@@ -157,7 +170,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
         setError(rpcError.message ?? t('household.members.errors.generic'));
       } else {
         setActionSuccess(
-          t('household.members.updateSuccess', { name: roleModalMember.displayName }),
+          t('household.members.updateSuccess', {
+            name: roleModalMember.displayName,
+          }),
         );
         setRoleModalMember(null);
         await fetchMembers();
@@ -165,7 +180,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('household.members.errors.generic'),
+        err instanceof Error
+          ? err.message
+          : t('household.members.errors.generic'),
       );
     } finally {
       setIsUpdatingRole(false);
@@ -191,7 +208,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
         setActionSuccess(
           isSelf
             ? t('household.members.leaveSuccess')
-            : t('household.members.removeSuccess', { name: removeModalMember.displayName }),
+            : t('household.members.removeSuccess', {
+                name: removeModalMember.displayName,
+              }),
         );
         setRemoveModalMember(null);
         await fetchMembers();
@@ -199,7 +218,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('household.members.errors.generic'),
+        err instanceof Error
+          ? err.message
+          : t('household.members.errors.generic'),
       );
     } finally {
       setIsRemoving(false);
@@ -220,13 +241,18 @@ export function MemberList({ householdId, className }: MemberListProps) {
   };
 
   return (
-    <div className={cn('rounded-card border-line bg-surface border p-4 sm:p-5', className)}>
+    <div
+      className={cn(
+        'rounded-card border border-line bg-surface p-4 sm:p-5',
+        className,
+      )}
+    >
       <div className="flex items-center justify-between pb-4">
         <div>
-          <h3 className="text-ink text-base font-semibold">
+          <h3 className="text-base font-semibold text-ink">
             {t('household.members.title')}
           </h3>
-          <p className="text-ink-secondary text-xs sm:text-sm">
+          <p className="text-xs text-ink-secondary sm:text-sm">
             {t('household.members.count', { count: members.length })}
           </p>
         </div>
@@ -235,7 +261,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
       {actionSuccess && (
         <div
           role="status"
-          className="bg-success-soft text-success-text border-success-border rounded-control mb-4 flex items-center gap-2 border p-3 text-sm"
+          className="mb-4 flex items-center gap-2 rounded-control border border-success-border bg-success-soft p-3 text-sm text-success-text"
         >
           <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
           <span>{actionSuccess}</span>
@@ -245,9 +271,12 @@ export function MemberList({ householdId, className }: MemberListProps) {
       {error && (
         <div
           role="alert"
-          className="bg-danger-soft text-danger-text border-danger-border rounded-control mb-4 flex items-center gap-2 border p-3 text-sm"
+          className="mb-4 flex items-center gap-2 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger-text"
         >
-          <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />
+          <AlertCircle
+            className="size-4 shrink-0 text-danger"
+            aria-hidden="true"
+          />
           <span>{error}</span>
         </div>
       )}
@@ -258,14 +287,12 @@ export function MemberList({ householdId, className }: MemberListProps) {
           <span className="ml-2 text-sm">{t('common.loading')}</span>
         </div>
       ) : members.length === 0 ? (
-        <div className="border-line rounded-control bg-surface-subtle/50 flex flex-col items-center justify-center border border-dashed py-8 text-center">
-          <User className="size-8 text-ink-muted mb-2" aria-hidden="true" />
-          <p className="text-ink text-sm font-medium">
-            {t('common.empty')}
-          </p>
+        <div className="flex flex-col items-center justify-center rounded-control border border-dashed border-line bg-surface-subtle/50 py-8 text-center">
+          <User className="mb-2 size-8 text-ink-muted" aria-hidden="true" />
+          <p className="text-sm font-medium text-ink">{t('common.empty')}</p>
         </div>
       ) : (
-        <ul className="divide-line divide-y">
+        <ul className="divide-y divide-line">
           {members.map((member) => {
             const isSelf = member.user_id === currentUserId;
             const allowRoleChange = canUpdateRole(member);
@@ -274,22 +301,22 @@ export function MemberList({ householdId, className }: MemberListProps) {
             return (
               <li
                 key={member.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5"
+                className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
               >
                 {/* Member Info */}
                 <div className="flex items-center gap-3">
-                  <div className="bg-accent-soft text-accent-text rounded-pill flex size-10 shrink-0 items-center justify-center font-semibold text-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-soft text-sm font-semibold text-accent-text">
                     {member.displayName.charAt(0).toUpperCase()}
                   </div>
 
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-ink text-sm font-semibold">
+                      <span className="text-sm font-semibold text-ink">
                         {member.displayName}
                       </span>
 
                       {isSelf && (
-                        <span className="text-accent text-xs font-medium">
+                        <span className="text-xs font-medium text-accent">
                           {t('household.members.youBadge')}
                         </span>
                       )}
@@ -298,17 +325,17 @@ export function MemberList({ householdId, className }: MemberListProps) {
                         className={cn(
                           'rounded-pill px-2 py-0.5 text-xs font-semibold',
                           member.role === 'owner'
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                            ? 'border border-amber-300 bg-amber-100 text-amber-900'
                             : member.role === 'admin'
                               ? 'bg-accent-soft text-accent-text'
-                              : 'bg-surface-subtle text-ink-secondary border border-line',
+                              : 'border border-line bg-surface-subtle text-ink-secondary',
                         )}
                       >
                         {t(`household.roles.${member.role}`)}
                       </span>
                     </div>
 
-                    <p className="text-ink-muted text-xs flex items-center gap-1">
+                    <p className="flex items-center gap-1 text-xs text-ink-muted">
                       <Calendar className="size-3.5" aria-hidden="true" />
                       <span>
                         {t('household.members.joinedDate', {
@@ -325,7 +352,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
                     <button
                       type="button"
                       onClick={() => handleOpenRoleModal(member)}
-                      className="rounded-control border-line bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 items-center gap-1.5 border px-3 text-xs font-medium transition-colors cursor-pointer"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle active:bg-line"
                     >
                       <Shield className="size-3.5" aria-hidden="true" />
                       <span>{t('household.members.changeRole')}</span>
@@ -336,7 +363,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
                     <button
                       type="button"
                       onClick={() => setRemoveModalMember(member)}
-                      className="border-line text-danger hover:bg-danger-soft active:bg-danger-soft/80 rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border px-3 text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-line px-3 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft active:bg-danger-soft/80"
                     >
                       {isSelf ? (
                         <>
@@ -372,12 +399,15 @@ export function MemberList({ householdId, className }: MemberListProps) {
             aria-hidden="true"
           />
 
-          <div className="rounded-card border-line bg-surface shadow-fab relative z-10 w-full max-w-md border p-5 space-y-4">
-            <h3 id="change-role-title" className="text-ink text-base font-semibold">
+          <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
+            <h3
+              id="change-role-title"
+              className="text-base font-semibold text-ink"
+            >
               {t('household.members.changeRoleTitle')}
             </h3>
 
-            <p className="text-ink-secondary text-sm">
+            <p className="text-sm text-ink-secondary">
               {t('household.members.changeRoleDescription', {
                 name: roleModalMember.displayName,
               })}
@@ -386,25 +416,30 @@ export function MemberList({ householdId, className }: MemberListProps) {
             <div className="space-y-1.5">
               <label
                 htmlFor="target-role-select"
-                className="text-ink text-sm font-medium block"
+                className="block text-sm font-medium text-ink"
               >
                 {t('household.members.selectNewRole')}
               </label>
               <select
                 id="target-role-select"
                 value={selectedNewRole}
-                onChange={(e) => setSelectedNewRole(e.target.value as InviteRole)}
-                className="rounded-control border-line bg-surface text-ink focus:border-accent focus:ring-accent block w-full border px-3 py-2.5 text-base transition-colors"
+                onChange={(e) =>
+                  setSelectedNewRole(e.target.value as InviteRole)
+                }
+                className="block w-full rounded-control border border-line bg-surface px-3 py-2.5 text-base text-ink transition-colors focus:border-accent focus:ring-accent"
               >
                 <option value="member">
-                  {t('household.roles.member')} — {t('household.invites.roleDescriptions.member')}
+                  {t('household.roles.member')} —{' '}
+                  {t('household.invites.roleDescriptions.member')}
                 </option>
                 <option value="viewer">
-                  {t('household.roles.viewer')} — {t('household.invites.roleDescriptions.viewer')}
+                  {t('household.roles.viewer')} —{' '}
+                  {t('household.invites.roleDescriptions.viewer')}
                 </option>
                 {isOwner && (
                   <option value="admin">
-                    {t('household.roles.admin')} — {t('household.invites.roleDescriptions.admin')}
+                    {t('household.roles.admin')} —{' '}
+                    {t('household.invites.roleDescriptions.admin')}
                   </option>
                 )}
               </select>
@@ -415,7 +450,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
                 type="button"
                 onClick={() => setRoleModalMember(null)}
                 disabled={isUpdatingRole}
-                className="rounded-control border-line bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 items-center justify-center border px-4 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle active:bg-line disabled:opacity-50"
               >
                 {t('household.members.cancel')}
               </button>
@@ -423,11 +458,14 @@ export function MemberList({ householdId, className }: MemberListProps) {
                 type="button"
                 onClick={() => void handleSaveRole()}
                 disabled={isUpdatingRole}
-                className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active disabled:opacity-50"
               >
                 {isUpdatingRole ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                     <span>{t('household.members.savingRole')}</span>
                   </>
                 ) : (
@@ -453,14 +491,17 @@ export function MemberList({ householdId, className }: MemberListProps) {
             aria-hidden="true"
           />
 
-          <div className="rounded-card border-line bg-surface shadow-fab relative z-10 w-full max-w-md border p-5 space-y-4">
-            <h3 id="remove-member-title" className="text-ink text-base font-semibold">
+          <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
+            <h3
+              id="remove-member-title"
+              className="text-base font-semibold text-ink"
+            >
               {removeModalMember.user_id === currentUserId
                 ? t('household.members.leaveHouseholdTitle')
                 : t('household.members.removeMemberTitle')}
             </h3>
 
-            <p className="text-ink-secondary text-sm">
+            <p className="text-sm text-ink-secondary">
               {removeModalMember.user_id === currentUserId
                 ? t('household.members.leaveHouseholdDescription', {
                     name: currentHousehold?.name ?? '',
@@ -475,7 +516,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
                 type="button"
                 onClick={() => setRemoveModalMember(null)}
                 disabled={isRemoving}
-                className="rounded-control border-line bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 items-center justify-center border px-4 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle active:bg-line disabled:opacity-50"
               >
                 {t('household.members.cancel')}
               </button>
@@ -483,11 +524,14 @@ export function MemberList({ householdId, className }: MemberListProps) {
                 type="button"
                 onClick={() => void handleRemoveMember()}
                 disabled={isRemoving}
-                className="bg-danger text-on-accent hover:bg-rose-800 active:bg-rose-900 rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-rose-800 active:bg-rose-900 disabled:opacity-50"
               >
                 {isRemoving ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                     <span>{t('household.members.removing')}</span>
                   </>
                 ) : (

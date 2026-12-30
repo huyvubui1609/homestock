@@ -57,9 +57,7 @@ export async function createBarcodeScanner(): Promise<BarcodeScanner> {
     default?: BarcodeDetectorConstructor;
   };
   const Polyfill =
-    module.BarcodeDetector ??
-    module.BarcodeDetectorPolyfill ??
-    module.default;
+    module.BarcodeDetector ?? module.BarcodeDetectorPolyfill ?? module.default;
   if (!Polyfill) throw new Error('Barcode polyfill is unavailable');
   const detector = new Polyfill({ formats: BARCODE_FORMATS });
   return {

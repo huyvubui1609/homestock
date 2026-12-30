@@ -25,18 +25,9 @@ function createMutation(
 
 describe('offline mutation queue', () => {
   it('keeps queue data structures sortable in FIFO order', () => {
-    const latest = createMutation(
-      'mutation-c',
-      '2026-12-30T10:02:00.000Z',
-    );
-    const earliest = createMutation(
-      'mutation-a',
-      '2026-12-30T10:00:00.000Z',
-    );
-    const middle = createMutation(
-      'mutation-b',
-      '2026-12-30T10:01:00.000Z',
-    );
+    const latest = createMutation('mutation-c', '2026-12-30T10:02:00.000Z');
+    const earliest = createMutation('mutation-a', '2026-12-30T10:00:00.000Z');
+    const middle = createMutation('mutation-b', '2026-12-30T10:01:00.000Z');
 
     expect(sortMutationsFIFO([latest, middle, earliest])).toEqual([
       earliest,
@@ -59,10 +50,7 @@ describe('offline mutation queue', () => {
   });
 
   it('serializes and deserializes mutation payloads', () => {
-    const mutation = createMutation(
-      'mutation-a',
-      '2026-12-30T10:00:00.000Z',
-    );
+    const mutation = createMutation('mutation-a', '2026-12-30T10:00:00.000Z');
     mutation.payload = {
       p_item_id: 'item-1',
       p_quantity: 3,

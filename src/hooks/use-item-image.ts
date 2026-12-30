@@ -2,14 +2,15 @@ import { useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { compressImageToWebp } from '@/lib/image-compression';
 
-const signedUrlCache = new Map<
-  string,
-  { url: string; expiresAt: number }
->();
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
 export function useItemImage() {
   const uploadItemImage = useCallback(
-    async (householdId: string, itemId: string, file: File): Promise<string> => {
+    async (
+      householdId: string,
+      itemId: string,
+      file: File,
+    ): Promise<string> => {
       const blob = await compressImageToWebp(file);
       const imagePath = `${householdId}/${itemId}.webp`;
       const { error } = await supabase.storage

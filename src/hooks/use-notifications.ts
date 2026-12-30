@@ -22,21 +22,17 @@ const defaultPrefs: NotificationPrefsUpdate = {
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
   const raw = window.atob(base64);
   return Uint8Array.from(raw, (character) => character.charCodeAt(0));
 }
 
 export function useNotifications(householdId: string | null) {
   const { user } = useAuth();
-  const [permission, setPermission] =
-    useState<NotificationPermission>(
-      typeof Notification === 'undefined' ? 'default' : Notification.permission,
-    );
-  const [prefs, setPrefs] =
-    useState<NotificationPrefsUpdate>(defaultPrefs);
+  const [permission, setPermission] = useState<NotificationPermission>(
+    typeof Notification === 'undefined' ? 'default' : Notification.permission,
+  );
+  const [prefs, setPrefs] = useState<NotificationPrefsUpdate>(defaultPrefs);
   const [isLoadingPrefs, setIsLoadingPrefs] = useState(false);
   const [isUpdatingPrefs, setIsUpdatingPrefs] = useState(false);
   const [isPushBusy, setIsPushBusy] = useState(false);
@@ -112,8 +108,7 @@ export function useNotifications(householdId: string | null) {
       throw new Error('Push notifications are unsupported');
     }
     const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as
-      | string
-      | undefined;
+      string | undefined;
     if (!vapidPublicKey) throw new Error('Missing VAPID public key');
 
     setIsPushBusy(true);
@@ -140,19 +135,17 @@ export function useNotifications(householdId: string | null) {
         throw new Error('Push subscription keys are unavailable');
       }
 
-      const { error } = await supabase
-        .from('push_subscriptions')
-        .upsert(
-          {
-            user_id: user.id,
-            endpoint: subscription.endpoint,
-            p256dh: keys.p256dh,
-            auth: keys.auth,
-            user_agent: navigator.userAgent,
-            last_used_at: new Date().toISOString(),
-          },
-          { onConflict: 'endpoint' },
-        );
+      const { error } = await supabase.from('push_subscriptions').upsert(
+        {
+          user_id: user.id,
+          endpoint: subscription.endpoint,
+          p256dh: keys.p256dh,
+          auth: keys.auth,
+          user_agent: navigator.userAgent,
+          last_used_at: new Date().toISOString(),
+        },
+        { onConflict: 'endpoint' },
+      );
       if (error) throw error;
       setPushSubscription(subscription);
     } finally {

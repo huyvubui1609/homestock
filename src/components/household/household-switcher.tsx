@@ -81,7 +81,7 @@ export function HouseholdSwitcher({
         aria-expanded={isOpen}
         aria-label={t('shell.householdSwitcherLabel')}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="rounded-control border-line-strong bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 min-w-11 max-w-[16rem] items-center gap-2 border px-3 text-sm font-medium transition-colors duration-150 ease-out cursor-pointer"
+        className="inline-flex min-h-11 max-w-[16rem] min-w-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-subtle active:bg-line"
       >
         <Home
           className={cn(
@@ -91,18 +91,19 @@ export function HouseholdSwitcher({
           aria-hidden="true"
         />
         <span className="truncate">
-          {currentHousehold?.name ?? t('household.switcher.noHouseholdSelected')}
+          {currentHousehold?.name ??
+            t('household.switcher.noHouseholdSelected')}
         </span>
 
         {currentRoleLabel ? (
-          <span className="bg-accent-soft text-accent-text rounded-pill px-1.5 py-0.5 text-xs font-semibold shrink-0">
+          <span className="shrink-0 rounded-pill bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent-text">
             {currentRoleLabel}
           </span>
         ) : null}
 
         <ChevronDown
           className={cn(
-            'text-ink-secondary size-4 shrink-0 transition-transform duration-150 ease-out',
+            'size-4 shrink-0 text-ink-secondary transition-transform duration-150 ease-out',
             isOpen && 'rotate-180',
           )}
           aria-hidden="true"
@@ -114,15 +115,15 @@ export function HouseholdSwitcher({
         <div
           role="menu"
           aria-label={t('household.switcher.title')}
-          className="border-line bg-surface rounded-card shadow-md absolute right-0 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] border p-2"
+          className="absolute top-full right-0 z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-2 shadow-md"
         >
-          <div className="text-ink-secondary px-2 py-1 text-xs font-semibold uppercase tracking-wider">
+          <div className="px-2 py-1 text-xs font-semibold tracking-wider text-ink-secondary uppercase">
             {t('household.switcher.title')}
           </div>
 
           <div className="max-h-60 overflow-y-auto py-1">
             {households.length === 0 ? (
-              <div className="text-ink-muted px-2 py-2 text-xs italic">
+              <div className="px-2 py-2 text-xs text-ink-muted italic">
                 {t('household.switcher.noHouseholdSelected')}
               </div>
             ) : (
@@ -135,35 +136,35 @@ export function HouseholdSwitcher({
                     type="button"
                     onClick={() => handleSelectHousehold(h.household_id)}
                     className={cn(
-                      'rounded-control flex min-h-11 w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-sm transition-colors duration-150 ease-out cursor-pointer',
+                      'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-2 text-left text-sm transition-colors duration-150 ease-out',
                       isActive
-                        ? 'bg-accent-soft text-accent-text font-semibold'
+                        ? 'bg-accent-soft font-semibold text-accent-text'
                         : 'text-ink hover:bg-surface-subtle',
                     )}
                   >
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate">{h.name}</span>
-                      <span className="text-ink-muted text-xs">
+                      <span className="text-xs text-ink-muted">
                         {t('household.switcher.memberCount', {
                           count: h.member_count,
                         })}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span
                         className={cn(
                           'rounded-pill px-1.5 py-0.5 text-xs font-medium',
                           isActive
                             ? 'bg-accent text-on-accent'
-                            : 'border-line bg-surface-subtle text-ink-secondary border',
+                            : 'border border-line bg-surface-subtle text-ink-secondary',
                         )}
                       >
                         {t(ROLE_LABEL_KEYS[h.role])}
                       </span>
                       {isActive ? (
                         <Check
-                          className="text-accent size-4 shrink-0"
+                          className="size-4 shrink-0 text-accent"
                           aria-hidden="true"
                         />
                       ) : (
@@ -176,14 +177,14 @@ export function HouseholdSwitcher({
             )}
           </div>
 
-          <div className="border-line my-1 border-t" />
+          <div className="my-1 border-t border-line" />
 
           {/* Action to create new household */}
           <button
             type="button"
             role="menuitem"
             onClick={handleCreateNewClick}
-            className="rounded-control text-accent hover:bg-accent-soft flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-sm font-semibold transition-colors duration-150 ease-out cursor-pointer"
+            className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-2.5 py-2 text-sm font-semibold text-accent transition-colors duration-150 ease-out hover:bg-accent-soft"
           >
             <Plus className="size-4 shrink-0" aria-hidden="true" />
             <span>{t('household.switcher.createNew')}</span>

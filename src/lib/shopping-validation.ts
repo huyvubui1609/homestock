@@ -46,9 +46,7 @@ export const completeShoppingTripSchema = z.object({
 });
 
 export type AddShoppingItemInput = z.infer<typeof addShoppingItemSchema>;
-export type UpdateShoppingItemInput = z.infer<
-  typeof updateShoppingItemSchema
->;
+export type UpdateShoppingItemInput = z.infer<typeof updateShoppingItemSchema>;
 export type ShoppingTripItemInput = z.infer<typeof shoppingTripItemSchema>;
 export type CompleteShoppingTripInput = z.infer<
   typeof completeShoppingTripSchema
@@ -85,9 +83,7 @@ export interface ShoppingCategory {
   name: string;
 }
 
-export function groupShoppingItemsByCategory<
-  T extends ShoppingSortItem,
->(
+export function groupShoppingItemsByCategory<T extends ShoppingSortItem>(
   items: readonly T[],
   categories: readonly ShoppingCategory[],
   uncategorizedLabel: string,

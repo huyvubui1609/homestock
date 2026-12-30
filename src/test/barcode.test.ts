@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BARCODE_FORMATS,
-  isBarcodeFormat,
-} from '@/lib/barcode-scanner';
+import { BARCODE_FORMATS, isBarcodeFormat } from '@/lib/barcode-scanner';
 import { findExistingBarcodeItem } from '@/lib/barcode-validation';
 
 describe('barcode helpers', () => {

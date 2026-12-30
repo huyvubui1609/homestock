@@ -53,7 +53,11 @@ export const CATEGORY_ICON_OPTIONS: IconOption[] = [
   { key: 'carrot', icon: Carrot, labelKey: 'taxonomy.icons.carrot' },
   { key: 'coffee', icon: Coffee, labelKey: 'taxonomy.icons.coffee' },
   { key: 'wine', icon: Wine, labelKey: 'taxonomy.icons.wine' },
-  { key: 'heart-pulse', icon: HeartPulse, labelKey: 'taxonomy.icons.heartPulse' },
+  {
+    key: 'heart-pulse',
+    icon: HeartPulse,
+    labelKey: 'taxonomy.icons.heartPulse',
+  },
   { key: 'sparkles', icon: Sparkles, labelKey: 'taxonomy.icons.sparkles' },
   { key: 'bath', icon: Bath, labelKey: 'taxonomy.icons.bath' },
   { key: 'shirt', icon: Shirt, labelKey: 'taxonomy.icons.shirt' },
@@ -66,19 +70,35 @@ export const CATEGORY_ICON_OPTIONS: IconOption[] = [
   { key: 'book', icon: Book, labelKey: 'taxonomy.icons.book' },
   { key: 'scissors', icon: Scissors, labelKey: 'taxonomy.icons.scissors' },
   { key: 'flower-2', icon: Flower2, labelKey: 'taxonomy.icons.flower' },
-  { key: 'shopping-bag', icon: ShoppingBag, labelKey: 'taxonomy.icons.shoppingBag' },
+  {
+    key: 'shopping-bag',
+    icon: ShoppingBag,
+    labelKey: 'taxonomy.icons.shoppingBag',
+  },
   { key: 'tag', icon: Tag, labelKey: 'taxonomy.icons.tag' },
 ];
 
 export const LOCATION_ICON_OPTIONS: IconOption[] = [
   { key: 'map-pin', icon: MapPin, labelKey: 'taxonomy.icons.mapPin' },
-  { key: 'refrigerator', icon: Refrigerator, labelKey: 'taxonomy.icons.refrigerator' },
+  {
+    key: 'refrigerator',
+    icon: Refrigerator,
+    labelKey: 'taxonomy.icons.refrigerator',
+  },
   { key: 'snowflake', icon: Snowflake, labelKey: 'taxonomy.icons.snowflake' },
   { key: 'archive', icon: Archive, labelKey: 'taxonomy.icons.archive' },
   { key: 'box', icon: Box, labelKey: 'taxonomy.icons.box' },
   { key: 'layers', icon: Layers, labelKey: 'taxonomy.icons.layers' },
-  { key: 'door-closed', icon: DoorClosed, labelKey: 'taxonomy.icons.doorClosed' },
-  { key: 'cooking-pot', icon: CookingPot, labelKey: 'taxonomy.icons.cookingPot' },
+  {
+    key: 'door-closed',
+    icon: DoorClosed,
+    labelKey: 'taxonomy.icons.doorClosed',
+  },
+  {
+    key: 'cooking-pot',
+    icon: CookingPot,
+    labelKey: 'taxonomy.icons.cookingPot',
+  },
   { key: 'sofa', icon: Sofa, labelKey: 'taxonomy.icons.sofa' },
   { key: 'bed', icon: Bed, labelKey: 'taxonomy.icons.bed' },
   { key: 'bath', icon: Bath, labelKey: 'taxonomy.icons.bath' },
@@ -169,7 +189,7 @@ export function IconPicker({
       <div
         role="radiogroup"
         aria-label={label ?? t('taxonomy.icons.pickerLabel')}
-        className="grid grid-cols-5 sm:grid-cols-7 gap-2 max-h-44 overflow-y-auto p-1.5 border border-line rounded-control bg-canvas"
+        className="grid max-h-44 grid-cols-5 gap-2 overflow-y-auto rounded-control border border-line bg-canvas p-1.5 sm:grid-cols-7"
       >
         {options.map((opt) => {
           const isSelected = value === opt.key;
@@ -183,9 +203,9 @@ export function IconPicker({
               title={t(opt.labelKey)}
               onClick={() => onChange(opt.key)}
               className={cn(
-                'min-h-11 min-w-11 flex items-center justify-center rounded-control border transition-colors cursor-pointer',
+                'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border transition-colors',
                 isSelected
-                  ? 'border-accent bg-accent-soft text-accent font-semibold ring-2 ring-accent'
+                  ? 'border-accent bg-accent-soft font-semibold text-accent ring-2 ring-accent'
                   : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink',
               )}
             >

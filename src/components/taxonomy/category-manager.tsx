@@ -52,7 +52,9 @@ export function CategoryManager({
 }: CategoryManagerProps) {
   const { t } = useTranslation();
   const [showArchived, setShowArchived] = useState(false);
-  const [collapsedRoots, setCollapsedRoots] = useState<Record<string, boolean>>({});
+  const [collapsedRoots, setCollapsedRoots] = useState<Record<string, boolean>>(
+    {},
+  );
 
   // Modal states
   const [modalState, setModalState] = useState<CategoryModalState | null>(null);
@@ -64,10 +66,11 @@ export function CategoryManager({
   const [archiveTarget, setArchiveTarget] = useState<CategoryRow | null>(null);
 
   // Hooks
-  const { data: categories = [], isLoading, error: queryError } = useCategories(
-    householdId,
-    { includeArchived: showArchived },
-  );
+  const {
+    data: categories = [],
+    isLoading,
+    error: queryError,
+  } = useCategories(householdId, { includeArchived: showArchived });
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const archiveMutation = useArchiveCategory();
@@ -116,7 +119,7 @@ export function CategoryManager({
       parent_id:
         modalState.mode === 'create_child'
           ? modalState.parent?.id
-          : modalState.category?.parent_id ?? null,
+          : (modalState.category?.parent_id ?? null),
     });
 
     if (!parseResult.success) {
@@ -196,9 +199,9 @@ export function CategoryManager({
   return (
     <div className={cn('space-y-4', className)}>
       {/* Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-bold text-ink tracking-tight">
+          <h2 className="text-lg font-bold tracking-tight text-ink">
             {t('taxonomy.categories.title')}
           </h2>
           <p className="text-sm text-ink-secondary">
@@ -211,7 +214,7 @@ export function CategoryManager({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             className={cn(
-              'rounded-control border min-h-11 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+              'min-h-11 cursor-pointer rounded-control border px-3 text-xs font-medium transition-colors sm:text-sm',
               showArchived
                 ? 'border-accent bg-accent-soft text-accent'
                 : 'border-line bg-surface text-ink-secondary hover:text-ink',
@@ -226,7 +229,7 @@ export function CategoryManager({
             <button
               type="button"
               onClick={openCreateRootModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-accent px-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
             >
               <FolderPlus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.categories.addRoot')}</span>
@@ -236,20 +239,23 @@ export function CategoryManager({
       </div>
 
       {queryError && (
-        <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+        <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
           {t('taxonomy.categories.errors.generic')}
         </div>
       )}
 
       {/* Categories Tree */}
       {categoryTree.length === 0 ? (
-        <div className="p-8 text-center bg-surface border border-line rounded-card space-y-3">
-          <Package className="size-10 mx-auto text-ink-muted" aria-hidden="true" />
+        <div className="space-y-3 rounded-card border border-line bg-surface p-8 text-center">
+          <Package
+            className="mx-auto size-10 text-ink-muted"
+            aria-hidden="true"
+          />
           <div className="space-y-1">
             <p className="font-semibold text-ink">
               {t('taxonomy.categories.emptyTitle')}
             </p>
-            <p className="text-sm text-ink-secondary max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-sm text-ink-secondary">
               {t('taxonomy.categories.emptyDescription')}
             </p>
           </div>
@@ -257,7 +263,7 @@ export function CategoryManager({
             <button
               type="button"
               onClick={openCreateRootModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.categories.addFirst')}</span>
@@ -274,15 +280,15 @@ export function CategoryManager({
               <div
                 key={root.id}
                 className={cn(
-                  'border rounded-card bg-surface transition-colors',
+                  'rounded-card border bg-surface transition-colors',
                   isRootArchived
                     ? 'border-line/60 bg-surface-subtle opacity-75'
                     : 'border-line',
                 )}
               >
                 {/* Root Category Row */}
-                <div className="p-3 sm:p-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-3 p-3 sm:p-4">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => toggleCollapse(root.id)}
@@ -291,7 +297,7 @@ export function CategoryManager({
                           ? t('taxonomy.categories.expand')
                           : t('taxonomy.categories.collapse')
                       }
-                      className="min-h-11 min-w-11 -ml-1 sm:ml-0 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
+                      className="-ml-1 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-canvas hover:text-ink sm:ml-0"
                     >
                       {isCollapsed ? (
                         <ChevronRight className="size-5" />
@@ -300,17 +306,17 @@ export function CategoryManager({
                       )}
                     </button>
 
-                    <div className="size-9 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent">
                       <TaxonomyIcon iconName={root.icon} />
                     </div>
 
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-ink text-base truncate">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-base font-semibold text-ink">
                           {root.name}
                         </span>
                         {isRootArchived && (
-                          <span className="text-xs px-2 py-0.5 rounded-pill bg-canvas border border-line text-ink-muted">
+                          <span className="rounded-pill border border-line bg-canvas px-2 py-0.5 text-xs text-ink-muted">
                             {t('taxonomy.categories.archivedBadge')}
                           </span>
                         )}
@@ -324,14 +330,14 @@ export function CategoryManager({
                   </div>
 
                   {isAdminOrOwner && (
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex shrink-0 items-center gap-1">
                       {!isRootArchived ? (
                         <>
                           <button
                             type="button"
                             onClick={() => openCreateChildModal(root)}
                             title={t('taxonomy.categories.addChild')}
-                            className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-accent hover:bg-accent-soft transition-colors cursor-pointer"
+                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-accent-soft hover:text-accent"
                           >
                             <Plus className="size-4" />
                             <span className="sr-only">
@@ -342,7 +348,7 @@ export function CategoryManager({
                             type="button"
                             onClick={() => openEditModal(root)}
                             title={t('taxonomy.categories.edit')}
-                            className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
+                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
                           >
                             <Pencil className="size-4" />
                             <span className="sr-only">
@@ -353,7 +359,7 @@ export function CategoryManager({
                             type="button"
                             onClick={() => setArchiveTarget(root)}
                             title={t('taxonomy.categories.archive')}
-                            className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-danger hover:bg-danger-soft transition-colors cursor-pointer"
+                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="size-4" />
                             <span className="sr-only">
@@ -366,7 +372,7 @@ export function CategoryManager({
                           type="button"
                           onClick={() => handleRestore(root)}
                           title={t('taxonomy.categories.restore')}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-accent hover:bg-accent-soft transition-colors cursor-pointer"
+                          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft"
                         >
                           <RotateCcw className="size-4" />
                           <span className="sr-only">
@@ -380,40 +386,43 @@ export function CategoryManager({
 
                 {/* Subcategories (Children) */}
                 {!isCollapsed && root.children.length > 0 && (
-                  <div className="border-t border-line divide-y divide-line/60 bg-canvas/40 pl-6 sm:pl-10">
+                  <div className="divide-y divide-line/60 border-t border-line bg-canvas/40 pl-6 sm:pl-10">
                     {root.children.map((child) => {
                       const isChildArchived = !!child.archived_at;
                       return (
                         <div
                           key={child.id}
                           className={cn(
-                            'p-2.5 sm:p-3 flex items-center justify-between gap-2.5',
-                            isChildArchived && 'opacity-70 bg-surface-subtle',
+                            'flex items-center justify-between gap-2.5 p-2.5 sm:p-3',
+                            isChildArchived && 'bg-surface-subtle opacity-70',
                           )}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="size-7 rounded-control bg-surface border border-line text-ink-secondary flex items-center justify-center shrink-0">
-                              <TaxonomyIcon iconName={child.icon} className="size-4" />
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <div className="flex size-7 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-ink-secondary">
+                              <TaxonomyIcon
+                                iconName={child.icon}
+                                className="size-4"
+                              />
                             </div>
-                            <span className="text-sm font-medium text-ink truncate">
+                            <span className="truncate text-sm font-medium text-ink">
                               {child.name}
                             </span>
                             {isChildArchived && (
-                              <span className="text-[11px] px-1.5 py-0.2 rounded-pill bg-canvas border border-line text-ink-muted">
+                              <span className="py-0.2 rounded-pill border border-line bg-canvas px-1.5 text-[11px] text-ink-muted">
                                 {t('taxonomy.categories.archivedBadge')}
                               </span>
                             )}
                           </div>
 
                           {isAdminOrOwner && (
-                            <div className="flex items-center gap-1 shrink-0">
+                            <div className="flex shrink-0 items-center gap-1">
                               {!isChildArchived ? (
                                 <>
                                   <button
                                     type="button"
                                     onClick={() => openEditModal(child)}
                                     title={t('taxonomy.categories.edit')}
-                                    className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
+                                    className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
                                   >
                                     <Pencil className="size-3.5" />
                                     <span className="sr-only">
@@ -424,7 +433,7 @@ export function CategoryManager({
                                     type="button"
                                     onClick={() => setArchiveTarget(child)}
                                     title={t('taxonomy.categories.archive')}
-                                    className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-danger hover:bg-danger-soft transition-colors cursor-pointer"
+                                    className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-danger-soft hover:text-danger"
                                   >
                                     <Trash2 className="size-3.5" />
                                     <span className="sr-only">
@@ -437,7 +446,7 @@ export function CategoryManager({
                                   type="button"
                                   onClick={() => handleRestore(child)}
                                   title={t('taxonomy.categories.restore')}
-                                  className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-accent hover:bg-accent-soft transition-colors cursor-pointer"
+                                  className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft"
                                 >
                                   <RotateCcw className="size-3.5" />
                                   <span className="sr-only">
@@ -463,9 +472,9 @@ export function CategoryManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-md p-5 sm:p-6 space-y-4">
+          <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-ink">
                 {modalState.mode === 'create_root' &&
@@ -481,7 +490,7 @@ export function CategoryManager({
                 type="button"
                 onClick={() => setModalState(null)}
                 disabled={isMutating}
-                className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink cursor-pointer"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary hover:text-ink"
               >
                 <X className="size-5" />
                 <span className="sr-only">{t('common.dismiss')}</span>
@@ -490,7 +499,7 @@ export function CategoryManager({
 
             <form onSubmit={handleModalSubmit} className="space-y-4">
               {validationError && (
-                <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+                <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
                   {validationError}
                 </div>
               )}
@@ -506,7 +515,7 @@ export function CategoryManager({
                   placeholder={t('taxonomy.categories.namePlaceholder')}
                   required
                   maxLength={100}
-                  className="w-full min-h-11 px-3.5 bg-canvas border border-line rounded-control text-base text-ink placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-colors"
+                  className="min-h-11 w-full rounded-control border border-line bg-canvas px-3.5 text-base text-ink transition-colors outline-none placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -522,17 +531,20 @@ export function CategoryManager({
                   type="button"
                   onClick={() => setModalState(null)}
                   disabled={isMutating}
-                  className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                  className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
                 >
                   {t('taxonomy.categories.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isMutating || !name.trim()}
-                  className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50"
                 >
                   {isMutating && (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>{t('taxonomy.categories.save')}</span>
                 </button>
@@ -547,11 +559,11 @@ export function CategoryManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-sm p-5 sm:p-6 space-y-4">
+          <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="size-10 rounded-pill bg-danger-soft text-danger flex items-center justify-center shrink-0">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-danger-soft text-danger">
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
@@ -571,7 +583,7 @@ export function CategoryManager({
                 type="button"
                 onClick={() => setArchiveTarget(null)}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
               >
                 {t('taxonomy.categories.cancel')}
               </button>
@@ -579,7 +591,7 @@ export function CategoryManager({
                 type="button"
                 onClick={handleArchiveConfirm}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-danger hover:bg-danger/90 disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent hover:bg-danger/90 disabled:opacity-50"
               >
                 {isMutating && (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

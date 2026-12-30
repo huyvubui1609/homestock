@@ -148,7 +148,7 @@ export function ItemFormDialog({
             min_quantity: values.min_quantity ?? null,
             restock_to: values.restock_to ?? null,
             track_expiry: values.track_expiry,
-            pao_days: values.track_expiry ? values.pao_days ?? null : null,
+            pao_days: values.track_expiry ? (values.pao_days ?? null) : null,
             barcode: values.barcode?.trim() || null,
             image_path: values.image_path ?? null,
             note: values.note?.trim() || null,
@@ -169,7 +169,7 @@ export function ItemFormDialog({
           min_quantity: values.min_quantity ?? null,
           restock_to: values.restock_to ?? null,
           track_expiry: values.track_expiry,
-          pao_days: values.track_expiry ? values.pao_days ?? null : null,
+          pao_days: values.track_expiry ? (values.pao_days ?? null) : null,
           barcode: values.barcode?.trim() || null,
           image_path: values.image_path ?? null,
           note: values.note?.trim() || null,
@@ -193,8 +193,7 @@ export function ItemFormDialog({
 
   const isMutating =
     createMutation.isPending || updateMutation.isPending || isSubmitting;
-  const mutationError =
-    createMutation.error ?? updateMutation.error;
+  const mutationError = createMutation.error ?? updateMutation.error;
 
   return (
     <div
@@ -211,65 +210,76 @@ export function ItemFormDialog({
           if (!isMutating) onClose();
         }}
       />
-      <div className="bg-surface relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line sm:rounded-card sm:border-b">
-        <div className="border-line flex min-h-14 items-center justify-between border-b px-4">
-          <h2 id="item-form-title" className="text-ink text-lg font-bold">
-            {item ? t('inventory.form.editTitle') : t('inventory.form.createTitle')}
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:rounded-card sm:border-b">
+        <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
+          <h2 id="item-form-title" className="text-lg font-bold text-ink">
+            {item
+              ? t('inventory.form.editTitle')
+              : t('inventory.form.createTitle')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             disabled={isMutating}
             aria-label={t('common.dismiss')}
-            className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="min-h-0 overflow-y-auto">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="min-h-0 overflow-y-auto"
+        >
           <div className="grid gap-4 p-4 sm:grid-cols-2">
             {conflictWarning && (
               <div
                 role="alert"
-                className="bg-warning-soft text-warning-text border-warning-border col-span-full flex items-start gap-2 rounded-control border p-3 text-sm"
+                className="col-span-full flex items-start gap-2 rounded-control border border-warning-border bg-warning-soft p-3 text-sm text-warning-text"
               >
-                <AlertCircle className="text-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="mt-0.5 size-4 shrink-0 text-warning"
+                  aria-hidden="true"
+                />
                 <span>{t('inventory.form.conflictWarning')}</span>
               </div>
             )}
             {mutationError && !conflictWarning && (
               <div
                 role="alert"
-                className="bg-danger-soft text-danger-text border-danger-border col-span-full flex items-start gap-2 rounded-control border p-3 text-sm"
+                className="col-span-full flex items-start gap-2 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger-text"
               >
-                <AlertCircle className="text-danger mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="mt-0.5 size-4 shrink-0 text-danger"
+                  aria-hidden="true"
+                />
                 <span>{t('inventory.form.saveError')}</span>
               </div>
             )}
 
             <label className="block sm:col-span-2">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.name')}
               </span>
               <input
                 {...register('name')}
-                className="border-line-strong bg-surface text-ink placeholder:text-ink-muted min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-muted"
               />
               {errors.name && (
-                <span className="text-danger-text mt-1 block text-xs">
+                <span className="mt-1 block text-xs text-danger-text">
                   {t('inventory.form.nameRequired')}
                 </span>
               )}
             </label>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.category')}
               </span>
               <select
                 {...register('category_id')}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               >
                 <option value="" disabled>
                   {t('inventory.form.selectCategory')}
@@ -281,19 +291,19 @@ export function ItemFormDialog({
                 ))}
               </select>
               {errors.category_id && (
-                <span className="text-danger-text mt-1 block text-xs">
+                <span className="mt-1 block text-xs text-danger-text">
                   {t('inventory.form.categoryRequired')}
                 </span>
               )}
             </label>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.location')}
               </span>
               <select
                 {...register('location_id')}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               >
                 <option value="">{t('inventory.form.noLocation')}</option>
                 {activeLocations.map((location) => (
@@ -305,7 +315,7 @@ export function ItemFormDialog({
             </label>
 
             <fieldset className="sm:col-span-2">
-              <legend className="text-ink mb-1 text-sm font-medium">
+              <legend className="mb-1 text-sm font-medium text-ink">
                 {t('inventory.form.persons')}
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -314,7 +324,7 @@ export function ItemFormDialog({
                   return (
                     <label
                       key={person.id}
-                      className="border-line-strong text-ink inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 text-sm"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong px-3 text-sm text-ink"
                     >
                       <input
                         type="checkbox"
@@ -330,18 +340,18 @@ export function ItemFormDialog({
             </fieldset>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.brand')}
               </span>
               <input
                 {...register('brand')}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               />
             </label>
 
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('inventory.form.sizeValue')}
                 </span>
                 <input
@@ -351,30 +361,30 @@ export function ItemFormDialog({
                     setValueAs: (value) =>
                       value === '' ? null : Number(value),
                   })}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
               </label>
               <label className="block">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('inventory.form.sizeUnit')}
                 </span>
                 <input
                   {...register('size_unit')}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.unitLabel')}
               </span>
               <input
                 {...register('unit_label')}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               />
               {errors.unit_label && (
-                <span className="text-danger-text mt-1 block text-xs">
+                <span className="mt-1 block text-xs text-danger-text">
                   {t('inventory.form.unitRequired')}
                 </span>
               )}
@@ -390,19 +400,19 @@ export function ItemFormDialog({
             />
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.barcode')}
               </span>
               <div className="flex gap-2">
                 <input
                   {...register('barcode')}
-                  className="border-line-strong bg-surface text-ink min-h-11 min-w-0 flex-1 rounded-control border px-3 text-base"
+                  className="min-h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
                 <button
                   type="button"
                   onClick={() => setIsBarcodeScannerOpen(true)}
                   aria-label={t('barcode.scanCode')}
-                  className="border-line-strong text-ink inline-flex size-11 shrink-0 items-center justify-center rounded-control border"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-line-strong text-ink"
                 >
                   <ScanBarcode className="size-5" aria-hidden="true" />
                 </button>
@@ -410,54 +420,52 @@ export function ItemFormDialog({
             </label>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.minimum')}
               </span>
               <input
                 type="number"
                 min={0}
                 {...register('min_quantity', {
-                  setValueAs: (value) =>
-                    value === '' ? null : Number(value),
+                  setValueAs: (value) => (value === '' ? null : Number(value)),
                 })}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               />
             </label>
 
             <label className="block">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.restockTo')}
               </span>
               <input
                 type="number"
                 min={0}
                 {...register('restock_to', {
-                  setValueAs: (value) =>
-                    value === '' ? null : Number(value),
+                  setValueAs: (value) => (value === '' ? null : Number(value)),
                 })}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
               />
               {errors.restock_to && (
-                <span className="text-danger-text mt-1 block text-xs">
+                <span className="mt-1 block text-xs text-danger-text">
                   {t('inventory.form.restockValidation')}
                 </span>
               )}
             </label>
 
-            <label className="border-line-strong flex min-h-11 items-center gap-3 rounded-control border px-3 sm:col-span-2">
+            <label className="flex min-h-11 items-center gap-3 rounded-control border border-line-strong px-3 sm:col-span-2">
               <input
                 type="checkbox"
                 {...register('track_expiry')}
                 className="size-4"
               />
-              <span className="text-ink text-sm font-medium">
+              <span className="text-sm font-medium text-ink">
                 {t('inventory.form.trackExpiry')}
               </span>
             </label>
 
             {trackExpiry && (
               <label className="block sm:col-span-2">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('inventory.form.paoDays')}
                 </span>
                 <input
@@ -467,14 +475,14 @@ export function ItemFormDialog({
                     setValueAs: (value) =>
                       value === '' ? null : Number(value),
                   })}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
               </label>
             )}
 
             {!item && (
               <label className="block sm:col-span-2">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('inventory.form.initialQuantity')}
                 </span>
                 <input
@@ -484,36 +492,36 @@ export function ItemFormDialog({
                     setValueAs: (value) =>
                       value === '' ? null : Number(value),
                   })}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
               </label>
             )}
 
             <label className="block sm:col-span-2">
-              <span className="text-ink mb-1 block text-sm font-medium">
+              <span className="mb-1 block text-sm font-medium text-ink">
                 {t('inventory.form.note')}
               </span>
               <textarea
                 {...register('note')}
                 rows={3}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full resize-y rounded-control border px-3 py-2 text-base"
+                className="min-h-11 w-full resize-y rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink"
               />
             </label>
           </div>
 
-          <div className="border-line flex items-center justify-end gap-2 border-t px-4 py-3">
+          <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isMutating}
-              className="border-line-strong text-ink inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
             >
               {t('common.dismiss')}
             </button>
             <button
               type="submit"
               disabled={isMutating}
-              className="bg-accent text-on-accent inline-flex min-h-11 items-center gap-2 rounded-control px-5 text-sm font-semibold disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               {isMutating && (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />

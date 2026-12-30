@@ -23,15 +23,21 @@ type StatisticsRange = 3 | 6 | 12;
 
 export function StatisticsView() {
   const { t } = useTranslation();
-  const { currentHouseholdId, households, isLoading: householdLoading } =
-    useHousehold();
+  const {
+    currentHouseholdId,
+    households,
+    isLoading: householdLoading,
+  } = useHousehold();
   const [monthsBack, setMonthsBack] = useState<StatisticsRange>(6);
   const statistics = useStatistics(currentHouseholdId, monthsBack);
 
   if (householdLoading) {
     return (
       <div className="flex min-h-48 items-center justify-center">
-        <Loader2 className="text-accent size-6 animate-spin" aria-hidden="true" />
+        <Loader2
+          className="size-6 animate-spin text-accent"
+          aria-hidden="true"
+        />
       </div>
     );
   }
@@ -39,11 +45,13 @@ export function StatisticsView() {
   if (!currentHouseholdId || households.length === 0) {
     return (
       <section className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center">
-        <div className="bg-surface-subtle text-ink-secondary mb-4 flex size-14 items-center justify-center rounded-full">
+        <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-surface-subtle text-ink-secondary">
           <BarChart3 className="size-7" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <h1 className="text-ink text-xl font-bold">{t('household.noHouseholdsTitle')}</h1>
-        <p className="text-ink-secondary mt-2 max-w-md text-base">
+        <h1 className="text-xl font-bold text-ink">
+          {t('household.noHouseholdsTitle')}
+        </h1>
+        <p className="mt-2 max-w-md text-base text-ink-secondary">
           {t('household.noHouseholdsDescription')}
         </p>
       </section>
@@ -53,7 +61,10 @@ export function StatisticsView() {
   if (statistics.isLoading && !statistics.data) {
     return (
       <div className="flex min-h-48 items-center justify-center">
-        <Loader2 className="text-accent size-6 animate-spin" aria-hidden="true" />
+        <Loader2
+          className="size-6 animate-spin text-accent"
+          aria-hidden="true"
+        />
       </div>
     );
   }
@@ -62,13 +73,13 @@ export function StatisticsView() {
     return (
       <div
         role="alert"
-        className="border-danger-border bg-danger-soft text-danger-text rounded-card border p-4"
+        className="rounded-card border border-danger-border bg-danger-soft p-4 text-danger-text"
       >
         <p>{t('stats.loadError')}</p>
         <button
           type="button"
           onClick={() => void statistics.refetch()}
-          className="border-danger-border mt-3 inline-flex min-h-11 items-center justify-center rounded-control border bg-surface px-4 text-sm font-semibold"
+          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-control border border-danger-border bg-surface px-4 text-sm font-semibold"
         >
           {t('common.retry')}
         </button>
@@ -99,13 +110,13 @@ export function StatisticsView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-ink text-xl font-bold sm:text-2xl">
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">
           {t('stats.title')}
         </h1>
         <div
           role="tablist"
           aria-label={t('stats.timeRangeLabel')}
-          className="border-line flex gap-1.5 rounded-control border p-1"
+          className="flex gap-1.5 rounded-control border border-line p-1"
         >
           {([3, 6, 12] as const).map((range) => (
             <button
@@ -128,14 +139,18 @@ export function StatisticsView() {
       </div>
 
       {!hasPurchaseData ? (
-        <section className="border-line bg-surface rounded-card border px-4 py-12 text-center">
-          <div className="bg-surface-subtle text-ink-secondary mx-auto mb-4 flex size-14 items-center justify-center rounded-full">
-            <ReceiptText className="size-7" strokeWidth={1.75} aria-hidden="true" />
+        <section className="rounded-card border border-line bg-surface px-4 py-12 text-center">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-surface-subtle text-ink-secondary">
+            <ReceiptText
+              className="size-7"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </div>
-          <h2 className="text-ink text-xl font-semibold">
+          <h2 className="text-xl font-semibold text-ink">
             {t('stats.emptyPurchaseTitle')}
           </h2>
-          <p className="text-ink-secondary mx-auto mt-2 max-w-md text-base">
+          <p className="mx-auto mt-2 max-w-md text-base text-ink-secondary">
             {t('stats.emptyPurchaseDescription')}
           </p>
         </section>
@@ -143,18 +158,18 @@ export function StatisticsView() {
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <section className="rounded-card border border-line bg-surface p-4">
-              <p className="text-ink-secondary text-sm">
+              <p className="text-sm text-ink-secondary">
                 {t('stats.totalSpentThisMonth')}
               </p>
-              <p className="text-ink mt-1 text-2xl font-bold tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
                 {formatVnd(currentMonth)}
               </p>
             </section>
             <section className="rounded-card border border-line bg-surface p-4">
-              <p className="text-ink-secondary text-sm">
+              <p className="text-sm text-ink-secondary">
                 {t('stats.averageMonthlySpending')}
               </p>
-              <p className="text-ink mt-1 text-2xl font-bold tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-ink tabular-nums">
                 {formatVnd(averageMonthly)}
               </p>
             </section>
@@ -164,7 +179,10 @@ export function StatisticsView() {
             aria-labelledby="monthly-spending-title"
             className="rounded-card border border-line bg-surface p-4"
           >
-            <h2 id="monthly-spending-title" className="text-ink text-base font-bold">
+            <h2
+              id="monthly-spending-title"
+              className="text-base font-bold text-ink"
+            >
               {t('stats.monthlySpending')}
             </h2>
             <div
@@ -179,18 +197,21 @@ export function StatisticsView() {
                     key={month.month}
                     className="flex min-w-0 flex-1 flex-col items-center justify-end"
                   >
-                    <span className="text-ink mb-1 max-w-full truncate text-xs font-semibold tabular-nums">
+                    <span className="mb-1 max-w-full truncate text-xs font-semibold text-ink tabular-nums">
                       {month.total > 0 ? formatVnd(month.total) : ''}
                     </span>
                     <div
-                      className="bg-accent w-full max-w-12 rounded-t-control"
-                      style={{ height: `${height}%`, minHeight: month.total > 0 ? 4 : 0 }}
+                      className="w-full max-w-12 rounded-t-control bg-accent"
+                      style={{
+                        height: `${height}%`,
+                        minHeight: month.total > 0 ? 4 : 0,
+                      }}
                       aria-label={t('stats.monthValue', {
                         month: formatMonthLabel(month.month),
                         value: formatVnd(month.total),
                       })}
                     />
-                    <span className="text-ink-secondary mt-2 text-xs tabular-nums">
+                    <span className="mt-2 text-xs text-ink-secondary tabular-nums">
                       {formatMonthLabel(month.month)}
                     </span>
                   </div>
@@ -204,13 +225,16 @@ export function StatisticsView() {
             className="rounded-card border border-line bg-surface p-4"
           >
             <div className="flex items-center gap-2">
-              <Tags className="text-accent size-5" aria-hidden="true" />
-              <h2 id="category-spending-title" className="text-ink text-base font-bold">
+              <Tags className="size-5 text-accent" aria-hidden="true" />
+              <h2
+                id="category-spending-title"
+                className="text-base font-bold text-ink"
+              >
                 {t('stats.categorySpending')}
               </h2>
             </div>
             {categorySpending.length === 0 ? (
-              <p className="text-ink-secondary mt-4 text-sm">
+              <p className="mt-4 text-sm text-ink-secondary">
                 {t('stats.noCategoryData')}
               </p>
             ) : (
@@ -225,18 +249,18 @@ export function StatisticsView() {
                   return (
                     <li key={category.category_id} className="space-y-2">
                       <div className="flex items-baseline justify-between gap-3">
-                        <p className="text-ink min-w-0 truncate text-sm font-semibold">
-                          <span className="text-ink-muted mr-2 tabular-nums">
+                        <p className="min-w-0 truncate text-sm font-semibold text-ink">
+                          <span className="mr-2 text-ink-muted tabular-nums">
                             {index + 1}.
                           </span>
                           {category.category_name}
                         </p>
-                        <p className="text-ink shrink-0 text-sm font-bold tabular-nums">
+                        <p className="shrink-0 text-sm font-bold text-ink tabular-nums">
                           {formatVnd(category.total)}
                         </p>
                       </div>
                       <div
-                        className="bg-surface-subtle h-2 overflow-hidden rounded-pill"
+                        className="h-2 overflow-hidden rounded-pill bg-surface-subtle"
                         role="progressbar"
                         aria-label={category.category_name}
                         aria-valuemin={0}
@@ -244,7 +268,7 @@ export function StatisticsView() {
                         aria-valuenow={percentage}
                       >
                         <div
-                          className="bg-accent h-full rounded-pill"
+                          className="h-full rounded-pill bg-accent"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -260,26 +284,32 @@ export function StatisticsView() {
             className="rounded-card border border-line bg-surface p-4"
           >
             <div className="flex items-center gap-2">
-              <Store className="text-accent size-5" aria-hidden="true" />
-              <h2 id="store-spending-title" className="text-ink text-base font-bold">
+              <Store className="size-5 text-accent" aria-hidden="true" />
+              <h2
+                id="store-spending-title"
+                className="text-base font-bold text-ink"
+              >
                 {t('stats.storeSpending')}
               </h2>
             </div>
             {storeSpending.length === 0 ? (
-              <p className="text-ink-secondary mt-4 text-sm">
+              <p className="mt-4 text-sm text-ink-secondary">
                 {t('stats.noStoreData')}
               </p>
             ) : (
               <ol className="mt-4 divide-y divide-line">
                 {storeSpending.map((store, index) => (
-                  <li key={store.store_id} className="flex min-h-14 items-center gap-3 py-2">
-                    <span className="text-ink-muted w-6 shrink-0 text-sm font-semibold tabular-nums">
+                  <li
+                    key={store.store_id}
+                    className="flex min-h-14 items-center gap-3 py-2"
+                  >
+                    <span className="w-6 shrink-0 text-sm font-semibold text-ink-muted tabular-nums">
                       {index + 1}.
                     </span>
-                    <p className="text-ink min-w-0 flex-1 truncate text-sm font-semibold">
+                    <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                       {store.store_name}
                     </p>
-                    <p className="text-ink shrink-0 text-sm font-bold tabular-nums">
+                    <p className="shrink-0 text-sm font-bold text-ink tabular-nums">
                       {formatVnd(store.total)}
                     </p>
                   </li>
@@ -294,23 +324,32 @@ export function StatisticsView() {
               className="rounded-card border border-line bg-surface p-4"
             >
               <div className="flex items-center gap-2">
-                <TrendingDown className="text-accent size-5" aria-hidden="true" />
-                <h2 id="top-consumed-title" className="text-ink text-base font-bold">
+                <TrendingDown
+                  className="size-5 text-accent"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="top-consumed-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('stats.topConsumed')}
                 </h2>
               </div>
               {topConsumed.length === 0 ? (
-                <p className="text-ink-secondary mt-4 text-sm">
+                <p className="mt-4 text-sm text-ink-secondary">
                   {t('stats.noUsageData')}
                 </p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {topConsumed.map((item) => (
-                    <li key={item.item_id} className="flex min-h-11 items-center justify-between gap-3">
-                      <span className="text-ink min-w-0 truncate text-sm font-semibold">
+                    <li
+                      key={item.item_id}
+                      className="flex min-h-11 items-center justify-between gap-3"
+                    >
+                      <span className="min-w-0 truncate text-sm font-semibold text-ink">
                         {item.item_name}
                       </span>
-                      <span className="text-ink shrink-0 text-sm font-bold tabular-nums">
+                      <span className="shrink-0 text-sm font-bold text-ink tabular-nums">
                         {item.total_quantity} {item.unit_label}
                       </span>
                     </li>
@@ -324,23 +363,32 @@ export function StatisticsView() {
               className="rounded-card border border-line bg-surface p-4"
             >
               <div className="flex items-center gap-2">
-                <Trash2 className="text-danger-text size-5" aria-hidden="true" />
-                <h2 id="top-discarded-title" className="text-ink text-base font-bold">
+                <Trash2
+                  className="size-5 text-danger-text"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="top-discarded-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('stats.topDiscarded')}
                 </h2>
               </div>
               {topDiscarded.length === 0 ? (
-                <p className="text-ink-secondary mt-4 text-sm">
+                <p className="mt-4 text-sm text-ink-secondary">
                   {t('stats.noUsageData')}
                 </p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {topDiscarded.map((item) => (
-                    <li key={item.item_id} className="flex min-h-11 items-center justify-between gap-3">
-                      <span className="text-ink min-w-0 truncate text-sm font-semibold">
+                    <li
+                      key={item.item_id}
+                      className="flex min-h-11 items-center justify-between gap-3"
+                    >
+                      <span className="min-w-0 truncate text-sm font-semibold text-ink">
                         {item.item_name}
                       </span>
-                      <span className="text-ink shrink-0 text-sm font-bold tabular-nums">
+                      <span className="shrink-0 text-sm font-bold text-ink tabular-nums">
                         {item.total_quantity} {item.unit_label}
                       </span>
                     </li>
@@ -352,7 +400,7 @@ export function StatisticsView() {
         </>
       )}
 
-      <p className="border-line bg-surface-subtle text-ink-secondary rounded-card border px-4 py-3 text-sm">
+      <p className="rounded-card border border-line bg-surface-subtle px-4 py-3 text-sm text-ink-secondary">
         {t('stats.dataNote')}
       </p>
     </div>

@@ -177,12 +177,11 @@ export function HouseholdSettingsView({
         const context = functionError.context as Response | undefined;
         if (context) {
           const body = (await context.json()) as
-            | { code?: string; error?: string }
-            | undefined;
+            { code?: string; error?: string } | undefined;
           setError(
             body?.code === 'OWNER_MUST_TRANSFER'
               ? t('deletion.ownerMustTransfer')
-              : body?.error ?? t('deletion.accountError'),
+              : (body?.error ?? t('deletion.accountError')),
           );
         } else {
           setError(t('deletion.accountError'));
@@ -214,9 +213,12 @@ export function HouseholdSettingsView({
         className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
         onClick={() => !busyAction && onClose()}
       />
-      <div className="bg-surface relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line sm:max-w-lg sm:rounded-card sm:border-b">
-        <div className="border-line sticky top-0 z-10 flex min-h-14 items-center justify-between border-b bg-surface px-4">
-          <h2 id="settings-title" className="text-ink flex items-center gap-2 text-lg font-bold">
+      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line bg-surface sm:max-w-lg sm:rounded-card sm:border-b">
+        <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-line bg-surface px-4">
+          <h2
+            id="settings-title"
+            className="flex items-center gap-2 text-lg font-bold text-ink"
+          >
             <Settings className="size-5" aria-hidden="true" />
             {t('settings.title')}
           </h2>
@@ -225,7 +227,7 @@ export function HouseholdSettingsView({
             aria-label={t('common.dismiss')}
             onClick={onClose}
             disabled={Boolean(busyAction)}
-            className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -233,7 +235,7 @@ export function HouseholdSettingsView({
 
         <div className="space-y-6 p-4">
           <section className="space-y-3">
-            <h3 className="text-ink text-sm font-bold">{t('export.title')}</h3>
+            <h3 className="text-sm font-bold text-ink">{t('export.title')}</h3>
             <button
               type="button"
               onClick={() =>
@@ -244,7 +246,7 @@ export function HouseholdSettingsView({
                   snapshot.locations,
                 )
               }
-              className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+              className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-subtle"
             >
               <Download className="size-4" aria-hidden="true" />
               {t('export.inventory')}
@@ -252,7 +254,7 @@ export function HouseholdSettingsView({
             <button
               type="button"
               onClick={() => void handleShoppingExport()}
-              className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+              className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-subtle"
             >
               <Download className="size-4" aria-hidden="true" />
               {t('export.shoppingHistory')}
@@ -261,14 +263,16 @@ export function HouseholdSettingsView({
 
           {householdId && (
             <section className="space-y-3">
-              <h3 className="text-ink text-sm font-bold">{t('settings.householdManagement')}</h3>
+              <h3 className="text-sm font-bold text-ink">
+                {t('settings.householdManagement')}
+              </h3>
 
               {isOwner && (
                 <>
                   <button
                     type="button"
                     onClick={() => setConfirmAction('transfer')}
-                    className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                    className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-subtle"
                   >
                     <ArrowRightLeft className="size-4" aria-hidden="true" />
                     {t('deletion.transferOwnership')}
@@ -276,7 +280,7 @@ export function HouseholdSettingsView({
                   <button
                     type="button"
                     onClick={() => setConfirmAction('delete-household')}
-                    className="border-danger-border bg-danger-soft text-danger-text inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                    className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-danger-border bg-danger-soft px-3 text-sm font-semibold text-danger-text"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                     {t('deletion.deleteHousehold')}
@@ -288,7 +292,7 @@ export function HouseholdSettingsView({
                 <button
                   type="button"
                   onClick={() => setConfirmAction('leave')}
-                  className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                  className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-subtle"
                 >
                   <LogOut className="size-4" aria-hidden="true" />
                   {t('deletion.leaveHousehold')}
@@ -298,19 +302,29 @@ export function HouseholdSettingsView({
           )}
 
           <section className="space-y-3">
-            <h3 className="text-ink text-sm font-bold">{t('settings.account')}</h3>
+            <h3 className="text-sm font-bold text-ink">
+              {t('settings.account')}
+            </h3>
             <button
               type="button"
               onClick={() => setConfirmAction('delete-account')}
-              className="border-danger-border bg-danger-soft text-danger-text inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+              className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-danger-border bg-danger-soft px-3 text-sm font-semibold text-danger-text"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               {t('deletion.deleteAccount')}
             </button>
           </section>
 
-          {error && <p role="alert" className="text-danger-text text-sm">{error}</p>}
-          {success && <p role="status" className="text-success-text text-sm">{success}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-danger-text">
+              {error}
+            </p>
+          )}
+          {success && (
+            <p role="status" className="text-sm text-success-text">
+              {success}
+            </p>
+          )}
         </div>
       </div>
 
@@ -322,14 +336,21 @@ export function HouseholdSettingsView({
             className="absolute inset-0 bg-neutral-950/50"
             onClick={() => setConfirmAction(null)}
           />
-          <div role="alertdialog" aria-modal="true" className="bg-surface relative z-10 w-full max-w-sm rounded-card border border-line p-4">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4"
+          >
             <div className="flex items-start gap-3">
-              <AlertTriangle className="text-danger-text size-5 shrink-0" aria-hidden="true" />
+              <AlertTriangle
+                className="size-5 shrink-0 text-danger-text"
+                aria-hidden="true"
+              />
               <div className="space-y-2">
-                <h3 className="text-ink font-bold">
+                <h3 className="font-bold text-ink">
                   {t(`deletion.confirm.${confirmAction}.title`)}
                 </h3>
-                <p className="text-ink-secondary text-sm">
+                <p className="text-sm text-ink-secondary">
                   {t(`deletion.confirm.${confirmAction}.description`)}
                 </p>
               </div>
@@ -337,11 +358,13 @@ export function HouseholdSettingsView({
 
             {confirmAction === 'transfer' && (
               <label className="mt-4 block space-y-2 text-sm">
-                <span className="text-ink font-medium">{t('deletion.selectNewOwner')}</span>
+                <span className="font-medium text-ink">
+                  {t('deletion.selectNewOwner')}
+                </span>
                 <select
                   value={selectedOwnerId}
                   onChange={(event) => setSelectedOwnerId(event.target.value)}
-                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3"
+                  className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-ink"
                 >
                   <option value="">--</option>
                   {memberChoices.map((member) => (
@@ -357,7 +380,7 @@ export function HouseholdSettingsView({
               <button
                 type="button"
                 onClick={() => setConfirmAction(null)}
-                className="border-line-strong text-ink min-h-11 rounded-control border px-4 text-sm font-semibold"
+                className="min-h-11 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
               >
                 {t('common.cancel')}
               </button>
@@ -370,10 +393,12 @@ export function HouseholdSettingsView({
                 onClick={() => {
                   if (confirmAction === 'transfer') void runTransfer();
                   if (confirmAction === 'leave') void runLeave();
-                  if (confirmAction === 'delete-household') void runDeleteHousehold();
-                  if (confirmAction === 'delete-account') void runDeleteAccount();
+                  if (confirmAction === 'delete-household')
+                    void runDeleteHousehold();
+                  if (confirmAction === 'delete-account')
+                    void runDeleteAccount();
                 }}
-                className="bg-danger text-on-danger min-h-11 rounded-control px-4 text-sm font-semibold disabled:opacity-50"
+                className="text-on-danger min-h-11 rounded-control bg-danger px-4 text-sm font-semibold disabled:opacity-50"
               >
                 {busyAction ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

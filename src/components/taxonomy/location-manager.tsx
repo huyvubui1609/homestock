@@ -44,7 +44,9 @@ export function LocationManager({
 
   // Modal states
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingLocation, setEditingLocation] = useState<LocationRow | null>(null);
+  const [editingLocation, setEditingLocation] = useState<LocationRow | null>(
+    null,
+  );
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('map-pin');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -53,10 +55,11 @@ export function LocationManager({
   const [archiveTarget, setArchiveTarget] = useState<LocationRow | null>(null);
 
   // Hooks
-  const { data: locations = [], isLoading, error: queryError } = useLocations(
-    householdId,
-    { includeArchived: showArchived },
-  );
+  const {
+    data: locations = [],
+    isLoading,
+    error: queryError,
+  } = useLocations(householdId, { includeArchived: showArchived });
   const createMutation = useCreateLocation();
   const updateMutation = useUpdateLocation();
   const archiveMutation = useArchiveLocation();
@@ -161,9 +164,9 @@ export function LocationManager({
   return (
     <div className={cn('space-y-4', className)}>
       {/* Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-bold text-ink tracking-tight">
+          <h2 className="text-lg font-bold tracking-tight text-ink">
             {t('taxonomy.locations.title')}
           </h2>
           <p className="text-sm text-ink-secondary">
@@ -176,7 +179,7 @@ export function LocationManager({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             className={cn(
-              'rounded-control border min-h-11 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+              'min-h-11 cursor-pointer rounded-control border px-3 text-xs font-medium transition-colors sm:text-sm',
               showArchived
                 ? 'border-accent bg-accent-soft text-accent'
                 : 'border-line bg-surface text-ink-secondary hover:text-ink',
@@ -191,7 +194,7 @@ export function LocationManager({
             <button
               type="button"
               onClick={openCreateModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-accent px-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.locations.addLocation')}</span>
@@ -201,20 +204,23 @@ export function LocationManager({
       </div>
 
       {queryError && (
-        <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+        <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
           {t('taxonomy.locations.errors.generic')}
         </div>
       )}
 
       {/* Locations List */}
       {locations.length === 0 ? (
-        <div className="p-8 text-center bg-surface border border-line rounded-card space-y-3">
-          <MapPin className="size-10 mx-auto text-ink-muted" aria-hidden="true" />
+        <div className="space-y-3 rounded-card border border-line bg-surface p-8 text-center">
+          <MapPin
+            className="mx-auto size-10 text-ink-muted"
+            aria-hidden="true"
+          />
           <div className="space-y-1">
             <p className="font-semibold text-ink">
               {t('taxonomy.locations.emptyTitle')}
             </p>
-            <p className="text-sm text-ink-secondary max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-sm text-ink-secondary">
               {t('taxonomy.locations.emptyDescription')}
             </p>
           </div>
@@ -222,7 +228,7 @@ export function LocationManager({
             <button
               type="button"
               onClick={openCreateModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.locations.addFirst')}</span>
@@ -230,7 +236,7 @@ export function LocationManager({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {locations.map((loc) => {
             const isArchived = !!loc.archived_at;
 
@@ -238,22 +244,22 @@ export function LocationManager({
               <div
                 key={loc.id}
                 className={cn(
-                  'p-3 sm:p-4 rounded-card border bg-surface flex items-center justify-between gap-3 transition-colors',
+                  'flex items-center justify-between gap-3 rounded-card border bg-surface p-3 transition-colors sm:p-4',
                   isArchived
                     ? 'border-line/60 bg-surface-subtle opacity-75'
                     : 'border-line',
                 )}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="size-9 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent">
                     <TaxonomyIcon iconName={loc.icon} fallback="map-pin" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-ink text-base truncate">
+                    <p className="truncate text-base font-semibold text-ink">
                       {loc.name}
                     </p>
                     {isArchived && (
-                      <span className="text-xs px-2 py-0.5 rounded-pill bg-canvas border border-line text-ink-muted">
+                      <span className="rounded-pill border border-line bg-canvas px-2 py-0.5 text-xs text-ink-muted">
                         {t('taxonomy.locations.archivedBadge')}
                       </span>
                     )}
@@ -261,14 +267,14 @@ export function LocationManager({
                 </div>
 
                 {isAdminOrOwner && (
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1">
                     {!isArchived ? (
                       <>
                         <button
                           type="button"
                           onClick={() => openEditModal(loc)}
                           title={t('taxonomy.locations.edit')}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
+                          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
                         >
                           <Pencil className="size-4" />
                           <span className="sr-only">
@@ -279,7 +285,7 @@ export function LocationManager({
                           type="button"
                           onClick={() => setArchiveTarget(loc)}
                           title={t('taxonomy.locations.archive')}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-danger hover:bg-danger-soft transition-colors cursor-pointer"
+                          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-danger-soft hover:text-danger"
                         >
                           <Trash2 className="size-4" />
                           <span className="sr-only">
@@ -292,7 +298,7 @@ export function LocationManager({
                         type="button"
                         onClick={() => handleRestore(loc)}
                         title={t('taxonomy.locations.restore')}
-                        className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-accent hover:bg-accent-soft transition-colors cursor-pointer"
+                        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft"
                       >
                         <RotateCcw className="size-4" />
                         <span className="sr-only">
@@ -313,9 +319,9 @@ export function LocationManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-md p-5 sm:p-6 space-y-4">
+          <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-ink">
                 {editingLocation
@@ -326,7 +332,7 @@ export function LocationManager({
                 type="button"
                 onClick={closeModal}
                 disabled={isMutating}
-                className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink cursor-pointer"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary hover:text-ink"
               >
                 <X className="size-5" />
                 <span className="sr-only">{t('common.dismiss')}</span>
@@ -335,7 +341,7 @@ export function LocationManager({
 
             <form onSubmit={handleModalSubmit} className="space-y-4">
               {validationError && (
-                <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+                <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
                   {validationError}
                 </div>
               )}
@@ -351,7 +357,7 @@ export function LocationManager({
                   placeholder={t('taxonomy.locations.namePlaceholder')}
                   required
                   maxLength={100}
-                  className="w-full min-h-11 px-3.5 bg-canvas border border-line rounded-control text-base text-ink placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-colors"
+                  className="min-h-11 w-full rounded-control border border-line bg-canvas px-3.5 text-base text-ink transition-colors outline-none placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -367,17 +373,20 @@ export function LocationManager({
                   type="button"
                   onClick={closeModal}
                   disabled={isMutating}
-                  className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                  className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
                 >
                   {t('taxonomy.locations.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isMutating || !name.trim()}
-                  className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50"
                 >
                   {isMutating && (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>{t('taxonomy.locations.save')}</span>
                 </button>
@@ -392,11 +401,11 @@ export function LocationManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-sm p-5 sm:p-6 space-y-4">
+          <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="size-10 rounded-pill bg-danger-soft text-danger flex items-center justify-center shrink-0">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-danger-soft text-danger">
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
@@ -416,7 +425,7 @@ export function LocationManager({
                 type="button"
                 onClick={() => setArchiveTarget(null)}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
               >
                 {t('taxonomy.locations.cancel')}
               </button>
@@ -424,7 +433,7 @@ export function LocationManager({
                 type="button"
                 onClick={handleArchiveConfirm}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-danger hover:bg-danger/90 disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent hover:bg-danger/90 disabled:opacity-50"
               >
                 {isMutating && (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

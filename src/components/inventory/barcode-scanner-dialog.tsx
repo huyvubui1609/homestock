@@ -46,18 +46,21 @@ export function BarcodeScannerDialog({
     streamRef.current = null;
   }, []);
 
-  const handleBarcode = useCallback((barcode: string) => {
-    const normalized = barcode.trim();
-    if (!normalized) return;
-    navigator.vibrate?.(50);
-    const match = findExistingBarcodeItem(items, normalized);
-    if (match) {
-      setExistingItem(match);
-      stopCamera();
-      return;
-    }
-    onScan(normalized);
-  }, [items, onScan, stopCamera]);
+  const handleBarcode = useCallback(
+    (barcode: string) => {
+      const normalized = barcode.trim();
+      if (!normalized) return;
+      navigator.vibrate?.(50);
+      const match = findExistingBarcodeItem(items, normalized);
+      if (match) {
+        setExistingItem(match);
+        stopCamera();
+        return;
+      }
+      onScan(normalized);
+    },
+    [items, onScan, stopCamera],
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -86,8 +89,7 @@ export function BarcodeScannerDialog({
         }
         const track = stream.getVideoTracks()[0];
         const capabilities = track.getCapabilities?.() as
-          | { torch?: boolean }
-          | undefined;
+          { torch?: boolean } | undefined;
         setTorchSupported(Boolean(capabilities?.torch));
         scannerRef.current = await createBarcodeScanner();
         setIsStarting(false);
@@ -122,13 +124,7 @@ export function BarcodeScannerDialog({
       cancelled = true;
       stopCamera();
     };
-  }, [
-    handleBarcode,
-    isOpen,
-    restartKey,
-    stopCamera,
-    t,
-  ]);
+  }, [handleBarcode, isOpen, restartKey, stopCamera, t]);
 
   const toggleTorch = async () => {
     const track = streamRef.current?.getVideoTracks()[0];
@@ -157,9 +153,9 @@ export function BarcodeScannerDialog({
           onClose();
         }}
       />
-      <div className="bg-surface relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-card sm:rounded-card">
-        <div className="border-line flex min-h-14 items-center justify-between border-b px-4">
-          <h2 id="barcode-scanner-title" className="text-ink text-lg font-bold">
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-card bg-surface sm:rounded-card">
+        <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
+          <h2 id="barcode-scanner-title" className="text-lg font-bold text-ink">
             {t('barcode.title')}
           </h2>
           <button
@@ -169,7 +165,7 @@ export function BarcodeScannerDialog({
               onClose();
             }}
             aria-label={t('common.dismiss')}
-            className="text-ink-muted inline-flex size-11 items-center justify-center rounded-control"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -177,17 +173,19 @@ export function BarcodeScannerDialog({
 
         {existingItem ? (
           <div className="space-y-4 p-4">
-            <div className="border-warning-border bg-warning-soft rounded-card border p-4">
-              <p className="text-ink font-semibold">
+            <div className="rounded-card border border-warning-border bg-warning-soft p-4">
+              <p className="font-semibold text-ink">
                 {t('barcode.existingTitle')}
               </p>
-              <p className="text-ink-secondary mt-1 text-sm">{existingItem.name}</p>
+              <p className="mt-1 text-sm text-ink-secondary">
+                {existingItem.name}
+              </p>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => onOpenItem(existingItem)}
-                className="bg-accent text-on-accent min-h-11 flex-1 rounded-control px-4 text-sm font-semibold"
+                className="min-h-11 flex-1 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent"
               >
                 {t('barcode.viewAndPurchase')}
               </button>
@@ -197,7 +195,7 @@ export function BarcodeScannerDialog({
                   setExistingItem(null);
                   setRestartKey((key) => key + 1);
                 }}
-                className="border-line-strong text-ink min-h-11 rounded-control border px-4 text-sm font-semibold"
+                className="min-h-11 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink"
               >
                 {t('barcode.scanAgain')}
               </button>
@@ -213,20 +211,28 @@ export function BarcodeScannerDialog({
                 className="h-full w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-[18%] rounded-lg border-2 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,.35)]">
-                <ScanBarcode className="absolute left-1/2 top-1/2 size-8 -translate-x-1/2 -translate-y-1/2 text-white/70" aria-hidden="true" />
+                <ScanBarcode
+                  className="absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 text-white/70"
+                  aria-hidden="true"
+                />
               </div>
               {isStarting && (
                 <div className="absolute inset-0 flex items-center justify-center bg-neutral-950/50">
-                  <Loader2 className="size-7 animate-spin text-white" aria-label={t('common.loading')} />
+                  <Loader2
+                    className="size-7 animate-spin text-white"
+                    aria-label={t('common.loading')}
+                  />
                 </div>
               )}
               {torchSupported && (
                 <button
                   type="button"
                   onClick={() => void toggleTorch()}
-                  aria-label={t(torchEnabled ? 'barcode.torchOff' : 'barcode.torchOn')}
+                  aria-label={t(
+                    torchEnabled ? 'barcode.torchOff' : 'barcode.torchOn',
+                  )}
                   aria-pressed={torchEnabled}
-                  className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-neutral-950/70 text-white"
+                  className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full bg-neutral-950/70 text-white"
                 >
                   <Flashlight className="size-5" aria-hidden="true" />
                 </button>
@@ -234,14 +240,14 @@ export function BarcodeScannerDialog({
             </div>
 
             {error && (
-              <p role="alert" className="text-danger-text text-sm">
+              <p role="alert" className="text-sm text-danger-text">
                 {error}
               </p>
             )}
 
-            <div className="border-line rounded-card border p-3">
+            <div className="rounded-card border border-line p-3">
               <label className="block">
-                <span className="text-ink mb-1 block text-sm font-medium">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {t('barcode.manualLabel')}
                 </span>
                 <div className="flex gap-2">
@@ -250,13 +256,13 @@ export function BarcodeScannerDialog({
                     onChange={(event) => setManualBarcode(event.target.value)}
                     inputMode="numeric"
                     placeholder={t('barcode.manualPlaceholder')}
-                    className="border-line-strong bg-surface text-ink min-h-11 min-w-0 flex-1 rounded-control border px-3 text-base"
+                    className="min-h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                   />
                   <button
                     type="button"
                     disabled={!manualBarcode.trim()}
                     onClick={() => handleBarcode(manualBarcode)}
-                    className="border-line-strong text-ink min-h-11 rounded-control border px-4 text-sm font-semibold disabled:opacity-50"
+                    className="min-h-11 rounded-control border border-line-strong px-4 text-sm font-semibold text-ink disabled:opacity-50"
                   >
                     {t('barcode.useCode')}
                   </button>

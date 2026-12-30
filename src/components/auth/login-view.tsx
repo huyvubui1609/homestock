@@ -190,30 +190,30 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
   return (
     <div
       className={cn(
-        'bg-canvas text-ink flex min-h-dvh flex-col items-center justify-center p-4 sm:p-6',
+        'flex min-h-dvh flex-col items-center justify-center bg-canvas p-4 text-ink sm:p-6',
         className,
       )}
     >
-      <div className="border-line bg-surface rounded-card shadow-sm w-full max-w-md border p-6 sm:p-8">
+      <div className="w-full max-w-md rounded-card border border-line bg-surface p-6 shadow-sm sm:p-8">
         {/* Brand header */}
         <div className="mb-6 flex flex-col items-center text-center">
           <div
             aria-hidden="true"
-            className="bg-accent-soft text-accent-text mb-3 flex size-12 items-center justify-center rounded-full"
+            className="mb-3 flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent-text"
           >
             <Package className="size-6" strokeWidth={2} />
           </div>
-          <h1 className="text-ink text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
             {t('common.appName')}
           </h1>
-          <p className="text-ink-secondary mt-1 text-sm">{t('auth.tagline')}</p>
+          <p className="mt-1 text-sm text-ink-secondary">{t('auth.tagline')}</p>
         </div>
 
         {/* Global error banner */}
         {state.error ? (
           <div
             role="alert"
-            className="border-danger-border bg-danger-soft text-danger-text rounded-control mb-5 flex items-start gap-2.5 border p-3 text-sm leading-relaxed"
+            className="mb-5 flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-soft p-3 text-sm leading-relaxed text-danger-text"
           >
             <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
             <span className="min-w-0">{state.error}</span>
@@ -224,10 +224,10 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
         {state.stage === 'email' ? (
           <div>
             <div className="mb-4">
-              <h2 className="text-ink text-lg font-semibold tracking-tight">
+              <h2 className="text-lg font-semibold tracking-tight text-ink">
                 {t('auth.title')}
               </h2>
-              <p className="text-ink-secondary mt-1 text-sm">
+              <p className="mt-1 text-sm text-ink-secondary">
                 {t('auth.emailHint')}
               </p>
             </div>
@@ -236,7 +236,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="text-ink block text-sm font-medium"
+                  className="block text-sm font-medium text-ink"
                 >
                   {t('auth.emailLabel')}
                 </label>
@@ -255,7 +255,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                   aria-describedby={fieldError ? 'auth-email-error' : undefined}
                   disabled={isSubmitting}
                   className={cn(
-                    'border-line-strong bg-surface text-ink placeholder:text-ink-muted rounded-control mt-1.5 flex min-h-11 w-full border px-3 text-base transition-colors duration-150 ease-out focus-visible:outline-2',
+                    'mt-1.5 flex min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150 ease-out placeholder:text-ink-muted focus-visible:outline-2',
                     fieldError && 'border-danger text-danger',
                   )}
                 />
@@ -263,7 +263,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                   <p
                     id="auth-email-error"
                     role="alert"
-                    className="text-danger mt-1.5 text-xs font-medium"
+                    className="mt-1.5 text-xs font-medium text-danger"
                   >
                     {fieldError}
                   </p>
@@ -273,7 +273,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               <button
                 type="submit"
                 disabled={isSubmitting || isGoogleLoading}
-                className="rounded-control bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active mt-4 flex min-h-11 w-full items-center justify-center gap-2 px-4 text-base font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-base font-semibold text-on-accent transition-colors duration-150 ease-out hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -290,10 +290,10 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
             </form>
 
             <div className="relative my-6 flex items-center justify-center">
-              <div className="border-line absolute inset-0 flex items-center">
-                <div className="border-line w-full border-t" />
+              <div className="absolute inset-0 flex items-center border-line">
+                <div className="w-full border-t border-line" />
               </div>
-              <span className="bg-surface text-ink-muted relative px-3 text-xs uppercase tracking-wider">
+              <span className="relative bg-surface px-3 text-xs tracking-wider text-ink-muted uppercase">
                 {t('auth.orDivider')}
               </span>
             </div>
@@ -302,7 +302,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isSubmitting || isGoogleLoading}
-              className="rounded-control border-line-strong bg-surface text-ink hover:bg-surface-subtle active:bg-line flex min-h-11 w-full items-center justify-center gap-3 border px-4 text-base font-medium transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-center gap-3 rounded-control border border-line-strong bg-surface px-4 text-base font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-subtle active:bg-line disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isGoogleLoading ? (
                 <>
@@ -326,10 +326,10 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
         {state.stage === 'otp' ? (
           <div>
             <div className="mb-4">
-              <h2 className="text-ink text-lg font-semibold tracking-tight">
+              <h2 className="text-lg font-semibold tracking-tight text-ink">
                 {t('auth.otpTitle')}
               </h2>
-              <p className="text-ink-secondary mt-1 text-sm break-all">
+              <p className="mt-1 text-sm break-all text-ink-secondary">
                 {t('auth.otpSubtitle', { email: state.email })}
               </p>
             </div>
@@ -337,7 +337,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
             {showResendSuccess ? (
               <div
                 role="status"
-                className="border-success-border bg-success-soft text-success-text rounded-control mb-4 flex items-center gap-2 border p-3 text-sm"
+                className="mb-4 flex items-center gap-2 rounded-control border border-success-border bg-success-soft p-3 text-sm text-success-text"
               >
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                 <span>{t('auth.otpSentSuccess')}</span>
@@ -348,7 +348,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               <div>
                 <label
                   htmlFor="auth-otp"
-                  className="text-ink block text-sm font-medium"
+                  className="block text-sm font-medium text-ink"
                 >
                   {t('auth.otpLabel')}
                 </label>
@@ -372,7 +372,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                   aria-describedby={fieldError ? 'auth-otp-error' : undefined}
                   disabled={isSubmitting}
                   className={cn(
-                    'border-line-strong bg-surface text-ink placeholder:text-ink-muted rounded-control mt-1.5 flex min-h-11 w-full border px-3 text-center font-mono text-xl tracking-[0.35em] tabular-nums transition-colors duration-150 ease-out focus-visible:outline-2',
+                    'mt-1.5 flex min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-center font-mono text-xl tracking-[0.35em] text-ink tabular-nums transition-colors duration-150 ease-out placeholder:text-ink-muted focus-visible:outline-2',
                     fieldError && 'border-danger text-danger',
                   )}
                 />
@@ -380,7 +380,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                   <p
                     id="auth-otp-error"
                     role="alert"
-                    className="text-danger mt-1.5 text-xs font-medium"
+                    className="mt-1.5 text-xs font-medium text-danger"
                   >
                     {fieldError}
                   </p>
@@ -390,7 +390,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               <button
                 type="submit"
                 disabled={isSubmitting || otpInput.length < 6}
-                className="rounded-control bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active mt-4 flex min-h-11 w-full items-center justify-center gap-2 px-4 text-base font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-base font-semibold text-on-accent transition-colors duration-150 ease-out hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -411,7 +411,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                 type="button"
                 onClick={handleResendOtp}
                 disabled={state.countdown > 0 || isResending}
-                className="text-accent hover:text-accent-hover disabled:text-ink-muted inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-sm font-medium transition-colors duration-150 ease-out disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-sm font-medium text-accent transition-colors duration-150 ease-out hover:text-accent-hover disabled:cursor-not-allowed disabled:text-ink-muted"
               >
                 {isResending ? (
                   <span className="flex items-center gap-2">
@@ -433,7 +433,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
               <button
                 type="button"
                 onClick={handleChangeEmail}
-                className="text-ink-secondary hover:text-ink inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-sm font-medium transition-colors duration-150 ease-out"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-out hover:text-ink"
               >
                 {t('auth.changeEmail')}
               </button>

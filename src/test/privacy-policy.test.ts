@@ -14,21 +14,11 @@ describe('PrivacyPolicyView', () => {
         name: 'Chính sách quyền riêng tư',
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Máy ảnh \/ Camera/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Thông báo \/ Web Push/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/xuất dữ liệu ra file CSV/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/xóa tài khoản vĩnh viễn/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/không bán dữ liệu/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Máy ảnh \/ Camera/)).toBeInTheDocument();
+    expect(screen.getByText(/Thông báo \/ Web Push/)).toBeInTheDocument();
+    expect(screen.getByText(/xuất dữ liệu ra file CSV/)).toBeInTheDocument();
+    expect(screen.getByText(/xóa tài khoản vĩnh viễn/)).toBeInTheDocument();
+    expect(screen.getByText(/không bán dữ liệu/i)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
         level: 2,

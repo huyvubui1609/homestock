@@ -77,7 +77,7 @@ export function ImagePicker({
 
   return (
     <div className="sm:col-span-2">
-      <span className="text-ink mb-1 block text-sm font-medium">
+      <span className="mb-1 block text-sm font-medium text-ink">
         {t('inventory.image.label')}
       </span>
       <input
@@ -97,7 +97,7 @@ export function ImagePicker({
       />
 
       {previewUrl ? (
-        <div className="border-line relative w-fit rounded-card border p-2">
+        <div className="relative w-fit rounded-card border border-line p-2">
           <img
             src={previewUrl}
             alt={t('inventory.image.preview')}
@@ -108,7 +108,7 @@ export function ImagePicker({
             onClick={() => void handleRemove()}
             disabled={isUploading || disabled}
             aria-label={t('inventory.image.remove')}
-            className="bg-surface text-danger-text absolute -right-2 -top-2 inline-flex size-11 items-center justify-center rounded-full border border-line shadow-sm"
+            className="absolute -top-2 -right-2 inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-danger-text shadow-sm"
           >
             <Trash2 className="size-5" aria-hidden="true" />
           </button>
@@ -119,7 +119,7 @@ export function ImagePicker({
             type="button"
             onClick={() => cameraRef.current?.click()}
             disabled={isUploading || disabled}
-            className="border-line-strong text-ink inline-flex min-h-11 items-center justify-center gap-2 rounded-control border px-3 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong px-3 text-sm font-semibold text-ink"
           >
             {isUploading ? (
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function ImagePicker({
             type="button"
             onClick={() => galleryRef.current?.click()}
             disabled={isUploading || disabled}
-            className="border-line-strong text-ink inline-flex min-h-11 items-center justify-center gap-2 rounded-control border px-3 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong px-3 text-sm font-semibold text-ink"
           >
             <GalleryHorizontal className="size-5" aria-hidden="true" />
             {t('inventory.image.gallery')}
@@ -140,7 +140,7 @@ export function ImagePicker({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-danger-text mt-2 text-sm">
+        <p role="alert" className="mt-2 text-sm text-danger-text">
           {error}
         </p>
       )}

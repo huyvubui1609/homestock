@@ -98,7 +98,9 @@ Deno.serve(async (request) => {
       .eq('user_id', user.id);
 
     const householdIds = [
-      ...new Set((memberships ?? []).map((membership) => membership.household_id)),
+      ...new Set(
+        (memberships ?? []).map((membership) => membership.household_id),
+      ),
     ];
 
     for (const householdId of householdIds) {
@@ -126,16 +128,16 @@ Deno.serve(async (request) => {
       }
     }
 
-    const { error: deleteError } =
-      await supabaseAdmin.auth.admin.deleteUser(user.id);
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(
+      user.id,
+    );
     if (deleteError) {
       return jsonResponse({ error: 'could_not_delete_account' }, 500);
     }
 
     return jsonResponse({ success: true });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'unexpected_error';
+    const message = error instanceof Error ? error.message : 'unexpected_error';
     return jsonResponse({ error: message }, 500);
   }
 });

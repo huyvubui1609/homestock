@@ -70,10 +70,11 @@ export function PersonManager({
   const [isLoadingMembers, setIsLoadingMembers] = useState(false);
 
   // Hooks
-  const { data: persons = [], isLoading, error: queryError } = usePersons(
-    householdId,
-    { includeArchived: showArchived },
-  );
+  const {
+    data: persons = [],
+    isLoading,
+    error: queryError,
+  } = usePersons(householdId, { includeArchived: showArchived });
   const createMutation = useCreatePerson();
   const updateMutation = useUpdatePerson();
   const archiveMutation = useArchivePerson();
@@ -115,7 +116,9 @@ export function PersonManager({
         const formatted: HouseholdMemberOption[] = membersData.map((m) => ({
           userId: m.user_id,
           displayName:
-            m.nickname || profileMap.get(m.user_id) || t('household.roles.member'),
+            m.nickname ||
+            profileMap.get(m.user_id) ||
+            t('household.roles.member'),
         }));
 
         if (isMounted) {
@@ -123,7 +126,10 @@ export function PersonManager({
           setIsLoadingMembers(false);
         }
       } catch (err) {
-        console.error('Error loading household members for person linking', err);
+        console.error(
+          'Error loading household members for person linking',
+          err,
+        );
         if (isMounted) setIsLoadingMembers(false);
       }
     }
@@ -259,9 +265,9 @@ export function PersonManager({
   return (
     <div className={cn('space-y-4', className)}>
       {/* Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-bold text-ink tracking-tight">
+          <h2 className="text-lg font-bold tracking-tight text-ink">
             {t('taxonomy.persons.title')}
           </h2>
           <p className="text-sm text-ink-secondary">
@@ -274,7 +280,7 @@ export function PersonManager({
             type="button"
             onClick={() => setShowArchived((v) => !v)}
             className={cn(
-              'rounded-control border min-h-11 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+              'min-h-11 cursor-pointer rounded-control border px-3 text-xs font-medium transition-colors sm:text-sm',
               showArchived
                 ? 'border-accent bg-accent-soft text-accent'
                 : 'border-line bg-surface text-ink-secondary hover:text-ink',
@@ -289,7 +295,7 @@ export function PersonManager({
             <button
               type="button"
               onClick={openCreateModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-accent px-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.persons.addPerson')}</span>
@@ -299,20 +305,23 @@ export function PersonManager({
       </div>
 
       {queryError && (
-        <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+        <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
           {t('taxonomy.persons.errors.generic')}
         </div>
       )}
 
       {/* Persons List */}
       {persons.length === 0 ? (
-        <div className="p-8 text-center bg-surface border border-line rounded-card space-y-3">
-          <UserCheck className="size-10 mx-auto text-ink-muted" aria-hidden="true" />
+        <div className="space-y-3 rounded-card border border-line bg-surface p-8 text-center">
+          <UserCheck
+            className="mx-auto size-10 text-ink-muted"
+            aria-hidden="true"
+          />
           <div className="space-y-1">
             <p className="font-semibold text-ink">
               {t('taxonomy.persons.emptyTitle')}
             </p>
-            <p className="text-sm text-ink-secondary max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-sm text-ink-secondary">
               {t('taxonomy.persons.emptyDescription')}
             </p>
           </div>
@@ -320,7 +329,7 @@ export function PersonManager({
             <button
               type="button"
               onClick={openCreateModal}
-              className="bg-accent text-on-accent hover:bg-accent-hover rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>{t('taxonomy.persons.addFirst')}</span>
@@ -328,7 +337,7 @@ export function PersonManager({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {persons.map((p) => {
             const isArchived = !!p.archived_at;
             const linkedMemberName = p.linked_user_id
@@ -339,16 +348,16 @@ export function PersonManager({
               <div
                 key={p.id}
                 className={cn(
-                  'p-3 sm:p-4 rounded-card border bg-surface flex items-center justify-between gap-3 transition-colors',
+                  'flex items-center justify-between gap-3 rounded-card border bg-surface p-3 transition-colors sm:p-4',
                   isArchived
                     ? 'border-line/60 bg-surface-subtle opacity-75'
                     : 'border-line',
                 )}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
                   {/* Colored Avatar */}
                   <div
-                    className="size-10 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 shadow-xs"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full text-base font-bold text-white shadow-xs"
                     style={{ backgroundColor: p.color }}
                     aria-hidden="true"
                   >
@@ -356,28 +365,31 @@ export function PersonManager({
                   </div>
 
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="font-semibold text-ink text-base truncate">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="truncate text-base font-semibold text-ink">
                         {p.name}
                       </p>
                       {isArchived && (
-                        <span className="text-xs px-2 py-0.5 rounded-pill bg-canvas border border-line text-ink-muted">
+                        <span className="rounded-pill border border-line bg-canvas px-2 py-0.5 text-xs text-ink-muted">
                           {t('taxonomy.persons.archivedBadge')}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 flex-wrap text-xs text-ink-muted">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                       {/* Kind Badge */}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-canvas border border-line font-medium text-ink-secondary">
+                      <span className="inline-flex items-center gap-1 rounded-pill border border-line bg-canvas px-2 py-0.5 font-medium text-ink-secondary">
                         {getKindIcon(p.kind)}
                         <span>{t(PERSON_KIND_I18N_KEYS[p.kind])}</span>
                       </span>
 
                       {/* Linked Member Indicator */}
                       {linkedMemberName && (
-                        <span className="inline-flex items-center gap-1 text-accent font-medium truncate">
-                          <Link2 className="size-3 shrink-0" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 truncate font-medium text-accent">
+                          <Link2
+                            className="size-3 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span className="truncate">{linkedMemberName}</span>
                         </span>
                       )}
@@ -386,14 +398,14 @@ export function PersonManager({
                 </div>
 
                 {isAdminOrOwner && (
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1">
                     {!isArchived ? (
                       <>
                         <button
                           type="button"
                           onClick={() => openEditModal(p)}
                           title={t('taxonomy.persons.edit')}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink hover:bg-canvas transition-colors cursor-pointer"
+                          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
                         >
                           <Pencil className="size-4" />
                           <span className="sr-only">
@@ -404,7 +416,7 @@ export function PersonManager({
                           type="button"
                           onClick={() => setArchiveTarget(p)}
                           title={t('taxonomy.persons.archive')}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-danger hover:bg-danger-soft transition-colors cursor-pointer"
+                          className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary transition-colors hover:bg-danger-soft hover:text-danger"
                         >
                           <Trash2 className="size-4" />
                           <span className="sr-only">
@@ -417,7 +429,7 @@ export function PersonManager({
                         type="button"
                         onClick={() => handleRestore(p)}
                         title={t('taxonomy.persons.restore')}
-                        className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-accent hover:bg-accent-soft transition-colors cursor-pointer"
+                        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft"
                       >
                         <RotateCcw className="size-4" />
                         <span className="sr-only">
@@ -438,9 +450,9 @@ export function PersonManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-md p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-ink">
                 {editingPerson
@@ -451,7 +463,7 @@ export function PersonManager({
                 type="button"
                 onClick={closeModal}
                 disabled={isMutating}
-                className="min-h-11 min-w-11 flex items-center justify-center rounded-control text-ink-secondary hover:text-ink cursor-pointer"
+                className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control text-ink-secondary hover:text-ink"
               >
                 <X className="size-5" />
                 <span className="sr-only">{t('common.dismiss')}</span>
@@ -460,7 +472,7 @@ export function PersonManager({
 
             <form onSubmit={handleModalSubmit} className="space-y-4">
               {validationError && (
-                <div className="p-3 text-sm text-danger bg-danger-soft border border-danger-border rounded-control">
+                <div className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger">
                   {validationError}
                 </div>
               )}
@@ -477,7 +489,7 @@ export function PersonManager({
                   placeholder={t('taxonomy.persons.namePlaceholder')}
                   required
                   maxLength={100}
-                  className="w-full min-h-11 px-3.5 bg-canvas border border-line rounded-control text-base text-ink placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-colors"
+                  className="min-h-11 w-full rounded-control border border-line bg-canvas px-3.5 text-base text-ink transition-colors outline-none placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent"
                 />
               </div>
 
@@ -486,7 +498,7 @@ export function PersonManager({
                 <label className="block text-sm font-medium text-ink">
                   {t('taxonomy.persons.kindLabel')}
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {PERSON_KINDS.map((k) => {
                     const isSelected = kind === k;
                     return (
@@ -495,10 +507,10 @@ export function PersonManager({
                         type="button"
                         onClick={() => setKind(k)}
                         className={cn(
-                          'min-h-11 px-2.5 rounded-control border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer',
+                          'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control border px-2.5 text-sm font-medium transition-colors',
                           isSelected
-                            ? 'border-accent bg-accent-soft text-accent ring-1 ring-accent font-semibold'
-                            : 'border-line bg-canvas text-ink-secondary hover:text-ink hover:border-line-strong',
+                            ? 'border-accent bg-accent-soft font-semibold text-accent ring-1 ring-accent'
+                            : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink',
                         )}
                       >
                         {getKindIcon(k)}
@@ -524,10 +536,11 @@ export function PersonManager({
                 <div
                   role="radiogroup"
                   aria-label={t('taxonomy.persons.colorLabel')}
-                  className="grid grid-cols-4 sm:grid-cols-8 gap-2 p-1.5 border border-line rounded-control bg-canvas"
+                  className="grid grid-cols-4 gap-2 rounded-control border border-line bg-canvas p-1.5 sm:grid-cols-8"
                 >
                   {PRESET_PERSON_COLORS.map((c) => {
-                    const isSelected = color.toLowerCase() === c.hex.toLowerCase();
+                    const isSelected =
+                      color.toLowerCase() === c.hex.toLowerCase();
                     return (
                       <button
                         key={c.hex}
@@ -536,13 +549,13 @@ export function PersonManager({
                         aria-checked={isSelected}
                         title={t(c.labelKey)}
                         onClick={() => setColor(c.hex)}
-                        className="min-h-11 min-w-11 flex items-center justify-center rounded-control transition-transform hover:scale-105 cursor-pointer"
+                        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control transition-transform hover:scale-105"
                       >
                         <span
                           className={cn(
-                            'size-7 rounded-full flex items-center justify-center shadow-xs border',
+                            'flex size-7 items-center justify-center rounded-full border shadow-xs',
                             isSelected
-                              ? 'ring-2 ring-offset-2 ring-accent border-white text-white'
+                              ? 'border-white text-white ring-2 ring-accent ring-offset-2'
                               : 'border-black/10',
                           )}
                           style={{ backgroundColor: c.hex }}
@@ -565,9 +578,11 @@ export function PersonManager({
                   value={linkedUserId}
                   disabled={isLoadingMembers}
                   onChange={(e) => setLinkedUserId(e.target.value)}
-                  className="w-full min-h-11 px-3.5 bg-canvas border border-line rounded-control text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-colors cursor-pointer"
+                  className="min-h-11 w-full cursor-pointer rounded-control border border-line bg-canvas px-3.5 text-base text-ink transition-colors outline-none focus:border-accent focus:ring-1 focus:ring-accent"
                 >
-                  <option value="">{t('taxonomy.persons.noLinkedMember')}</option>
+                  <option value="">
+                    {t('taxonomy.persons.noLinkedMember')}
+                  </option>
                   {members.map((m) => {
                     // Check if member is already linked to someone else
                     const isLinkedToOther = persons.some(
@@ -601,17 +616,20 @@ export function PersonManager({
                   type="button"
                   onClick={closeModal}
                   disabled={isMutating}
-                  className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                  className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
                 >
                   {t('taxonomy.persons.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isMutating || !name.trim()}
-                  className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover active:bg-accent-active disabled:opacity-50"
                 >
                   {isMutating && (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>{t('taxonomy.persons.save')}</span>
                 </button>
@@ -626,11 +644,11 @@ export function PersonManager({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in"
+          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border border-line rounded-card shadow-fab w-full max-w-sm p-5 sm:p-6 space-y-4">
+          <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="size-10 rounded-pill bg-danger-soft text-danger flex items-center justify-center shrink-0">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-danger-soft text-danger">
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
@@ -650,7 +668,7 @@ export function PersonManager({
                 type="button"
                 onClick={() => setArchiveTarget(null)}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-medium text-ink-secondary hover:text-ink bg-canvas border border-line rounded-control cursor-pointer"
+                className="min-h-11 cursor-pointer rounded-control border border-line bg-canvas px-4 text-sm font-medium text-ink-secondary hover:text-ink"
               >
                 {t('taxonomy.persons.cancel')}
               </button>
@@ -658,7 +676,7 @@ export function PersonManager({
                 type="button"
                 onClick={handleArchiveConfirm}
                 disabled={isMutating}
-                className="min-h-11 px-4 text-sm font-semibold text-on-accent bg-danger hover:bg-danger/90 disabled:opacity-50 rounded-control flex items-center gap-2 cursor-pointer"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control bg-danger px-4 text-sm font-semibold text-on-accent hover:bg-danger/90 disabled:opacity-50"
               >
                 {isMutating && (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

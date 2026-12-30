@@ -20,8 +20,6 @@ describe('scaffold baseline', () => {
     expect(i18n.t('shopping.title')).toBeTruthy();
     expect(i18n.t('stats.title')).toBeTruthy();
     expect(i18n.t('household.title')).toBeTruthy();
-    expect(i18n.t('shell.pendingSync', { count: 0 })).toBe(
-      'Đang chờ gửi (0)',
-    );
+    expect(i18n.t('shell.pendingSync', { count: 0 })).toBe('Đang chờ gửi (0)');
   });
 });

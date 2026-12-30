@@ -1,11 +1,7 @@
 import { z } from 'zod';
 
 export type InventoryStatusFilter =
-  | 'all'
-  | 'low_stock'
-  | 'out_of_stock'
-  | 'expiring_soon'
-  | 'opened';
+  'all' | 'low_stock' | 'out_of_stock' | 'expiring_soon' | 'opened';
 
 export interface InventoryStatusItem {
   quantity: number;
@@ -82,9 +78,7 @@ export function matchesInventoryStatusFilter(
   }
   if (filter === 'expiring_soon') {
     return lots.some(
-      (lot) =>
-        lot.quantity > 0 &&
-        isExpiringSoon(lot.effective_expiry, now),
+      (lot) => lot.quantity > 0 && isExpiringSoon(lot.effective_expiry, now),
     );
   }
   if (filter === 'opened') {
@@ -229,7 +223,9 @@ export function calculateEffectiveExpiry(
       month: '2-digit',
       day: '2-digit',
     }).formatToParts(opened);
-    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const values = Object.fromEntries(
+      parts.map((part) => [part.type, part.value]),
+    );
     const year = Number(values.year);
     const month = Number(values.month);
     const day = Number(values.day);

@@ -29,8 +29,7 @@ function isAuthorized(request: Request): boolean {
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const authorization = request.headers.get('Authorization');
   return Boolean(
-    serviceRoleKey &&
-      authorization === `Bearer ${serviceRoleKey}`,
+    serviceRoleKey && authorization === `Bearer ${serviceRoleKey}`,
   );
 }
 
@@ -55,7 +54,8 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const vapidSubject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@localhost';
+  const vapidSubject =
+    Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@localhost';
   const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY');
   const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY');
 
@@ -95,10 +95,12 @@ Deno.serve(async (request) => {
       .eq('household_id', household.id);
     if (membersError) continue;
 
-    const { data: attentionData, error: attentionError } =
-      await supabase.rpc('get_needs_attention', {
+    const { data: attentionData, error: attentionError } = await supabase.rpc(
+      'get_needs_attention',
+      {
         p_household_id: household.id,
-      });
+      },
+    );
     if (attentionError) continue;
     const attention = attentionData as unknown as NeedsAttention;
 

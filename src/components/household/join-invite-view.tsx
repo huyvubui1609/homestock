@@ -162,19 +162,19 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
         )}
       >
         <div className="w-full max-w-md space-y-6">
-          <div className="text-center space-y-2">
-            <div className="bg-accent-soft text-accent rounded-pill inline-flex size-14 items-center justify-center shadow-xs">
+          <div className="space-y-2 text-center">
+            <div className="inline-flex size-14 items-center justify-center rounded-pill bg-accent-soft text-accent shadow-xs">
               <Home className="size-7" aria-hidden="true" />
             </div>
-            <h1 className="text-ink text-2xl font-bold tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">
               {t('household.join.signInPromptTitle')}
             </h1>
-            <p className="text-ink-secondary text-sm">
+            <p className="text-sm text-ink-secondary">
               {t('household.join.signInPromptDescription')}
             </p>
           </div>
 
-          <div className="rounded-card border-line bg-surface shadow-fab border p-6">
+          <div className="rounded-card border border-line bg-surface p-6 shadow-fab">
             <LoginView
               onSuccess={() => {
                 // When login succeeds, useEffect will trigger handleAcceptInvite
@@ -195,11 +195,11 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
           className,
         )}
       >
-        <div className="rounded-card border-line bg-surface shadow-fab w-full max-w-md border p-8 text-center space-y-4">
-          <div className="bg-accent-soft text-accent rounded-pill mx-auto flex size-14 items-center justify-center">
+        <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-8 text-center shadow-fab">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-pill bg-accent-soft text-accent">
             <Loader2 className="size-7 animate-spin" aria-hidden="true" />
           </div>
-          <h2 className="text-ink text-lg font-semibold">
+          <h2 className="text-lg font-semibold text-ink">
             {t('household.join.checking')}
           </h2>
         </div>
@@ -216,18 +216,18 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
           className,
         )}
       >
-        <div className="rounded-card border-line bg-surface shadow-fab w-full max-w-md border p-6 sm:p-8 text-center space-y-5">
-          <div className="bg-success-soft text-success rounded-pill mx-auto flex size-14 items-center justify-center shadow-xs">
+        <div className="w-full max-w-md space-y-5 rounded-card border border-line bg-surface p-6 text-center shadow-fab sm:p-8">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-pill bg-success-soft text-success shadow-xs">
             <CheckCircle2 className="size-8" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-ink text-xl font-bold">
+            <h2 className="text-xl font-bold text-ink">
               {state.alreadyMember
                 ? t('household.join.alreadyMemberTitle')
                 : t('household.join.successTitle')}
             </h2>
-            <p className="text-ink-secondary text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               {state.alreadyMember
                 ? t('household.join.alreadyMemberDescription', {
                     name: state.householdName,
@@ -243,7 +243,7 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
           <button
             type="button"
             onClick={handleEnterApp}
-            className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 w-full items-center justify-center gap-2 px-5 text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
           >
             <span>{t('household.join.enterApp')}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -264,8 +264,8 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
           className,
         )}
       >
-        <div className="rounded-card border-line bg-surface shadow-fab w-full max-w-md border p-6 sm:p-8 text-center space-y-5">
-          <div className="bg-danger-soft text-danger rounded-pill mx-auto flex size-14 items-center justify-center shadow-xs">
+        <div className="w-full max-w-md space-y-5 rounded-card border border-line bg-surface p-6 text-center shadow-fab sm:p-8">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-pill bg-danger-soft text-danger shadow-xs">
             {isRateLimited ? (
               <Clock className="size-8" aria-hidden="true" />
             ) : (
@@ -274,20 +274,20 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-ink text-xl font-bold">
+            <h2 className="text-xl font-bold text-ink">
               {t('household.join.pageTitle')}
             </h2>
-            <p className="text-danger text-sm leading-relaxed font-medium">
+            <p className="text-sm leading-relaxed font-medium text-danger">
               {state.message}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
             {!isRateLimited && (
               <button
                 type="button"
                 onClick={handleRetry}
-                className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 px-5 text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active sm:w-auto"
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
                 <span>{t('household.join.retry')}</span>
@@ -297,7 +297,7 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
             <button
               type="button"
               onClick={handleEnterApp}
-              className="rounded-control border-line bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 w-full sm:w-auto items-center justify-center border px-5 text-sm font-medium transition-colors cursor-pointer"
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-control border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle active:bg-line sm:w-auto"
             >
               <span>{t('household.join.backHome')}</span>
             </button>

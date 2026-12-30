@@ -5,7 +5,13 @@ import {
   formatCsvDate,
   formatCsvMoney,
 } from '@/lib/csv-export';
-import type { Category, Item, Location, Purchase, Store } from '@/types/database';
+import type {
+  Category,
+  Item,
+  Location,
+  Purchase,
+  Store,
+} from '@/types/database';
 
 // Text decoding strips the BOM, so tests read raw bytes to assert it is present.
 async function readBlobBytes(blob: Blob | undefined): Promise<Uint8Array> {
@@ -38,12 +44,8 @@ describe('CSV export', () => {
       style: {},
       click,
     } as unknown as HTMLAnchorElement);
-    vi.spyOn(document.body, 'appendChild').mockImplementation(
-      (node) => node,
-    );
-    vi.spyOn(document.body, 'removeChild').mockImplementation(
-      (node) => node,
-    );
+    vi.spyOn(document.body, 'appendChild').mockImplementation((node) => node);
+    vi.spyOn(document.body, 'removeChild').mockImplementation((node) => node);
 
     exportInventoryCsv([], [], [], []);
 

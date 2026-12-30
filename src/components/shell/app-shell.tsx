@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import {
+  Link,
+  Outlet,
+  useNavigate,
+  useRouterState,
+} from '@tanstack/react-router';
 import {
   AlertCircle,
   BarChart3,
@@ -107,10 +112,10 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
   };
 
   return (
-    <div className="bg-canvas text-ink flex min-h-dvh flex-col">
-      <header className="border-line bg-surface sticky top-0 z-20 border-b">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 lg:max-w-none lg:px-6">
-          <h1 className="text-ink min-w-0 text-xl font-semibold tracking-tight break-words">
+          <h1 className="min-w-0 text-xl font-semibold tracking-tight break-words text-ink">
             {t('common.appName')}
           </h1>
           <div className="flex min-w-0 items-center gap-1">
@@ -118,7 +123,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
               type="button"
               aria-label={t('notifications.title')}
               onClick={() => setIsNotificationSettingsOpen(true)}
-              className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
             >
               <Bell className="size-5" aria-hidden="true" />
             </button>
@@ -126,7 +131,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
               type="button"
               aria-label={t('settings.title')}
               onClick={() => setIsSettingsOpen(true)}
-              className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-surface-subtle"
             >
               <Settings className="size-5" aria-hidden="true" />
             </button>
@@ -138,7 +143,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
       <div className="flex flex-1 flex-col lg:flex-row">
         <nav
           aria-label={t('navigation.ariaLabel')}
-          className="border-line bg-surface sticky bottom-0 order-2 z-20 border-t pb-[env(safe-area-inset-bottom)] lg:static lg:order-1 lg:w-60 lg:shrink-0 lg:border-t-0 lg:border-r lg:py-4"
+          className="sticky bottom-0 z-20 order-2 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:order-1 lg:w-60 lg:shrink-0 lg:border-t-0 lg:border-r lg:py-4"
         >
           <ul className="mx-auto grid max-w-lg grid-cols-5 gap-2 px-2 py-2 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1.5 lg:px-3 lg:py-0">
             {navItems.map((item) => {
@@ -157,7 +162,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
                       className:
                         'text-ink-secondary hover:bg-surface-subtle hover:text-ink font-medium',
                     }}
-                    className="rounded-control active:bg-line flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 px-1 py-1.5 text-center text-xs leading-tight transition-colors duration-150 ease-out lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2 lg:text-left lg:text-sm"
+                    className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-center text-xs leading-tight transition-colors duration-150 ease-out active:bg-line lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2 lg:text-left lg:text-sm"
                   >
                     <Icon className="size-5 shrink-0" aria-hidden="true" />
                     <span className="max-w-full truncate">
@@ -177,7 +182,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
             <div
               role="status"
               aria-live="polite"
-              className="border-info-border bg-info-soft text-info-text border-b px-4 py-2 text-sm"
+              className="border-b border-info-border bg-info-soft px-4 py-2 text-sm text-info-text"
             >
               <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 lg:px-4">
                 <span className="min-w-0">{notice}</span>
@@ -185,7 +190,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
                   type="button"
                   aria-label={t('common.dismiss')}
                   onClick={() => onNotice(null)}
-                  className="rounded-control hover:bg-surface inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center transition-colors duration-150 ease-out"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control transition-colors duration-150 ease-out hover:bg-surface"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -215,7 +220,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
             <footer className="mt-auto pt-8 text-center">
               <Link
                 to="/privacy"
-                className="text-ink-secondary hover:text-ink inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium"
+                className="inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium text-ink-secondary hover:text-ink"
               >
                 {t('privacy.title')}
               </Link>
@@ -251,7 +256,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
           <button
             type="button"
             onClick={() => setIsBarcodeScannerOpen(true)}
-            className="rounded-pill border-line-strong bg-surface text-ink shadow-fab hover:bg-surface-subtle hover:shadow-fab-hover active:bg-line inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pill border border-line-strong bg-surface px-4 text-sm font-medium text-ink shadow-fab transition-[color,background-color,border-color,transform] duration-150 ease-out hover:bg-surface-subtle hover:shadow-fab-hover active:scale-[0.98] active:bg-line"
           >
             <ScanBarcode className="size-5 shrink-0" aria-hidden="true" />
             <span>{t('shell.fabScan')}</span>
@@ -265,7 +270,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
                 handleDeferredAction(t('shell.fabAdd'));
               }
             }}
-            className="rounded-pill bg-accent text-on-accent shadow-fab hover:bg-accent-hover hover:shadow-fab-hover active:bg-accent-active inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-5 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pill bg-accent px-5 text-sm font-semibold text-on-accent shadow-fab transition-[color,background-color,transform] duration-150 ease-out hover:bg-accent-hover hover:shadow-fab-hover active:scale-[0.98] active:bg-accent-active"
           >
             <Plus className="size-5 shrink-0" aria-hidden="true" />
             <span>{t('shell.fabAdd')}</span>

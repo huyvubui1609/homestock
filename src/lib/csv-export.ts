@@ -1,4 +1,11 @@
-import type { Category, Item, Location, Purchase, StockLot, Store } from '@/types/database';
+import type {
+  Category,
+  Item,
+  Location,
+  Purchase,
+  StockLot,
+  Store,
+} from '@/types/database';
 
 export interface CsvShoppingPurchase {
   id?: string;
@@ -73,8 +80,12 @@ export function exportInventoryCsv(
   categories: Category[],
   locations: Location[],
 ): void {
-  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-  const locationNames = new Map(locations.map((location) => [location.id, location.name]));
+  const categoryNames = new Map(
+    categories.map((category) => [category.id, category.name]),
+  );
+  const locationNames = new Map(
+    locations.map((location) => [location.id, location.name]),
+  );
   const lotsByItem = new Map<string, StockLot[]>();
   for (const lot of lots) {
     const itemLots = lotsByItem.get(lot.item_id) ?? [];
@@ -82,18 +93,20 @@ export function exportInventoryCsv(
     lotsByItem.set(lot.item_id, itemLots);
   }
 
-  const rows: string[][] = [[
-    'Tên món',
-    'Danh mục',
-    'Vị trí',
-    'Số lượng',
-    'Đơn vị',
-    'Số lượng tối thiểu',
-    'Mức bổ sung',
-    'Số lô',
-    'Hạn dùng gần nhất',
-    'Ghi chú',
-  ]];
+  const rows: string[][] = [
+    [
+      'Tên món',
+      'Danh mục',
+      'Vị trí',
+      'Số lượng',
+      'Đơn vị',
+      'Số lượng tối thiểu',
+      'Mức bổ sung',
+      'Số lô',
+      'Hạn dùng gần nhất',
+      'Ghi chú',
+    ],
+  ];
 
   for (const item of items) {
     const itemLots = lotsByItem.get(item.id) ?? [];
@@ -129,16 +142,18 @@ export function exportShoppingHistoryCsv(
   const storeNames = new Map(stores.map((store) => [store.id, store.name]));
   const itemNames = new Map(items.map((item) => [item.id, item.name]));
   const itemUnits = new Map(items.map((item) => [item.id, item.unit_label]));
-  const rows: string[][] = [[
-    'Ngày mua',
-    'Cửa hàng',
-    'Tên món',
-    'Số lượng',
-    'Đơn vị',
-    'Đơn giá (VND)',
-    'Tổng tiền (VND)',
-    'Ghi chú',
-  ]];
+  const rows: string[][] = [
+    [
+      'Ngày mua',
+      'Cửa hàng',
+      'Tên món',
+      'Số lượng',
+      'Đơn vị',
+      'Đơn giá (VND)',
+      'Tổng tiền (VND)',
+      'Ghi chú',
+    ],
+  ];
 
   const tripLineItems = new Map<string, CsvShoppingPurchase[]>();
   for (const purchase of purchases) {
@@ -163,8 +178,9 @@ export function exportShoppingHistoryCsv(
       tripLineItems.get(tripId) ??
       (purchases.length === 1 ? purchases : []);
     const date = tripRecord.purchased_at ?? tripRecord.purchasedAt ?? '';
-    const storeName =
-      tripRecord.store_id ? (storeNames.get(tripRecord.store_id) ?? '') : '';
+    const storeName = tripRecord.store_id
+      ? (storeNames.get(tripRecord.store_id) ?? '')
+      : '';
     const totalPaid =
       tripRecord.total_paid == null ? null : tripRecord.total_paid;
 

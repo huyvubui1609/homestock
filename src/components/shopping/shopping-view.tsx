@@ -25,13 +25,8 @@ type ShoppingGrouping = 'category' | 'flat';
 export function ShoppingView() {
   const { t } = useTranslation();
   const { currentHouseholdId } = useHousehold();
-  const {
-    items,
-    recentItems,
-    isLoading,
-    error,
-    refetch,
-  } = useShoppingList(currentHouseholdId);
+  const { items, recentItems, isLoading, error, refetch } =
+    useShoppingList(currentHouseholdId);
   const {
     items: inventoryItems,
     categories,
@@ -48,9 +43,7 @@ export function ShoppingView() {
   const [quickQuantity, setQuickQuantity] = useState(1);
   const [isModeOpen, setIsModeOpen] = useState(false);
   const canMutate =
-    callerRole === 'owner' ||
-    callerRole === 'admin' ||
-    callerRole === 'member';
+    callerRole === 'owner' || callerRole === 'admin' || callerRole === 'member';
 
   const openItems = useMemo(() => sortShoppingItems(items), [items]);
   const groupedItems = useMemo(
@@ -86,7 +79,10 @@ export function ShoppingView() {
   if (isLoading && items.length === 0) {
     return (
       <div className="flex min-h-48 items-center justify-center">
-        <Loader2 className="text-accent size-6 animate-spin" aria-hidden="true" />
+        <Loader2
+          className="size-6 animate-spin text-accent"
+          aria-hidden="true"
+        />
       </div>
     );
   }
@@ -95,13 +91,13 @@ export function ShoppingView() {
     return (
       <div
         role="alert"
-        className="border-danger-border bg-danger-soft text-danger-text rounded-card border p-4"
+        className="rounded-card border border-danger-border bg-danger-soft p-4 text-danger-text"
       >
         <p>{t('shopping.loadError')}</p>
         <button
           type="button"
           onClick={() => void refetch()}
-          className="border-danger-border text-danger-text mt-3 inline-flex min-h-11 items-center justify-center rounded-control border px-4 text-sm font-semibold"
+          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-control border border-danger-border px-4 text-sm font-semibold text-danger-text"
         >
           {t('common.retry')}
         </button>
@@ -130,10 +126,10 @@ export function ShoppingView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h1 className="text-ink text-xl font-bold sm:text-2xl">
+          <h1 className="text-xl font-bold text-ink sm:text-2xl">
             {t('shopping.title')}
           </h1>
-          <span className="bg-accent-soft text-accent-text rounded-pill min-w-7 px-2 py-1 text-center text-sm font-semibold tabular-nums">
+          <span className="min-w-7 rounded-pill bg-accent-soft px-2 py-1 text-center text-sm font-semibold text-accent-text tabular-nums">
             {items.length}
           </span>
         </div>
@@ -141,7 +137,7 @@ export function ShoppingView() {
           type="button"
           onClick={() => setIsModeOpen(true)}
           disabled={items.length === 0}
-          className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingCart className="size-5" aria-hidden="true" />
           {t('shopping.mode.enter')}
@@ -151,7 +147,7 @@ export function ShoppingView() {
       <div
         role="tablist"
         aria-label={t('shopping.filterLabel')}
-        className="border-line flex gap-1.5 border-b"
+        className="flex gap-1.5 border-b border-line"
       >
         {(['open', 'recent'] as const).map((tab) => (
           <button
@@ -163,8 +159,8 @@ export function ShoppingView() {
             className={cn(
               'inline-flex min-h-11 items-center px-3 text-sm font-semibold transition-colors',
               filter === tab
-                ? 'border-accent text-accent border-b-2'
-                : 'text-ink-secondary hover:text-ink border-b-2 border-transparent',
+                ? 'border-b-2 border-accent text-accent'
+                : 'border-b-2 border-transparent text-ink-secondary hover:text-ink',
             )}
           >
             {tab === 'open'
@@ -177,7 +173,10 @@ export function ShoppingView() {
       {filter === 'open' ? (
         <>
           <section aria-labelledby="quick-add-title" className="space-y-3">
-            <h2 id="quick-add-title" className="text-ink text-base font-semibold">
+            <h2
+              id="quick-add-title"
+              className="text-base font-semibold text-ink"
+            >
               {t('shopping.quickAdd.title')}
             </h2>
             <div className="flex items-end gap-2">
@@ -192,7 +191,7 @@ export function ShoppingView() {
                     if (event.key === 'Enter') addQuickItem();
                   }}
                   placeholder={t('shopping.quickAdd.placeholder')}
-                  className="border-line-strong bg-surface text-ink h-11 w-full rounded-control border px-3 text-base"
+                  className="h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 />
                 <datalist id="shopping-inventory-items">
                   {inventoryItems.map((item) => (
@@ -209,9 +208,11 @@ export function ShoppingView() {
                   inputMode="numeric"
                   value={quickQuantity}
                   onChange={(event) =>
-                    setQuickQuantity(Math.max(1, Number(event.target.value) || 1))
+                    setQuickQuantity(
+                      Math.max(1, Number(event.target.value) || 1),
+                    )
                   }
-                  className="border-line-strong bg-surface text-ink h-11 w-full rounded-control border px-2 text-center text-base tabular-nums"
+                  className="h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-center text-base text-ink tabular-nums"
                 />
               </label>
               <button
@@ -219,7 +220,7 @@ export function ShoppingView() {
                 onClick={addQuickItem}
                 disabled={!quickText.trim() || addMutation.isPending}
                 aria-label={t('shopping.quickAdd.add')}
-                className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active inline-flex size-11 shrink-0 items-center justify-center rounded-control disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {addMutation.isPending ? (
                   <Loader2 className="size-5 animate-spin" aria-hidden="true" />
@@ -242,16 +243,18 @@ export function ShoppingView() {
             />
           ) : (
             <section className="space-y-3" aria-label={t('shopping.listLabel')}>
-              <label className="text-ink flex min-h-11 items-center justify-between gap-3 text-sm font-medium">
+              <label className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-ink">
                 {t('shopping.group.label')}
                 <select
                   value={grouping}
                   onChange={(event) =>
                     setGrouping(event.target.value as ShoppingGrouping)
                   }
-                  className="border-line-strong bg-surface text-ink h-11 rounded-control border px-3 text-base"
+                  className="h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
                 >
-                  <option value="category">{t('shopping.group.category')}</option>
+                  <option value="category">
+                    {t('shopping.group.category')}
+                  </option>
                   <option value="flat">{t('shopping.group.flat')}</option>
                 </select>
               </label>
@@ -259,7 +262,7 @@ export function ShoppingView() {
               {groupedItems.map((group) => (
                 <div key={group.id}>
                   {grouping === 'category' && (
-                    <h3 className="text-ink-secondary mb-1 text-sm font-semibold">
+                    <h3 className="mb-1 text-sm font-semibold text-ink-secondary">
                       {group.label}
                     </h3>
                   )}
@@ -293,7 +296,7 @@ export function ShoppingView() {
       ) : (
         <section aria-label={t('shopping.filters.recent')}>
           {recentItems.length === 0 ? (
-            <div className="text-ink-muted flex min-h-48 items-center justify-center text-center text-sm">
+            <div className="flex min-h-48 items-center justify-center text-center text-sm text-ink-muted">
               {t('shopping.recentEmpty')}
             </div>
           ) : (
@@ -304,12 +307,12 @@ export function ShoppingView() {
                 return (
                   <div
                     key={item.id}
-                    className="border-line flex min-h-14 items-center border-b px-3 py-2 last:border-b-0"
+                    className="flex min-h-14 items-center border-b border-line px-3 py-2 last:border-b-0"
                   >
-                    <span className="text-ink min-w-0 flex-1 truncate text-base font-semibold">
+                    <span className="min-w-0 flex-1 truncate text-base font-semibold text-ink">
                       {name}
                     </span>
-                    <span className="text-ink-secondary text-sm tabular-nums">
+                    <span className="text-sm text-ink-secondary tabular-nums">
                       × {item.quantity}
                     </span>
                   </div>

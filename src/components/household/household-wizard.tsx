@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   AlertCircle,
   Baby,
@@ -125,24 +120,24 @@ export function HouseholdWizard({
         className,
       )}
     >
-      <div className="border-line bg-surface rounded-card shadow-lg flex w-full max-w-lg flex-col border p-6 sm:p-7 max-h-[90dvh] overflow-y-auto">
+      <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-4">
           <div className="flex items-center gap-3">
             <div
               aria-hidden="true"
-              className="bg-accent-soft text-accent-text flex size-11 shrink-0 items-center justify-center rounded-full"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text"
             >
               <Home className="size-6" strokeWidth={2} />
             </div>
             <div>
               <h2
                 id="household-wizard-title"
-                className="text-ink text-xl font-semibold tracking-tight"
+                className="text-xl font-semibold tracking-tight text-ink"
               >
                 {t('household.wizard.title')}
               </h2>
-              <p className="text-ink-secondary mt-0.5 text-sm">
+              <p className="mt-0.5 text-sm text-ink-secondary">
                 {t('household.wizard.description')}
               </p>
             </div>
@@ -154,7 +149,7 @@ export function HouseholdWizard({
               aria-label={t('common.dismiss')}
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-control text-ink-secondary hover:bg-surface-subtle hover:text-ink inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center transition-colors duration-150 ease-out"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-ink-secondary transition-colors duration-150 ease-out hover:bg-surface-subtle hover:text-ink"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
@@ -165,19 +160,23 @@ export function HouseholdWizard({
         {generalError ? (
           <div
             role="alert"
-            className="border-danger-border bg-danger-soft text-danger-text rounded-control mb-4 flex items-start gap-2.5 border p-3 text-sm leading-relaxed"
+            className="mb-4 flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-soft p-3 text-sm leading-relaxed text-danger-text"
           >
             <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
             <span className="min-w-0">{generalError}</span>
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-5"
+        >
           {/* Household Name Input */}
           <div>
             <label
               htmlFor="wizard-household-name"
-              className="text-ink block text-sm font-medium"
+              className="block text-sm font-medium text-ink"
             >
               {t('household.wizard.nameLabel')}
             </label>
@@ -196,7 +195,7 @@ export function HouseholdWizard({
               }
               disabled={isSubmitting}
               className={cn(
-                'border-line-strong bg-surface text-ink placeholder:text-ink-muted rounded-control mt-1.5 flex min-h-11 w-full border px-3 text-base transition-colors duration-150 ease-out focus-visible:outline-2',
+                'mt-1.5 flex min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150 ease-out placeholder:text-ink-muted focus-visible:outline-2',
                 fieldError && 'border-danger text-danger',
               )}
             />
@@ -204,7 +203,7 @@ export function HouseholdWizard({
               <p
                 id="wizard-household-name-error"
                 role="alert"
-                className="text-danger mt-1.5 text-xs font-medium"
+                className="mt-1.5 text-xs font-medium text-danger"
               >
                 {fieldError}
               </p>
@@ -214,10 +213,10 @@ export function HouseholdWizard({
           {/* Group Category Tags Selector */}
           <div>
             <div className="mb-2">
-              <span className="text-ink block text-sm font-semibold">
+              <span className="block text-sm font-semibold text-ink">
                 {t('household.wizard.tagsTitle')}
               </span>
-              <p className="text-ink-secondary mt-0.5 text-xs">
+              <p className="mt-0.5 text-xs text-ink-secondary">
                 {t('household.wizard.tagsDescription')}
               </p>
             </div>
@@ -238,7 +237,7 @@ export function HouseholdWizard({
                     onClick={() => handleTagToggle(tag.key)}
                     disabled={isSubmitting}
                     className={cn(
-                      'rounded-control flex min-h-12 flex-col justify-center border p-3 text-left transition-colors duration-150 ease-out cursor-pointer',
+                      'flex min-h-12 cursor-pointer flex-col justify-center rounded-control border p-3 text-left transition-colors duration-150 ease-out',
                       isSelected
                         ? 'border-accent bg-accent-soft text-accent-text shadow-xs'
                         : 'border-line bg-surface text-ink hover:bg-surface-subtle',
@@ -264,7 +263,7 @@ export function HouseholdWizard({
                         ) : null}
                       </div>
                     </div>
-                    <span className="text-ink-secondary mt-1 text-xs leading-normal">
+                    <span className="mt-1 text-xs leading-normal text-ink-secondary">
                       {t(tag.descriptionKey)}
                     </span>
                   </button>
@@ -273,7 +272,7 @@ export function HouseholdWizard({
             </div>
 
             {/* Core categories inclusion notice */}
-            <div className="border-info-border bg-info-soft text-info-text rounded-control mt-3 flex items-center gap-2 border px-3 py-2 text-xs">
+            <div className="mt-3 flex items-center gap-2 rounded-control border border-info-border bg-info-soft px-3 py-2 text-xs text-info-text">
               <Info className="size-4 shrink-0" aria-hidden="true" />
               <span>{t('household.wizard.coreIncludedNotice')}</span>
             </div>
@@ -286,7 +285,7 @@ export function HouseholdWizard({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="rounded-control border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 min-w-11 items-center justify-center border px-4 text-base font-medium transition-colors duration-150 ease-out cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-surface px-4 text-base font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-subtle"
               >
                 {t('household.wizard.cancelButton')}
               </button>
@@ -295,7 +294,7 @@ export function HouseholdWizard({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-control bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-5 text-base font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-5 text-base font-semibold text-on-accent transition-colors duration-150 ease-out hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>

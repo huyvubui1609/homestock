@@ -67,9 +67,7 @@ describe('inventory validation', () => {
       }).success,
     ).toBe(true);
     expect(purchaseFormSchema.safeParse({ quantity: 0 }).success).toBe(false);
-    expect(
-      consumeFormSchema.parse({}).quantity,
-    ).toBe(1);
+    expect(consumeFormSchema.parse({}).quantity).toBe(1);
     expect(openFormSchema.safeParse({ lot_id: null }).success).toBe(true);
     expect(
       discardFormSchema.safeParse({
@@ -82,7 +80,9 @@ describe('inventory validation', () => {
       discardFormSchema.safeParse({ lot_id: uuid, quantity: 0 }).success,
     ).toBe(false);
     expect(adjustFormSchema.safeParse({ new_quantity: 3 }).success).toBe(true);
-    expect(adjustFormSchema.safeParse({ new_quantity: -1 }).success).toBe(false);
+    expect(adjustFormSchema.safeParse({ new_quantity: -1 }).success).toBe(
+      false,
+    );
   });
 
   it('sorts lots by opened state, effective expiry, and purchase date', () => {
@@ -123,12 +123,7 @@ describe('inventory validation', () => {
 
   it('calculates effective expiry from the earlier printed or PAO date', () => {
     expect(
-      calculateEffectiveExpiry(
-        '2027-03-01',
-        '2026-12-30T10:00:00Z',
-        21,
-        'UTC',
-      ),
+      calculateEffectiveExpiry('2027-03-01', '2026-12-30T10:00:00Z', 21, 'UTC'),
     ).toBe('2027-01-20');
     expect(
       calculateEffectiveExpiry('2027-01-10', '2026-12-30T10:00:00Z', 21, 'UTC'),

@@ -128,22 +128,27 @@ function HouseholdScreen() {
   const isAdminOrOwner =
     currentHousehold?.role === 'owner' || currentHousehold?.role === 'admin';
 
-  const subTabs: { id: HouseholdSubTab; label: string; icon: typeof Users }[] = [
-    { id: 'members', label: t('taxonomy.tabs.members'), icon: Users },
-    { id: 'categories', label: t('taxonomy.tabs.categories'), icon: FolderTree },
-    { id: 'locations', label: t('taxonomy.tabs.locations'), icon: MapPin },
-    { id: 'persons', label: t('taxonomy.tabs.persons'), icon: UserCheck },
-  ];
+  const subTabs: { id: HouseholdSubTab; label: string; icon: typeof Users }[] =
+    [
+      { id: 'members', label: t('taxonomy.tabs.members'), icon: Users },
+      {
+        id: 'categories',
+        label: t('taxonomy.tabs.categories'),
+        icon: FolderTree,
+      },
+      { id: 'locations', label: t('taxonomy.tabs.locations'), icon: MapPin },
+      { id: 'persons', label: t('taxonomy.tabs.persons'), icon: UserCheck },
+    ];
 
   return (
     <div className="space-y-6">
       {/* Household Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-ink text-xl sm:text-2xl font-bold tracking-tight">
+          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
             {currentHousehold?.name}
           </h1>
-          <p className="text-ink-secondary text-sm">
+          <p className="text-sm text-ink-secondary">
             {t('household.switcher.memberCount', {
               count: currentHousehold?.member_count ?? 1,
             })}
@@ -158,7 +163,7 @@ function HouseholdScreen() {
           <button
             type="button"
             onClick={() => setIsInviteDialogOpen(true)}
-            className="bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active rounded-control inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active"
           >
             <UserPlus className="size-4" aria-hidden="true" />
             <span>{t('household.invites.createInvite')}</span>
@@ -170,7 +175,7 @@ function HouseholdScreen() {
       <div
         role="tablist"
         aria-label={t('taxonomy.tabs.members')}
-        className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-line"
+        className="flex items-center gap-1.5 overflow-x-auto border-b border-line pb-1"
       >
         {subTabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -184,10 +189,10 @@ function HouseholdScreen() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'min-h-11 inline-flex items-center gap-2 px-3.5 sm:px-4 rounded-control text-sm font-semibold transition-colors shrink-0 cursor-pointer',
+                'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3.5 text-sm font-semibold transition-colors sm:px-4',
                 isActive
-                  ? 'bg-accent-soft text-accent border border-accent/40 shadow-xs'
-                  : 'text-ink-secondary hover:text-ink hover:bg-surface border border-transparent',
+                  ? 'border border-accent/40 bg-accent-soft text-accent shadow-xs'
+                  : 'border border-transparent text-ink-secondary hover:bg-surface hover:text-ink',
               )}
             >
               <TabIcon className="size-4" aria-hidden="true" />
@@ -245,17 +250,17 @@ function LoginScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <div className="bg-canvas min-h-dvh">
+    <div className="min-h-dvh bg-canvas">
       <LoginView
         onSuccess={() => {
           void navigate({ to: '/' });
         }}
       />
-      <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+      <div className="absolute right-0 bottom-4 left-0 flex justify-center">
         <button
           type="button"
           onClick={() => void navigate({ to: '/privacy' })}
-          className="text-ink-secondary hover:text-ink inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium"
+          className="inline-flex min-h-11 items-center justify-center px-4 text-sm font-medium text-ink-secondary hover:text-ink"
         >
           {t('privacy.title')}
         </button>
@@ -383,8 +388,6 @@ export function App() {
 function UndoRoot({ children }: { children: ReactNode }) {
   const { currentHouseholdId } = useHousehold();
   return (
-    <UndoProvider householdId={currentHouseholdId}>
-      {children}
-    </UndoProvider>
+    <UndoProvider householdId={currentHouseholdId}>{children}</UndoProvider>
   );
 }

@@ -10,12 +10,7 @@ export type HouseholdRole = 'owner' | 'admin' | 'member' | 'viewer';
 export type InviteRole = 'admin' | 'member' | 'viewer';
 export type PersonKind = 'adult' | 'child' | 'baby' | 'pet';
 export type StockMovementType =
-  | 'purchase'
-  | 'consume'
-  | 'open'
-  | 'discard'
-  | 'adjust'
-  | 'undo';
+  'purchase' | 'consume' | 'open' | 'discard' | 'adjust' | 'undo';
 export type ShoppingListItemSource = 'auto' | 'manual';
 export type ShoppingListItemStatus = 'open' | 'bought' | 'dismissed';
 
@@ -28,11 +23,7 @@ export interface CreateHouseholdWizardResult {
 }
 
 export type InviteAcceptErrorCode =
-  | 'rate_limited'
-  | 'invalid_token'
-  | 'revoked'
-  | 'expired'
-  | 'max_uses_reached';
+  'rate_limited' | 'invalid_token' | 'revoked' | 'expired' | 'max_uses_reached';
 
 export type InviteAcceptResult =
   | {
@@ -969,8 +960,7 @@ export type HouseholdInvite =
 export type MyHouseholdSummary =
   Database['public']['Functions']['get_my_households']['Returns'][number];
 export type Item = Database['public']['Tables']['items']['Row'];
-export type ItemPerson =
-  Database['public']['Tables']['item_persons']['Row'];
+export type ItemPerson = Database['public']['Tables']['item_persons']['Row'];
 export type Purchase = Database['public']['Tables']['purchases']['Row'];
 export type StockLot = Database['public']['Tables']['stock_lots']['Row'];
 export type StockMovement =

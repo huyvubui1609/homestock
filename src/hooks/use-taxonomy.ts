@@ -9,12 +9,36 @@ import type { Database, PersonKind } from '@/types/database';
 
 export const taxonomyKeys = {
   all: ['taxonomy'] as const,
-  categories: (householdId: string | null | undefined, includeArchived?: boolean) =>
-    ['taxonomy', 'categories', householdId, { includeArchived: includeArchived ?? false }] as const,
-  locations: (householdId: string | null | undefined, includeArchived?: boolean) =>
-    ['taxonomy', 'locations', householdId, { includeArchived: includeArchived ?? false }] as const,
-  persons: (householdId: string | null | undefined, includeArchived?: boolean) =>
-    ['taxonomy', 'persons', householdId, { includeArchived: includeArchived ?? false }] as const,
+  categories: (
+    householdId: string | null | undefined,
+    includeArchived?: boolean,
+  ) =>
+    [
+      'taxonomy',
+      'categories',
+      householdId,
+      { includeArchived: includeArchived ?? false },
+    ] as const,
+  locations: (
+    householdId: string | null | undefined,
+    includeArchived?: boolean,
+  ) =>
+    [
+      'taxonomy',
+      'locations',
+      householdId,
+      { includeArchived: includeArchived ?? false },
+    ] as const,
+  persons: (
+    householdId: string | null | undefined,
+    includeArchived?: boolean,
+  ) =>
+    [
+      'taxonomy',
+      'persons',
+      householdId,
+      { includeArchived: includeArchived ?? false },
+    ] as const,
 };
 
 // ==========================================
@@ -462,7 +486,8 @@ export function useUpdatePerson() {
       if (name !== undefined) updates.name = name.trim();
       if (kind !== undefined) updates.kind = kind;
       if (color !== undefined) updates.color = color.trim();
-      if (linked_user_id !== undefined) updates.linked_user_id = linked_user_id || null;
+      if (linked_user_id !== undefined)
+        updates.linked_user_id = linked_user_id || null;
 
       const { data, error } = await supabase
         .from('persons')

@@ -34,7 +34,7 @@ export function ShoppingItemRow({
   return (
     <div
       className={cn(
-        'border-line bg-surface flex min-h-14 items-stretch border-b',
+        'flex min-h-14 items-stretch border-b border-line bg-surface',
         className,
       )}
     >
@@ -57,10 +57,10 @@ export function ShoppingItemRow({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col justify-center py-2 pr-1">
-        <p className="text-ink truncate text-base font-semibold">{name}</p>
+        <p className="truncate text-base font-semibold text-ink">{name}</p>
         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
           {category && (
-            <span className="border-line bg-surface-subtle text-ink-secondary max-w-40 truncate rounded-pill border px-2 py-0.5 text-xs">
+            <span className="max-w-40 truncate rounded-pill border border-line bg-surface-subtle px-2 py-0.5 text-xs text-ink-secondary">
               {category.name}
             </span>
           )}
@@ -85,12 +85,12 @@ export function ShoppingItemRow({
           onClick={() => onQuantityChange(Math.max(1, item.quantity - 1))}
           disabled={!canMutate || item.quantity <= 1}
           aria-label={t('shopping.row.decreaseQuantity', { name })}
-          className="border-line-strong text-ink hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control border transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex size-11 items-center justify-center rounded-control border border-line-strong text-ink transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Minus className="size-5" aria-hidden="true" />
         </button>
         <span
-          className="text-ink w-7 text-center text-base font-semibold tabular-nums"
+          className="w-7 text-center text-base font-semibold text-ink tabular-nums"
           aria-label={t('shopping.row.quantityValue', {
             name,
             quantity: item.quantity,
@@ -103,7 +103,7 @@ export function ShoppingItemRow({
           onClick={() => onQuantityChange(item.quantity + 1)}
           disabled={!canMutate}
           aria-label={t('shopping.row.increaseQuantity', { name })}
-          className="border-line-strong text-ink hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control border transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex size-11 items-center justify-center rounded-control border border-line-strong text-ink transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="size-5" aria-hidden="true" />
         </button>
@@ -112,7 +112,7 @@ export function ShoppingItemRow({
           onClick={onDismiss}
           disabled={!canMutate}
           aria-label={t('shopping.row.dismissItem', { name })}
-          className="text-ink-muted hover:bg-danger-soft hover:text-danger inline-flex size-11 items-center justify-center rounded-control transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Trash2 className="size-5" aria-hidden="true" />
         </button>

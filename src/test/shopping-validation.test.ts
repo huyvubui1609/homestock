@@ -12,12 +12,12 @@ const clientOpId = 'd0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14';
 describe('shopping validation', () => {
   it('requires either item_id or text for an add shopping item', () => {
     expect(addShoppingItemSchema.safeParse({}).success).toBe(false);
-    expect(
-      addShoppingItemSchema.safeParse({ item_id: itemId }).success,
-    ).toBe(true);
-    expect(
-      addShoppingItemSchema.safeParse({ text: '  Milk  ' }).success,
-    ).toBe(true);
+    expect(addShoppingItemSchema.safeParse({ item_id: itemId }).success).toBe(
+      true,
+    );
+    expect(addShoppingItemSchema.safeParse({ text: '  Milk  ' }).success).toBe(
+      true,
+    );
     expect(
       addShoppingItemSchema.safeParse({ item_id: null, text: '  ' }).success,
     ).toBe(false);
