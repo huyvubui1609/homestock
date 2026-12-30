@@ -9,6 +9,7 @@ import {
   ScanBarcode,
   ShoppingCart,
   Bell,
+  Settings,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +23,7 @@ import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dia
 import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
 import { SyncStatusBar } from '@/components/shell/sync-status-bar';
 import { NotificationSettingsDialog } from '@/components/notifications/notification-settings-dialog';
+import { HouseholdSettingsView } from '@/components/settings/household-settings-view';
 
 const navItems = [
   {
@@ -71,6 +73,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
   const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
   const [isNotificationSettingsOpen, setIsNotificationSettingsOpen] =
     useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const navigate = useNavigate();
 
   const pathname = useRouterState({
@@ -118,6 +121,14 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
               className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
             >
               <Bell className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('settings.title')}
+              onClick={() => setIsSettingsOpen(true)}
+              className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
+            >
+              <Settings className="size-5" aria-hidden="true" />
             </button>
             <HouseholdSwitcher onOpenWizard={() => setIsWizardOpen(true)} />
           </div>
@@ -214,6 +225,12 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
       <NotificationSettingsDialog
         isOpen={isNotificationSettingsOpen}
         onClose={() => setIsNotificationSettingsOpen(false)}
+        householdId={currentHouseholdId}
+      />
+
+      <HouseholdSettingsView
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
         householdId={currentHouseholdId}
       />
 

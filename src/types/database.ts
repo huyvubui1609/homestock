@@ -921,6 +921,25 @@ export interface Database {
         };
         Returns: Json;
       };
+      delete_household: {
+        Args: {
+          p_household_id: string;
+        };
+        Returns: undefined;
+      };
+      restore_household: {
+        Args: {
+          p_household_id: string;
+        };
+        Returns: undefined;
+      };
+      transfer_household_ownership: {
+        Args: {
+          p_household_id: string;
+          p_new_owner_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
