@@ -6,30 +6,63 @@
     "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
     "retry": "Thử lại",
     "offline": "Đang ngoại tuyến",
-    "tagline": "Quản lý đồ dùng gia đình"
+    "tagline": "Quản lý đồ dùng gia đình",
+    "dismiss": "Đóng"
+  },
+  "shell": {
+    "householdSwitcherLabel": "Chuyển đổi nhà",
+    "householdPlaceholder": "Nhà của tôi",
+    "pendingSync": "Đang chờ gửi ({{count}})",
+    "pendingSyncOffline": "Đang ngoại tuyến, chờ gửi ({{count}})",
+    "fabGroupLabel": "Thao tác nhanh",
+    "fabAdd": "Thêm",
+    "fabScan": "Quét",
+    "comingSoonAction": "Tính năng \"{{action}}\" sẽ sẵn sàng ở giai đoạn tiếp theo."
   },
   "navigation": {
     "ariaLabel": "Điều hướng chính",
-    "inventory": "Kho đồ",
+    "needsAttention": "Cần chú ý",
+    "inventory": "Kho",
     "shopping": "Mua sắm",
     "stats": "Thống kê",
     "household": "Nhà"
   },
+  "status": {
+    "expired": "đã hết hạn",
+    "expiringSoon": "sắp hết hạn",
+    "open": "đang mở",
+    "lowStock": "sắp hết hàng",
+    "outOfStock": "đã hết",
+    "pendingSync": "đang chờ gửi"
+  },
+  "needsAttention": {
+    "title": "Cần chú ý",
+    "emptyTitle": "Mọi thứ trong nhà đang ổn",
+    "emptyDescription": "Món sắp hết hạn, đã hết hạn, đang mở quá hạn hoặc sắp hết hàng sẽ xuất hiện tại đây.",
+    "emptyAction": "Thêm món đầu tiên"
+  },
   "inventory": {
-    "title": "Kho đồ",
+    "title": "Kho",
     "emptyTitle": "Kho chưa có món nào",
-    "emptyDescription": "Các món đồ, lô hàng và hạn sử dụng sẽ hiển thị tại đây."
+    "emptyDescription": "Theo dõi số lượng theo đơn vị bao bì, vị trí cất giữ, người dùng và hạn sử dụng theo từng lô.",
+    "emptyAction": "Thêm món mới"
   },
   "shopping": {
     "title": "Mua sắm",
-    "emptyTitle": "Danh sách mua sắm trống"
+    "emptyTitle": "Danh sách mua sắm trống",
+    "emptyDescription": "Món xuống dưới ngưỡng tối thiểu sẽ tự động thêm vào đây và đồng bộ giữa các thành viên.",
+    "emptyAction": "Thêm món cần mua"
   },
   "stats": {
     "title": "Thống kê",
-    "emptyTitle": "Chưa có dữ liệu thống kê"
+    "emptyTitle": "Chưa có dữ liệu thống kê",
+    "emptyDescription": "Chi tiêu theo tháng, danh mục và cửa hàng sẽ hiển thị khi có hóa đơn ghi nhận giá tiền.",
+    "emptyAction": "Xem kho đồ"
   },
   "household": {
     "title": "Nhà",
-    "emptyTitle": "Chưa thiết lập thông tin nhà"
+    "emptyTitle": "Chưa thiết lập thông tin nhà",
+    "emptyDescription": "Quản lý thành viên, lời mời, người dùng đồ, danh mục, vị trí cất giữ và cửa hàng quen.",
+    "emptyAction": "Thiết lập nhà"
   }
 }
