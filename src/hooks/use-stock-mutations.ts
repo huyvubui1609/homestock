@@ -74,14 +74,24 @@ function updateItemQuantity(
           : item,
       ) ?? [],
   );
-  queryClient.setQueryData<ItemRow[]>(
-    ['household_snapshot', householdId, 'items'],
-    (items) =>
-      items?.map((item) =>
-        item.id === itemId
-          ? { ...item, quantity: Math.max(0, item.quantity + quantityDelta) }
-          : item,
-      ) ?? [],
+  queryClient.setQueryData(
+    ['household_snapshot', householdId],
+    (snapshot: unknown) => {
+      if (!snapshot || typeof snapshot !== 'object') return snapshot;
+      const candidate = snapshot as {
+        items?: ItemRow[];
+        [key: string]: unknown;
+      };
+      if (!candidate.items) return snapshot;
+      return {
+        ...candidate,
+        items: candidate.items.map((item) =>
+          item.id === itemId
+            ? { ...item, quantity: Math.max(0, item.quantity + quantityDelta) }
+            : item,
+        ),
+      };
+    },
   );
 }
 
