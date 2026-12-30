@@ -1,0 +1,35 @@
+{
+  "common": {
+    "appName": "Kho Nhà",
+    "loading": "Đang tải...",
+    "empty": "Chưa có dữ liệu",
+    "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "offline": "Đang ngoại tuyến",
+    "tagline": "Quản lý đồ dùng gia đình"
+  },
+  "navigation": {
+    "ariaLabel": "Điều hướng chính",
+    "inventory": "Kho đồ",
+    "shopping": "Mua sắm",
+    "stats": "Thống kê",
+    "household": "Nhà"
+  },
+  "inventory": {
+    "title": "Kho đồ",
+    "emptyTitle": "Kho chưa có món nào",
+    "emptyDescription": "Các món đồ, lô hàng và hạn sử dụng sẽ hiển thị tại đây."
+  },
+  "shopping": {
+    "title": "Mua sắm",
+    "emptyTitle": "Danh sách mua sắm trống"
+  },
+  "stats": {
+    "title": "Thống kê",
+    "emptyTitle": "Chưa có dữ liệu thống kê"
+  },
+  "household": {
+    "title": "Nhà",
+    "emptyTitle": "Chưa thiết lập thông tin nhà"
+  }
+}
