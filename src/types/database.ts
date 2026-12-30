@@ -9,6 +9,13 @@ export type Json =
 export type HouseholdRole = 'owner' | 'admin' | 'member' | 'viewer';
 export type InviteRole = 'admin' | 'member' | 'viewer';
 export type PersonKind = 'adult' | 'child' | 'baby' | 'pet';
+export type StockMovementType =
+  | 'purchase'
+  | 'consume'
+  | 'open'
+  | 'discard'
+  | 'adjust'
+  | 'undo';
 
 export interface CreateHouseholdWizardResult {
   household_id: string;
@@ -46,6 +53,7 @@ export interface Database {
           name: string;
           currency: string;
           timezone: string;
+          digest_hour: number;
           created_at: string;
           updated_at: string;
           created_by: string | null;
@@ -56,6 +64,7 @@ export interface Database {
           name: string;
           currency?: string;
           timezone?: string;
+          digest_hour?: number;
           created_at?: string;
           updated_at?: string;
           created_by?: string | null;
@@ -65,6 +74,7 @@ export interface Database {
           name?: string;
           currency?: string;
           timezone?: string;
+          digest_hour?: number;
           deleted_at?: string | null;
         };
         Relationships: [];
@@ -377,6 +387,171 @@ export interface Database {
           },
         ];
       };
+      items: {
+        Row: {
+          id: string;
+          household_id: string;
+          category_id: string;
+          location_id: string | null;
+          name: string;
+          brand: string | null;
+          size_value: number | null;
+          size_unit: string | null;
+          unit_label: string;
+          quantity: number;
+          min_quantity: number | null;
+          restock_to: number | null;
+          track_expiry: boolean;
+          pao_days: number | null;
+          barcode: string | null;
+          image_path: string | null;
+          note: string | null;
+          version: number;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          category_id: string;
+          location_id?: string | null;
+          name: string;
+          brand?: string | null;
+          size_value?: number | null;
+          size_unit?: string | null;
+          unit_label: string;
+          quantity?: number;
+          min_quantity?: number | null;
+          restock_to?: number | null;
+          track_expiry?: boolean;
+          pao_days?: number | null;
+          barcode?: string | null;
+          image_path?: string | null;
+          note?: string | null;
+          version?: number;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by: string;
+        };
+        Update: {
+          name?: string;
+          brand?: string | null;
+          size_value?: number | null;
+          size_unit?: string | null;
+          unit_label?: string;
+          category_id?: string;
+          location_id?: string | null;
+          min_quantity?: number | null;
+          restock_to?: number | null;
+          track_expiry?: boolean;
+          pao_days?: number | null;
+          barcode?: string | null;
+          image_path?: string | null;
+          note?: string | null;
+          archived_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'items_household_category_fk';
+            columns: ['household_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'items_household_location_fk';
+            columns: ['household_id', 'location_id'];
+            isOneToOne: false;
+            referencedRelation: 'locations';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
+      item_persons: {
+        Row: {
+          item_id: string;
+          person_id: string;
+          household_id: string;
+        };
+        Insert: {
+          item_id: string;
+          person_id: string;
+          household_id: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      purchases: {
+        Row: {
+          id: string;
+          household_id: string;
+          store_id: string | null;
+          total_paid: number | null;
+          purchased_at: string;
+          created_at: string;
+          created_by: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          store_id?: string | null;
+          total_paid?: number | null;
+          purchased_at?: string;
+          created_at?: string;
+          created_by: string;
+        };
+        Update: {
+          store_id?: string | null;
+          total_paid?: number | null;
+          purchased_at?: string;
+        };
+        Relationships: [];
+      };
+      stock_lots: {
+        Row: {
+          id: string;
+          household_id: string;
+          item_id: string;
+          quantity: number;
+          expiry_date: string | null;
+          opened_at: string | null;
+          effective_expiry: string | null;
+          brand: string | null;
+          size_value: number | null;
+          size_unit: string | null;
+          unit_price: number | null;
+          store_id: string | null;
+          purchase_id: string | null;
+          purchased_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      stock_movements: {
+        Row: {
+          id: string;
+          household_id: string;
+          item_id: string;
+          lot_id: string | null;
+          type: StockMovementType;
+          delta: number;
+          reason: string | null;
+          reverts_id: string | null;
+          client_op_id: string;
+          occurred_at: string;
+          created_by: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       // token_hash is intentionally omitted from Row because SELECT on token_hash is revoked from clients (SEC-05).
       household_invites: {
         Row: {
@@ -476,6 +651,77 @@ export interface Database {
           joined_at: string;
         }>;
       };
+      stock_purchase: {
+        Args: {
+          p_household_id: string;
+          p_item_id: string;
+          p_quantity: number;
+          p_client_op_id: string;
+          p_expiry_date?: string | null;
+          p_unit_price?: number | null;
+          p_store_id?: string | null;
+          p_purchase_id?: string | null;
+          p_brand?: string | null;
+          p_size_value?: number | null;
+          p_size_unit?: string | null;
+          p_purchased_at?: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_consume: {
+        Args: {
+          p_household_id: string;
+          p_item_id: string;
+          p_quantity: number;
+          p_client_op_id: string;
+          p_reason?: string | null;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_open: {
+        Args: {
+          p_household_id: string;
+          p_item_id: string;
+          p_lot_id?: string | null;
+          p_client_op_id: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_discard: {
+        Args: {
+          p_household_id: string;
+          p_item_id: string;
+          p_lot_id: string;
+          p_quantity: number;
+          p_client_op_id: string;
+          p_reason?: string | null;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_adjust: {
+        Args: {
+          p_household_id: string;
+          p_item_id: string;
+          p_new_quantity: number;
+          p_client_op_id: string;
+          p_reason?: string | null;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_undo: {
+        Args: {
+          p_household_id: string;
+          p_movement_id: string;
+          p_client_op_id: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      get_household_snapshot: {
+        Args: {
+          p_household_id: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
@@ -504,3 +750,10 @@ export type HouseholdInvite =
   Database['public']['Tables']['household_invites']['Row'];
 export type MyHouseholdSummary =
   Database['public']['Functions']['get_my_households']['Returns'][number];
+export type Item = Database['public']['Tables']['items']['Row'];
+export type ItemPerson =
+  Database['public']['Tables']['item_persons']['Row'];
+export type Purchase = Database['public']['Tables']['purchases']['Row'];
+export type StockLot = Database['public']['Tables']['stock_lots']['Row'];
+export type StockMovement =
+  Database['public']['Tables']['stock_movements']['Row'];
