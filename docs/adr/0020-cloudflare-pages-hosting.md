@@ -1,46 +1,46 @@
-# 0020. Host frontend trên Cloudflare Pages thay vì GitHub Pages
+# 0020. Host frontend on Cloudflare Pages instead of GitHub Pages
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Frontend của Kho Nhà là ứng dụng web tĩnh (SPA/PWA). Cần nơi hosting miễn phí, hỗ trợ routing sâu (như `/items/123` và `/join/<token>`), chỉnh được HTTP security/cache headers, có bản preview cho mỗi PR và không bị điều khoản chặn khi mở rộng cho nhiều gia đình hoặc thương mại hóa sau này.
+The Kho Nhà frontend is a static web app (SPA/PWA). It needs free hosting that supports deep routes (like `/items/123` and `/join/<token>`), custom HTTP security/cache headers, preview deployments per PR, and terms that do not block multi-household growth or future commercialization.
 
-## Quyết định
+## Decision
 
-Lưu mã nguồn trong **GitHub repo private** (Student Pack có GitHub Pro), chạy CI trên **GitHub Actions**, và deploy frontend lên **Cloudflare Pages** kết nối trực tiếp với repo.
+Host source code in a **private GitHub repo** (GitHub Pro via Student Pack), run CI on **GitHub Actions**, and deploy the frontend to **Cloudflare Pages** connected directly to the repo.
 
-Cấu hình security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`) và cache headers trong file `_headers` của Cloudflare Pages.
+Configure security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`) and cache headers in Cloudflare Pages' `_headers` file.
 
-| Tiêu chí | GitHub Pages | Cloudflare Pages |
+| Criterion | GitHub Pages | Cloudflare Pages |
 |---|---|---|
-| Giá | Miễn phí | Miễn phí |
-| Route kiểu `/items/123` khi tải lại trang | Phải dùng mẹo `404.html` hoặc hash router | Hỗ trợ sẵn |
-| Header bảo mật và cache | Không chỉnh được | File `_headers` |
-| Bản preview cho mỗi PR | Không | Có |
-| Băng thông | Giới hạn mềm 100 GB/tháng | Không giới hạn với file tĩnh |
-| Điều khoản | Không cho chạy SaaS thương mại ([GitHub docs](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)) | Không có hạn chế này |
+| Price | Free | Free |
+| Reloading routes like `/items/123` | Requires `404.html` hack or hash router | Built-in support |
+| Security and cache headers | Not configurable | `_headers` file |
+| Preview deploy per PR | No | Yes |
+| Bandwidth | Soft limit 100 GB/month | Unlimited for static assets |
+| Terms | Prohibits commercial SaaS ([GitHub docs](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)) | No such restriction |
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Cloudflare Pages (được chọn)
-- **Ưu điểm:** đáp ứng toàn bộ yêu cầu SPA fallback, `_headers`, preview URL theo PR, băng thông tĩnh không giới hạn và không bị ràng buộc điều khoản SaaS; quản lý DNS chung với domain nếu chuyển DNS sang Cloudflare.
-- **Nhược điểm:** thêm một tài khoản/nền tảng ngoài GitHub để kết nối deploy.
+### Option A: Cloudflare Pages (selected)
+- **Pros:** satisfies SPA fallback, `_headers`, PR preview URLs, unlimited static bandwidth, and no SaaS restriction; DNS can be managed alongside the domain if moved to Cloudflare.
+- **Cons:** adds one extra account/platform outside GitHub to wire up for deployments.
 
-### Phương án B: GitHub Pages
-- **Ưu điểm:** nằm ngay trên GitHub, không cần cấu hình dịch vụ mới.
-- **Nhược điểm:** không đặt được security headers (không có CSP/`Referrer-Policy` bảo vệ token mời), không hỗ trợ native SPA routing, không có PR preview, giới hạn mềm 100 GB/tháng và điều khoản không cho phép chạy SaaS thương mại.
+### Option B: GitHub Pages
+- **Pros:** lives directly in GitHub with no extra service setup.
+- **Cons:** cannot set security headers (no CSP/`Referrer-Policy` to protect invite tokens), no native SPA routing, no PR previews, 100 GB/month soft limit, and terms prohibit commercial SaaS.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** có preview link cho mỗi PR để test nhanh trên điện thoại; bảo vệ tốt hơn nhờ CSP và `Referrer-Policy` qua `_headers`.
-- **Tiêu cực:** cần cấu hình đồng bộ domain, DNS và biến môi trường (`VITE_SUPABASE_URL`, anon key, Sentry DSN) giữa staging và production.
-- **Rủi ro:** cấu hình CSP quá chặt có thể chặn Supabase API/Realtime/Storage, Sentry hoặc ZXing WASM (xem ADR 0016). Cần test bản preview kỹ trước khi release.
+- **Positive:** every PR gets a preview link for quick phone testing; stronger protection via CSP and `Referrer-Policy` in `_headers`.
+- **Negative:** domain, DNS, and environment variables (`VITE_SUPABASE_URL`, anon key, Sentry DSN) must stay in sync between staging and production.
+- **Risks:** an overly strict CSP can block Supabase API/Realtime/Storage, Sentry, or ZXing WASM (see ADR 0016). Test preview builds thoroughly before releasing.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, 9)
-- Lời mời (bảo vệ `Referer`): [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
-- Quét mã vạch (WASM và CSP): [0016-barcode-scanning.md](./0016-barcode-scanning.md)
-- Yêu cầu domain riêng: [0025-own-domain-required.md](./0025-own-domain-required.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 7, 9)
+- Invites (`Referer` protection): [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
+- Barcode scanning (WASM and CSP): [0016-barcode-scanning.md](./0016-barcode-scanning.md)
+- Own domain requirement: [0025-own-domain-required.md](./0025-own-domain-required.md)

@@ -1,29 +1,29 @@
-# Bảng thuật ngữ miền nghiệp vụ
+# Domain glossary
 
-Quy ước: tài liệu sản phẩm và giao diện dùng thuật ngữ tiếng Việt; mã nguồn, SQL và API dùng định danh tiếng Anh tương ứng.
+Convention: developer docs, code, SQL, and APIs use the English identifiers below; end-user app content uses the corresponding Vietnamese UI terms.
 
-| Thuật ngữ tiếng Việt | Định danh tiếng Anh (code/DB) | Giải nghĩa |
+| English term (code/DB) | Vietnamese UI term (app content) | Definition (English) |
 |---|---|---|
-| Nhà | `household` (`households`) | Đơn vị cô lập và chia sẻ dữ liệu cao nhất. Một tài khoản có thể thuộc nhiều nhà. |
-| Thành viên | `member` (`household_members`) | Tài khoản đã đăng nhập thuộc một nhà, mang một trong bốn vai trò: `owner`, `admin`, `member`, `viewer`. |
-| Người dùng đồ | `person` (`persons`) | Đối tượng mà món đồ phục vụ (người lớn, trẻ em, em bé, thú cưng). Có thể gắn hoặc không gắn với tài khoản qua `linked_user_id`. |
-| Món | `item` (`items`) | Đồ dùng mà nhà theo dõi (ví dụ: "Dầu gội của Ba"). Lưu thông tin mặc định, ngưỡng tối thiểu và trạng thái theo dõi hạn. |
-| Lô | `lot` (`stock_lots`) | Nhóm bao bì cùng hạn sử dụng và cùng trạng thái mở. Luôn tồn tại ít nhất một lô khi còn hàng, kể cả món không theo dõi hạn. |
-| Biến động kho | `movement` (`stock_movements`) | Một dòng sổ cái ghi lại mỗi lần nhập (`purchase`), dùng (`consume`), mở (`open`), bỏ (`discard`), kiểm kê (`adjust`) hoặc hoàn tác (`undo`). |
-| Danh mục | `category` (`categories`) | Chiều phân loại "loại gì", tổ chức thành cây 2 cấp (`parent_id`), sao chép từ `category_templates` khi tạo nhà. |
-| Vị trí | `location` (`locations`) | Chiều phân loại "để ở đâu" (ví dụ: Bếp, Phòng tắm chính, Tủ thuốc), sao chép từ `location_templates`. |
-| Cửa hàng | `store` (`stores`) | Nơi mua hàng, gắn vào lô (`stock_lots.store_id`) và hóa đơn (`purchases.store_id`) để thống kê chi tiêu. |
-| Hóa đơn / Lần mua | `purchase` (`purchases`) | Nhóm các lô nhập trong cùng một lần đi chợ, lưu `store_id`, `purchased_at` và tổng tiền thực trả (`total_paid`). |
-| Danh sách mua sắm | `shopping list` (`shopping_list_items`) | Các món cần mua, gồm mục tự động (`source = 'auto'`) khi chạm ngưỡng và mục nhập tay (`source = 'manual'`). Đồng bộ realtime. |
-| Hạn dùng sau khi mở (PAO) | `pao_days` | Period After Opening: số ngày được dùng an toàn kể từ khi mở nắp bao bì (ví dụ sữa công thức 21 ngày, mascara 90 ngày). |
-| Hạn hiệu lực | `effective_expiry` | Ngày (`date`) hết hạn thực tế của lô: `min(expiry_date, (opened_at theo múi giờ nhà)::date + pao_days)` (bỏ qua giá trị `NULL`). |
-| Ngưỡng tối thiểu | `min_quantity` | Mức tồn kho để coi là "sắp hết hàng" và tự động thêm vào danh sách mua (khi `quantity <= min_quantity`). |
-| Mức mua bù | `restock_to` | Số lượng mục tiêu khi mua bổ sung (`restock_to IS NULL OR restock_to > min_quantity`). Nếu để trống, mức cần đạt là `min_quantity + 1`. |
-| Mã thao tác phía máy khách | `client_op_id` | UUID do client sinh cho mỗi thao tác kho; có ràng buộc `UNIQUE (household_id, client_op_id)` trên `stock_movements` để gửi lại không bị thực thi hai lần. |
-| Bản chụp dữ liệu nhà | `snapshot` (`get_household_snapshot`) | Một RPC tải toàn bộ dữ liệu hoạt động của nhà (món, lô, danh mục, vị trí, người, danh sách mua) khi mở app (~100–200 KB). |
-| Đơn vị bao bì | `unit_label` | Đơn vị đếm nguyên của món (chai, gói, hộp, tuýp). |
-| Dung tích / Quy cách | `size_value`, `size_unit` | Dung tích hoặc khối lượng của một bao bì (ví dụ `650`, `'ml'`), dùng để hiển thị và tính giá theo đơn vị, không dùng để trừ tồn kho lẻ. |
-| Phiên bản món | `version` | Bộ đếm dùng để kiểm soát xung đột (optimistic concurrency) khi hai người cùng sửa thông tin một món. |
-| Lưu trữ mềm | `archived_at` (hoặc `deleted_at` cho nhà) | Đánh dấu ngừng sử dụng thay vì xóa cứng bản ghi để không làm gãy lịch sử biến động và thống kê. |
-| Bản tin thông báo | `digest` (`digest_hour`, `notification_log`) | Thông báo web push tổng hợp gửi một lần mỗi ngày theo giờ địa phương của nhà. |
-| Lời mời | `invite` (`household_invites`) | Liên kết `https://<domain>/join/<token>` (hoặc QR) chỉ lưu `token_hash` SHA-256 trong database. |
+| `household` (`households`) | Nhà | Top-level data-sharing and isolation unit. One account can belong to multiple households. |
+| `member` (`household_members`) | Thành viên | A signed-in account belonging to a household with one of four roles: `owner`, `admin`, `member`, `viewer`. |
+| `person` (`persons`) | Người dùng đồ | Who an item is for (adult, child, baby, pet). May optionally link to a user account via `linked_user_id`. |
+| `item` (`items`) | Món | A product the household tracks (e.g., Dad's shampoo / "Dầu gội của Ba"). Stores defaults, minimum quantity, and expiry-tracking settings. |
+| `lot` (`stock_lots`) | Lô | A group of packages sharing the same expiry date and open state. At least one lot exists while in stock, even when expiry tracking is off. |
+| `stock movement` (`stock_movements`) | Biến động kho | Ledger row recording each `purchase`, `consume`, `open`, `discard`, `adjust`, or `undo`. |
+| `category` (`categories`) | Danh mục | "What kind" classification as a 2-level tree (`parent_id`), copied from `category_templates` on household creation. |
+| `location` (`locations`) | Vị trí | "Where stored" classification (e.g., Kitchen / "Bếp", Main bathroom / "Phòng tắm chính", Medicine cabinet / "Tủ thuốc"), copied from `location_templates`. |
+| `store` (`stores`) | Cửa hàng | Where items are bought, linked to lots (`stock_lots.store_id`) and purchases (`purchases.store_id`) for spending statistics. |
+| `purchase` (`purchases`) | Hóa đơn / Lần mua | Groups lots received during one shopping trip; stores `store_id`, `purchased_at`, and actual total paid (`total_paid`). |
+| `shopping list` (`shopping_list_items`) | Danh sách mua sắm | Items to buy, combining auto-added entries (`source = 'auto'`) when stock hits minimum and manual entries (`source = 'manual'`). Synced via Realtime. |
+| PAO / `pao_days` | Hạn dùng sau khi mở (PAO) | Period After Opening: safe-use days after opening a package (e.g., baby formula 21 days, mascara 90 days). |
+| `effective_expiry` | Hạn hiệu lực | Effective expiry `date` of a lot: `min(expiry_date, (opened_at in household timezone)::date + pao_days)` (ignoring `NULL` values). |
+| `min_quantity` | Ngưỡng tối thiểu | Stock level that flags low stock and auto-adds the item to the shopping list when `quantity <= min_quantity`. |
+| `restock_to` | Mức mua bù | Target quantity when restocking (`restock_to IS NULL OR restock_to > min_quantity`). Defaults to `min_quantity + 1` when null. |
+| `client_op_id` | Mã thao tác phía máy khách | Client-generated UUID sent with every stock operation; `UNIQUE (household_id, client_op_id)` on `stock_movements` prevents duplicate execution on retry. |
+| `snapshot` (`get_household_snapshot`) | Bản chụp dữ liệu nhà | Single RPC fetching a household's active working set (items, lots, categories, locations, persons, shopping list) on launch (~100–200 KB). |
+| `unit_label` | Đơn vị bao bì | Whole-unit counting label for an item (e.g., bottle / "chai", pack / "gói", box / "hộp", tube / "tuýp"). |
+| `size_value`, `size_unit` | Dung tích / Quy cách | Volume or weight of one package (e.g., `650`, `'ml'`), used for display and unit-price calculations, not fractional stock deduction. |
+| `version` | Phiên bản món | Optimistic concurrency counter checked when two members edit an item simultaneously. |
+| `archived_at` (or `deleted_at` for households) | Lưu trữ mềm | Soft-delete timestamp used instead of hard deletes to preserve movement history and statistics. |
+| `digest` (`digest_hour`, `notification_log`) | Bản tin thông báo | Daily consolidated web push notification sent at the household's local hour. |
+| `invite` (`household_invites`) | Lời mời | Link `https://<domain>/join/<token>` (or QR code) where only the SHA-256 `token_hash` is stored in the database. |

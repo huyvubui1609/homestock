@@ -1,45 +1,45 @@
-# 0025. Bắt buộc chốt domain riêng trước khi đưa người nhà dùng
+# 0025. Require a custom domain before family rollout
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Có hai ràng buộc kỹ thuật gắn chặt với tên miền:
-1. **Resend SMTP** chỉ gửi email đăng nhập (OTP 6 số) từ domain đã xác minh DNS.
-2. **PWA gắn chặt với origin (scheme + domain + port):** dữ liệu IndexedDB, cache, trạng thái cài Home Screen, phiên đăng nhập và quyền thông báo web push đều cô lập theo origin. Đổi domain sau khi người nhà đã cài sẽ buộc tất cả mọi người cài lại app, đăng nhập lại, bật lại thông báo và làm mất các thao tác đang chờ gửi.
+Two technical constraints tie directly to the domain name:
+1. **Resend SMTP** only sends login emails (6-digit OTP) from a DNS-verified domain.
+2. **PWAs are bound to their origin (scheme + domain + port):** IndexedDB data, caches, Home Screen install state, login sessions, and web push permissions are all isolated per origin. Changing domains after family members install the app forces everyone to reinstall, log in again, re-enable notifications, and lose pending queued operations.
 
-Ngoài ra, GitHub Student Pack tặng một domain `.me` qua Namecheap nhưng chỉ miễn phí **năm đầu**; từ năm thứ hai sẽ tính giá gia hạn thông thường.
+Additionally, the GitHub Student Pack includes a `.me` domain via Namecheap, but it is free only for the **first year**; standard renewal pricing applies starting year two.
 
-## Quyết định
+## Decision
 
-Chốt và mua/kích hoạt **domain riêng trước khi triển khai cho người nhà dùng** (trong giai đoạn phát triển nội bộ ở staging có thể dùng tạm subdomain preview/pages.dev cho giao diện, nhưng không mời người nhà cài app trên domain tạm).
+Finalize and purchase/activate a **custom domain before rolling out to family members** (during internal staging development, temporary preview/`pages.dev` subdomains can be used for UI work, but do not invite family members to install the app on a temporary domain).
 
-Trước khi chọn đuôi domain:
-- Kiểm tra trước **giá gia hạn từ năm thứ hai** (đặc biệt nếu dùng ưu đãi `.me` năm đầu của GitHub Student Pack).
-- Có thể chuyển DNS của domain sang **Cloudflare (miễn phí)** để quản lý tập trung DNS cho cả Cloudflare Pages và bản ghi xác minh email Resend.
+Before picking a TLD:
+- Check the **renewal price starting year two** (especially if using the GitHub Student Pack first-year `.me` offer).
+- Consider transferring DNS to **Cloudflare (free)** to manage both Cloudflare Pages and Resend email verification records in one place.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Chốt domain riêng ổn định từ trước khi rollout cho gia đình (được chọn)
-- **Ưu điểm:** đảm bảo không phải cài lại PWA, giữ nguyên phiên/hàng đợi và xác minh được Resend SMTP để gửi OTP thật.
-- **Nhược điểm:** phát sinh chi phí gia hạn domain hằng năm (sau năm đầu miễn phí nếu dùng ưu đãi) và cần chốt tên sản phẩm sớm.
+### Option A: Finalize a stable custom domain before family rollout (selected)
+- **Pros:** avoids reinstalling the PWA, preserves sessions/queues, and lets Resend SMTP verify and send real OTP emails.
+- **Cons:** incurs annual domain renewal costs (after the first free year if using a promo) and requires finalizing the product name early.
 
-### Phương án B: Dùng tạm domain `*.pages.dev` của Cloudflare rồi đổi sau
-- **Ưu điểm:** không cần quyết định tên ngay.
-- **Nhược điểm:** không xác minh được domain gửi email ở Resend; khi đổi sang domain riêng sau này, toàn bộ người dùng phải cài lại PWA, đăng nhập lại, cấp lại quyền push và có thể mất hàng đợi mutation chưa đồng bộ.
+### Option B: Start on Cloudflare's temporary `*.pages.dev` domain and switch later
+- **Pros:** delays naming decisions.
+- **Cons:** cannot verify a sending domain in Resend; moving to a custom domain later forces all users to reinstall the PWA, log in again, re-grant push permissions, and risk losing unsynced mutation queues.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** người nhà chỉ cài đặt một lần, email OTP gửi từ địa chỉ chuyên nghiệp ít vào spam hơn.
-- **Tiêu cực:** việc chốt tên sản phẩm và domain đang nằm trong danh sách câu hỏi mở (xem [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)) và là điều kiện chặn trước khi phát hành chính thức.
-- **Rủi ro:** quên gia hạn domain năm thứ hai sẽ làm chết toàn bộ PWA, link mời và email OTP. Cách giảm thiểu: chọn domain có giá gia hạn hợp lý và bật nhắc gia hạn sớm.
+- **Positive:** family members install only once, and OTP emails sent from a proper domain are less likely to land in spam.
+- **Negative:** finalizing the product name and domain sits on the open-questions list (see [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)) and blocks official release.
+- **Risks:** forgetting to renew the domain in year two breaks the PWA, invite links, and OTP emails. Mitigation: pick a domain with reasonable renewal pricing and turn on early renewal reminders.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 9, 11)
-- PWA và giới hạn storage theo origin: [0002-build-as-pwa.md](./0002-build-as-pwa.md)
-- Xác thực OTP qua Resend: [0012-otp-and-google-auth.md](./0012-otp-and-google-auth.md)
-- Hosting Cloudflare Pages: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
-- Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
-- Bổ sung bởi: [ADR 0030](./0030-product-name-and-domain.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 9, 11)
+- PWA and per-origin storage limits: [0002-build-as-pwa.md](./0002-build-as-pwa.md)
+- OTP auth via Resend: [0012-otp-and-google-auth.md](./0012-otp-and-google-auth.md)
+- Cloudflare Pages hosting: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
+- Open questions: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Supplemented by: [ADR 0030](./0030-product-name-and-domain.md)

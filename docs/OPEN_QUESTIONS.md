@@ -1,44 +1,44 @@
-# Câu hỏi mở và quyết định chờ chốt
+# Open questions and pending decisions
 
-Toàn bộ câu hỏi sản phẩm, ADR `Proposed` và chi tiết kỹ thuật trước đây đã được chốt ngày `2026-12-30`. Danh sách đầy đủ nằm trong [DECISIONS.md](./DECISIONS.md).
+All prior product questions, `Proposed` ADRs, and technical details were resolved on `2026-12-30`. The full record lives in [DECISIONS.md](./DECISIONS.md).
 
-## 1. Đã chốt
+## 1. Resolved
 
-| Chủ đề cũ | Quyết định đã chốt | Tham chiếu |
+| Former topic | Resolution | Reference |
 |---|---|---|
-| Tên sản phẩm và domain | Tên chính thức **Kho Nhà** (slug `khonha`); mua `khonha.app` qua Cloudflare Registrar (staging `staging.khonha.app`), dự phòng `khonha.me` qua Student Pack nếu giá gia hạn năm 2 ổn. | [ADR 0030](./adr/0030-product-name-and-domain.md), D-001, D-067 |
-| Món riêng tư (v1.0) | Không làm trong v1.0; nhà là đơn vị tin cậy, người ở ghép tạo nhà riêng, không thêm cột chờ sẵn. | [ADR 0031](./adr/0031-no-private-items-in-v1.md), D-004 |
-| Trình quản lý gói (0026) | `pnpm` + `pnpm-lock.yaml`, ghim qua `packageManager` (Corepack). | [ADR 0026](./adr/0026-package-manager.md), D-014 |
-| Bố cục repo (0027) | Single app (`src/`, `supabase/`, `tests/`, `docs/`), không monorepo. | [ADR 0027](./adr/0027-single-app-layout.md), D-013 |
-| Lint và format (0028) | ESLint flat config + Prettier. | [ADR 0028](./adr/0028-lint-and-format-tooling.md), D-016 |
-| Phiên bản Node.js (0029) | Ghim bản Active LTS tại thời điểm làm M0 (dự kiến Node 26; fallback Node 24 LTS) ở `.nvmrc`, `engines.node`, GitHub Actions. | [ADR 0029](./adr/0029-nodejs-version.md), D-015 |
-| Khóa chống trùng `notification_log` | `UNIQUE (user_id, kind, ref_id)`; `sent_on` chỉ ghi nhận. Hạn dùng: id lô; sắp hết hàng: id dòng auto trong `shopping_list_items`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-035 |
-| Quyền `admin` với lời mời và thành viên | `admin` chỉ tạo lời mời, đổi vai trò và xóa `member`/`viewer`. Chỉ `owner` thao tác với `admin`; không có lời mời `owner`. | [ADR 0033](./adr/0033-admin-permissions-and-invite-limits.md), D-047 |
-| Nơi cưỡng chế rate limit lời mời | Trong Postgres ngay ở RPC `invite_accept` (bảng `invite_attempts`, > 10 lần sai/giờ theo `user_id`), khóa dòng lời mời `FOR UPDATE`. | [ADR 0033](./adr/0033-admin-permissions-and-invite-limits.md), D-047 |
-| Bảo vệ `items.quantity` và `version` | `REVOKE UPDATE` rồi chỉ `GRANT UPDATE` 15 cột cho phép; trigger tăng `version` và `updated_at`; client kiểm tra `eq('version', v)`. | [ADR 0034](./adr/0034-items-column-grants.md), D-043 |
-| Ràng buộc `barcode` trên món đã lưu trữ | `UNIQUE (household_id, barcode) WHERE barcode IS NOT NULL AND archived_at IS NULL`. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), D-029 |
-| Đổi `items.pao_days` | Chỉ áp dụng cho lần mở sau; lô đang mở giữ `effective_expiry` cũ (kiểu `date` theo múi giờ nhà). | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-027 |
-| Quy tắc danh sách mua tự động | `CHECK (restock_to IS NULL OR restock_to > min_quantity)`; mức cần đạt = `coalesce(restock_to, min_quantity + 1)`; chỉ tự gỡ `source = 'auto'`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-032 |
-| Liên kết `purchases` khi đi chợ | Client sinh `purchase_id` (UUID) gửi kèm mọi `stock_purchase`; lần đầu upsert; thống kê dùng `total_paid` nếu có, không thì cộng `unit_price * quantity`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-033 |
-| Nội dung `get_household_snapshot` | Món chưa lưu trữ, lô `quantity > 0`, toàn bộ danh mục/vị trí/người/cửa hàng (gồm đã lưu trữ), danh sách mua `open`, thông tin nhà và vai trò; không trả `stock_movements`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-034 |
-| Tiền tệ ngoài VND | Giữ cột `households.currency` mặc định `'VND'`, chỉ dùng VND trong v1.0, không cho đổi trong cài đặt. | [ADR 0038](./adr/0038-v1-scope-cuts.md), D-010 |
-| Xóa tài khoản và xóa nhà ([DB-02](./reviews/2026-12-30-supabase-security-review.md#db-02)) | Xóa nhà đặt `deleted_at` (khôi phục 30 ngày, `pg_cron` xóa cứng sau đó kèm ảnh). Xóa tài khoản xóa `auth.users` qua Edge Function; cascade bảng cá nhân, `ON DELETE SET NULL` cho cột lịch sử. | [ADR 0037](./adr/0037-account-and-household-deletion.md), D-040 |
-| Phạm vi unique của `client_op_id` ([SEC-01](./reviews/2026-12-30-supabase-security-review.md#sec-01)) | `UNIQUE (household_id, client_op_id)`. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), D-029 |
-| Phạm vi sao lưu ([SEC-06](./reviews/2026-12-30-supabase-security-review.md#sec-06)) | Chỉ Cloudflare R2 (bỏ artifact), dump 3 file (roles, schema, data với `--data-only --use-copy` kèm `auth`), mã hóa `age`, giữ 30 ngày + 12 tháng; không sao lưu file ảnh Storage ở v1.0. | [ADR 0036](./adr/0036-backup-scope.md), D-069 |
-| Partial unique `shopping_list_items` ([SEC-11](./reviews/2026-12-30-supabase-security-review.md#sec-11)) | `UNIQUE (household_id, item_id) WHERE status = 'open'`; gọi `navigator.storage.persist()` và cảnh báo thao tác chờ > 24 giờ. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), [ADR 0039](./adr/0039-persistent-browser-storage.md), D-029, D-054 |
-| Cắt giảm chi tiết v1.0 ([SIMP-01](./reviews/2026-12-30-supabase-security-review.md#simp-01)) | Bỏ `profiles.avatar_path`; chỉ backup lên Cloudflare R2; chỉ hỗ trợ VND. | [ADR 0038](./adr/0038-v1-scope-cuts.md), [ADR 0036](./adr/0036-backup-scope.md), D-009, D-010, D-069 |
+| Product name and domain | Official name **Kho Nhà** (slug `khonha`); buy `khonha.app` via Cloudflare Registrar (staging `staging.khonha.app`), fallback `khonha.me` via Student Pack if year-2 renewal pricing is reasonable. | [ADR 0030](./adr/0030-product-name-and-domain.md), D-001, D-067 |
+| Private items (v1.0) | Excluded from v1.0; the household is the trust boundary, roommates create separate households, no placeholder columns added. | [ADR 0031](./adr/0031-no-private-items-in-v1.md), D-004 |
+| Package manager (0026) | `pnpm` + `pnpm-lock.yaml`, pinned via `packageManager` (Corepack). | [ADR 0026](./adr/0026-package-manager.md), D-014 |
+| Repo layout (0027) | Single app (`src/`, `supabase/`, `tests/`, `docs/`), no monorepo. | [ADR 0027](./adr/0027-single-app-layout.md), D-013 |
+| Lint and format (0028) | ESLint flat config + Prettier. | [ADR 0028](./adr/0028-lint-and-format-tooling.md), D-016 |
+| Node.js version (0029) | Pin the Active LTS at M0 kickoff (expected Node 26; fallback Node 24 LTS) in `.nvmrc`, `engines.node`, and GitHub Actions. | [ADR 0029](./adr/0029-nodejs-version.md), D-015 |
+| `notification_log` dedup key | `UNIQUE (user_id, kind, ref_id)`; `sent_on` is informational only. Expiry alerts use the lot id; low-stock alerts use the auto row id in `shopping_list_items`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-035 |
+| `admin` permissions for invites and members | `admin` may only invite, change roles for, and remove `member`/`viewer`. Only `owner` manages `admin`; no `owner` invites. | [ADR 0033](./adr/0033-admin-permissions-and-invite-limits.md), D-047 |
+| Invite rate limit enforcement | Enforced in Postgres inside `invite_accept` (`invite_attempts` table, > 10 failed attempts/hour per `user_id`), locking the invite row `FOR UPDATE`. | [ADR 0033](./adr/0033-admin-permissions-and-invite-limits.md), D-047 |
+| Protecting `items.quantity` and `version` | `REVOKE UPDATE`, then `GRANT UPDATE` only on the 15 allowed columns; a trigger increments `version` and sets `updated_at`; the client checks `eq('version', v)`. | [ADR 0034](./adr/0034-items-column-grants.md), D-043 |
+| `barcode` uniqueness on archived items | `UNIQUE (household_id, barcode) WHERE barcode IS NOT NULL AND archived_at IS NULL`. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), D-029 |
+| Changing `items.pao_days` | Applies only to future opens; already-opened lots keep their existing `effective_expiry` (`date` in the household timezone). | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-027 |
+| Auto shopping list rules | `CHECK (restock_to IS NULL OR restock_to > min_quantity)`; target = `coalesce(restock_to, min_quantity + 1)`; only `source = 'auto'` rows are auto-removed. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-032 |
+| Linking `purchases` in shopping mode | The client generates `purchase_id` (UUID) and sends it with each `stock_purchase`; the first call upserts; statistics use `total_paid` if present, else the sum of `unit_price * quantity`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-033 |
+| `get_household_snapshot` payload | Non-archived items, lots with `quantity > 0`, all categories/locations/persons/stores (including archived), `open` shopping list items, household info and the caller's role; excludes `stock_movements`. | [ADR 0035](./adr/0035-stock-shopping-notification-rules.md), D-034 |
+| Currencies other than VND | Keep `households.currency` defaulting to `'VND'`, support only VND in v1.0, and do not allow changing it in settings. | [ADR 0038](./adr/0038-v1-scope-cuts.md), D-010 |
+| Account and household deletion ([DB-02](./reviews/2026-12-30-supabase-security-review.md#db-02)) | Household deletion sets `deleted_at` (30-day restore window, then `pg_cron` hard-deletes, including photos). Account deletion deletes `auth.users` via an Edge Function; personal tables cascade, history columns use `ON DELETE SET NULL`. | [ADR 0037](./adr/0037-account-and-household-deletion.md), D-040 |
+| `client_op_id` unique scope ([SEC-01](./reviews/2026-12-30-supabase-security-review.md#sec-01)) | `UNIQUE (household_id, client_op_id)`. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), D-029 |
+| Backup scope ([SEC-06](./reviews/2026-12-30-supabase-security-review.md#sec-06)) | Cloudflare R2 only (artifact option dropped), 3-file dump (roles, schema, data with `--data-only --use-copy`, including `auth`), encrypted with `age`, retain 30 daily + 12 monthly; Storage images are not backed up in v1.0. | [ADR 0036](./adr/0036-backup-scope.md), D-069 |
+| Partial unique `shopping_list_items` ([SEC-11](./reviews/2026-12-30-supabase-security-review.md#sec-11)) | `UNIQUE (household_id, item_id) WHERE status = 'open'`; call `navigator.storage.persist()` and warn about operations queued > 24 hours. | [ADR 0032](./adr/0032-household-scoped-unique-constraints.md), [ADR 0039](./adr/0039-persistent-browser-storage.md), D-029, D-054 |
+| v1.0 scope cuts ([SIMP-01](./reviews/2026-12-30-supabase-security-review.md#simp-01)) | Drop `profiles.avatar_path`; back up only to Cloudflare R2; support only VND. | [ADR 0038](./adr/0038-v1-scope-cuts.md), [ADR 0036](./adr/0036-backup-scope.md), D-009, D-010, D-069 |
 
-## 2. Còn mở
+## 2. Still open
 
-Không còn quyết định nào chờ chốt. Chỉ còn việc người dùng cần tự làm và các bước kiểm chứng gắn với từng mốc:
+No design decisions remain open. Only user actions and milestone verification checks remain.
 
-### Việc người dùng cần tự làm
-- Kiểm tra còn trống và mua domain `khonha.app` qua Cloudflare Registrar (dự phòng `khonha.me` qua GitHub Student Pack nếu giá gia hạn năm 2 ổn, rồi tên khác) — cần trước khi cấu hình Resend/Google OAuth thật và trước M5 ([ADR 0030](./adr/0030-product-name-and-domain.md)).
-- Tạo repo GitHub private và chuyển repo từ thư mục scratch của T3 sang `C:\Users\Vu Bui\StudioProjects\khonha` ([DECISIONS.md](./DECISIONS.md#9-cách-làm-việc-skills-subagents-ngôn-ngữ-git)).
+### User actions
+- Check availability and buy `khonha.app` via Cloudflare Registrar (fallback `khonha.me` via GitHub Student Pack if year-2 renewal pricing is reasonable, then another name). This is needed before the real Resend and Google OAuth setup and before M5 ([ADR 0030](./adr/0030-product-name-and-domain.md)).
+- Create a private GitHub repo and add it as the remote. The repo already lives at `C:\Users\Vu Bui\StudioProjects\khonha` ([DECISIONS.md](./DECISIONS.md#9-workflow-skills-subagents-language-git)).
 
-### Việc kiểm chứng theo mốc
-- **M0:** Xác nhận phiên bản Node.js Active LTS hiện hành (dự kiến Node 26; fallback Node 24 LTS) chạy tốt với Vite, Supabase CLI, Playwright và Cloudflare Pages ([ADR 0029](./adr/0029-nodejs-version.md)).
-- **M0:** Kiểm chứng quyền `EXECUTE` trên `private.has_role()` cho `authenticated` kết hợp `db_schemas` bằng pgTAP và gọi HTTP thật ([SEC-03](./reviews/2026-12-30-supabase-security-review.md#sec-03)).
-- **M0:** Chạy `ui-ux-pro-max --design-system` lưu vào `docs/design/research/` và để `hallmark` chọn font (Be Vietnam Pro hoặc Inter) cùng hướng thiết kế trong `DESIGN.md` ([ADR 0040](./adr/0040-ui-skill-roles-and-design-principles.md)).
-- **M1/M2/M5:** Kiểm tra thực tế `JWT expiry`, `rate_limit_otp`, `Redirect URLs`, Google OAuth trên iOS PWA standalone, Web Push và ZXing WASM/CSP.
-- **M5:** Xác nhận lại chính xác các cờ lệnh `supabase db dump` (`roles`, `schema`, `data` kèm `auth`) theo tài liệu Supabase CLI hiện hành và diễn tập khôi phục vào Supabase local (lặp lại mỗi quý) ([ADR 0036](./adr/0036-backup-scope.md)).
+### Milestone verification checks
+- **M0:** Verify that the current Active LTS Node.js version (expected Node 26; fallback Node 24 LTS) works with Vite, Supabase CLI, Playwright, and Cloudflare Pages ([ADR 0029](./adr/0029-nodejs-version.md)).
+- **M0:** Verify `EXECUTE` on `private.has_role()` for `authenticated` together with `db_schemas` via pgTAP and real HTTP calls ([SEC-03](./reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- **M0:** Run `ui-ux-pro-max --design-system`, save the output to `docs/design/research/`, and let `hallmark` pick the font (Be Vietnam Pro or Inter) and the design direction in `DESIGN.md` ([ADR 0040](./adr/0040-ui-skill-roles-and-design-principles.md)).
+- **M1/M2/M5:** Test the actual `JWT expiry`, `rate_limit_otp`, `Redirect URLs`, Google OAuth on a standalone iOS PWA, Web Push, and ZXing WASM/CSP.
+- **M5:** Re-confirm the exact `supabase db dump` flags (`roles`, `schema`, `data` including `auth`) against the current Supabase CLI docs and rehearse a restore into local Supabase (repeat quarterly) ([ADR 0036](./adr/0036-backup-scope.md)).

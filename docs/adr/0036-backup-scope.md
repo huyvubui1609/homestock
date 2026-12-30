@@ -1,51 +1,51 @@
-# 0036. Phạm vi sao lưu database hằng đêm lên Cloudflare R2
+# 0036. Nightly database backup scope to Cloudflare R2
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
-- **Thay thế:** [ADR 0022](./0022-nightly-database-backup.md)
+- **Status:** Accepted
+- **Date:** 2026-12-30
+- **Supersedes:** [ADR 0022](./0022-nightly-database-backup.md)
 
-## Bối cảnh
+## Context
 
-[ADR 0022](./0022-nightly-database-backup.md) chưa chọn dứt khoát giữa Cloudflare R2 và GitHub Actions artifacts, đồng thời chưa làm rõ việc `supabase db dump` mặc định chỉ xuất schema, bỏ sót dữ liệu schema `auth` và không bao gồm file ảnh nhị phân trong Storage ([SEC-06](../reviews/2026-12-30-supabase-security-review.md#sec-06)). Cần chốt một đích lưu duy nhất và quy trình dump/khôi phục rõ ràng.
+[ADR 0022](./0022-nightly-database-backup.md) did not decide firmly between Cloudflare R2 and GitHub Actions artifacts, and did not address that `supabase db dump` exports schema only by default, omits `auth` schema data, and excludes binary image files in Storage ([SEC-06](../reviews/2026-12-30-supabase-security-review.md#sec-06)). We need a single storage destination and a clear dump/restore procedure.
 
-## Quyết định
+## Decision
 
-Thiết lập workflow GitHub Actions chạy mỗi đêm:
+Set up a nightly GitHub Actions workflow:
 
-1. **Đích lưu duy nhất: Cloudflare R2** (gói free). Bỏ phương án lưu vào GitHub Actions artifacts vì thời gian giữ ngắn, không phù hợp làm bản sao lưu dài hạn.
-2. **Dump 3 file mỗi đêm** theo hướng dẫn [Supabase Backup & Restore bằng CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore):
+1. **Single destination: Cloudflare R2** (free tier). Drop GitHub Actions artifacts because short retention makes them unsuitable for long-term backups.
+2. **Dump 3 files nightly** following the [Supabase Backup & Restore CLI guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore):
    - Roles: `supabase db dump --db-url "$DB_URL" -f roles.sql --role-only`
    - Schema: `supabase db dump --db-url "$DB_URL" -f schema.sql`
-   - Data (gồm dữ liệu schema `auth` để giữ tài khoản): `supabase db dump --db-url "$DB_URL" -f data.sql --data-only --use-copy`
-   - Các cờ chi tiết phụ thuộc phiên bản CLI (chọn `--db-url` hay `--remote`, cờ loại trừ `-x "storage.buckets_vectors" -x "storage.vector_indexes"`, và xác nhận dữ liệu `auth` được xuất đủ) sẽ được **kiểm tra ở M5** trong lần diễn tập khôi phục đầu tiên.
-3. **Mã hóa:** mã hóa bằng **`age`** trước khi tải lên R2. Khóa công khai lưu trong config/secrets; khóa giải mã giữ ngoài repo và CI.
-4. **Chính sách lưu giữ:** giữ **30 bản hằng ngày** và **12 bản hằng tháng**.
-5. **Không sao lưu file ảnh trong Storage ở v1.0:** ảnh món chụp lại được nên chấp nhận rủi ro mất ảnh. Ghi nhận đây là `// shortcut: v1.0 không sao lưu file nhị phân trong Supabase Storage, xem lại sau v1.0 hoặc khi có ảnh khó chụp lại`.
-6. **Diễn tập khôi phục:** thử khôi phục vào Supabase local một lần ở **M5**, sau đó mỗi quý một lần. Ghi kết quả diễn tập vào `docs/`.
+   - Data (including `auth` schema data to preserve accounts): `supabase db dump --db-url "$DB_URL" -f data.sql --data-only --use-copy`
+   - CLI-version-specific flags (`--db-url` vs `--remote`, exclusions `-x "storage.buckets_vectors" -x "storage.vector_indexes"`, and confirming complete `auth` export) will be **verified in M5** during the first restore drill.
+3. **Encryption:** encrypt with **`age`** before uploading to R2. Store the public key in config/secrets; keep the decryption key outside the repo and CI.
+4. **Retention policy:** keep **30 daily** and **12 monthly** backups.
+5. **Do not back up Storage image files in v1.0:** item photos can be retaken, so losing them is acceptable. Tracked as `// shortcut: v1.0 does not back up binary files in Supabase Storage, revisit after v1.0 or when photos become hard to retake`.
+6. **Restore drill:** restore into local Supabase once in **M5**, then quarterly. Record drill results in `docs/`.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Cloudflare R2 + dump 3 file có `auth` + mã hóa `age` + bỏ ảnh (được chọn)
-- **Ưu điểm:** chi phí 0 USD, giữ dài hạn đúng chính sách 30 ngày / 12 tháng, giữ được tài khoản `auth.users` để không gãy khóa ngoại sang `profiles`/`household_members`, luồng tự động gọn nhẹ.
-- **Nhược điểm:** không bảo toàn file ảnh WebP nếu mất Storage; không có PITR từng giây như gói trả phí.
+### Option A: Cloudflare R2 + 3-file dump with `auth` + `age` encryption + skip images (selected)
+- **Pros:** $0 cost, long-term retention matching 30 daily / 12 monthly, preserves `auth.users` so foreign keys from `profiles`/`household_members` stay intact, lightweight automation.
+- **Cons:** does not preserve WebP images if Storage is lost; no per-second PITR like paid plans.
 
-### Phương án B: Lưu backup vào GitHub Actions artifacts
-- **Ưu điểm:** không cần cấu hình thêm bucket R2.
-- **Nhược điểm:** thời hạn lưu ngắn, không phù hợp làm kho backup dài hạn.
+### Option B: Store backups in GitHub Actions artifacts
+- **Pros:** no R2 bucket setup required.
+- **Cons:** short retention period, unsuitable as long-term backup storage.
 
-### Phương án C: Đồng bộ cả bucket ảnh Storage sang R2 ngay từ v1.0
-- **Ưu điểm:** khôi phục được cả ảnh món khi có sự cố.
-- **Nhược điểm:** thêm tác vụ đồng bộ, quyền S3/token và dung lượng theo dõi trong khi ảnh đồ gia dụng chụp lại được.
+### Option C: Sync the Storage image bucket to R2 in v1.0
+- **Pros:** recovers item photos after a failure.
+- **Cons:** adds sync jobs, S3 credentials/tokens, and storage tracking for replaceable household item photos.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** chỉ còn một đích backup rõ ràng, đảm bảo đủ roles/schema/data (gồm `auth`) và có lịch diễn tập định kỳ.
-- **Tiêu cực:** phải giữ khóa bí mật `age` an toàn và theo dõi cảnh báo khi job backup ban đêm lỗi.
-- **Rủi ro:** file ảnh Storage không được sao lưu ở v1.0; các bản dump chứa dữ liệu `auth` nhạy cảm nên bắt buộc mã hóa `age` trước khi rời runner CI. Cũng cần khai báo định nghĩa `pg_cron` (không kèm secret) trong SQL migration.
+- **Positive:** one clear backup destination, complete roles/schema/data (including `auth`), and a scheduled restore drill cadence.
+- **Negative:** the `age` private key must be stored safely and nightly job failures must be monitored.
+- **Risks:** Storage images are not backed up in v1.0; dumps contain sensitive `auth` data so `age` encryption before leaving the CI runner is mandatory. Also declare `pg_cron` job definitions (without secrets) in SQL migrations.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 9, 10)
-- Báo cáo rà soát: [SEC-06](../reviews/2026-12-30-supabase-security-review.md#sec-06), [SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)
-- Thay thế: [0022-nightly-database-backup.md](./0022-nightly-database-backup.md)
-- Lưu trữ ảnh: [0017-product-images.md](./0017-product-images.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 9, 10)
+- Review report: [SEC-06](../reviews/2026-12-30-supabase-security-review.md#sec-06), [SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)
+- Supersedes: [0022-nightly-database-backup.md](./0022-nightly-database-backup.md)
+- Image storage: [0017-product-images.md](./0017-product-images.md)

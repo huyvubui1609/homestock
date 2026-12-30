@@ -1,47 +1,47 @@
-# 0003. Dùng Supabase làm backend thay vì tự xây API server
+# 0003. Use Supabase as the backend instead of a custom API server
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Kho Nhà cần dữ liệu quan hệ (nhà, thành viên, món, lô, biến động, hóa đơn), giao dịch nguyên tử có khóa dòng, phân quyền theo vai trò, xác thực, lưu ảnh private, đồng bộ realtime cho danh sách mua sắm và tác vụ định kỳ gửi thông báo. Quy mô ban đầu nhỏ (vài trăm món mỗi nhà, 1–2 MB database/năm/nhà).
+Kho Nhà needs relational data (households, members, items, lots, stock movements, purchases), atomic row-locked transactions, role-based authorization, authentication, private image storage, realtime sync for the shopping list, and scheduled notification jobs. Initial scale is small (a few hundred items per household, 1–2 MB database/year/household).
 
-## Quyết định
+## Decision
 
-Sử dụng Supabase làm backend duy nhất, gồm các thành phần: PostgreSQL, Auth, Row Level Security (RLS), Storage, Realtime, Edge Functions và `pg_cron`. Không tự xây dựng hay vận hành một API server riêng.
+Use Supabase as the sole backend, covering PostgreSQL, Auth, Row Level Security (RLS), Storage, Realtime, Edge Functions, and `pg_cron`. Do not build or operate a separate API server.
 
-Mọi logic nghiệp vụ nhạy cảm (đột biến kho, kiểm tra vai trò, snapshot prefetch) nằm trực tiếp trong các hàm Postgres hoặc Edge Functions.
+All sensitive business logic (stock mutations, role checks, snapshot prefetch) lives directly in Postgres functions or Edge Functions.
 
-Giới hạn gói free đã tính đến:
-- Database 500 MB và Storage 1 GB (đủ chứa khoảng 10.000 ảnh WebP 100 KB).
-- Project free bị tạm dừng sau 1 tuần không hoạt động ([Supabase pricing](https://supabase.com/pricing)); production có người nhà dùng hằng ngày, staging có thể bật lại khi cần.
-- Khi vượt giới hạn, nâng cấp lên gói Pro (khoảng 25 USD/tháng) mà không phải sửa frontend tĩnh.
+Accounted-for free plan limits:
+- 500 MB database and 1 GB Storage (enough for roughly 10,000 100 KB WebP images).
+- Free projects pause after 1 week of inactivity ([Supabase pricing](https://supabase.com/pricing)); production has daily family users, and staging can be resumed when needed.
+- Once limits are exceeded, upgrade to the Pro plan (about $25 USD/month) without changing the static frontend.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Supabase (được chọn)
-- **Ưu điểm:** đầy đủ Postgres, RLS, Auth, Storage, Realtime, Edge Functions và `pg_cron` trên một nền tảng; dữ liệu quan hệ và transaction mạnh; migration chuẩn SQL; có gói free đủ cho v1.0.
-- **Nhược điểm:** gói free không có backup tự động và có cơ chế tạm dừng khi nhàn rỗi; gắn một phần vào SDK và quy ước Auth/Storage của Supabase.
+### Option A: Supabase (selected)
+- **Pros:** bundles Postgres, RLS, Auth, Storage, Realtime, Edge Functions, and `pg_cron` in one platform; strong relational modeling and transactions; standard SQL migrations; free plan suffices for v1.0.
+- **Cons:** free plan lacks automatic backups and pauses when idle; partially couples the app to the Supabase SDK and Auth/Storage conventions.
 
-### Phương án B: Tự xây API server (Node.js/Go + Postgres)
-- **Ưu điểm:** toàn quyền kiểm soát runtime, middleware, routing và ít phụ thuộc nhà cung cấp.
-- **Nhược điểm:** phải tự xây và bảo trì Auth, phân quyền, upload ảnh, realtime WebSocket, cron scheduler, hosting và bảo mật server. Chi phí phát triển và vận hành quá cao cho một app gia đình.
+### Option B: Custom API server (Node.js/Go + Postgres)
+- **Pros:** full control over runtime, middleware, and routing with lower vendor coupling.
+- **Cons:** requires building and maintaining Auth, authorization, image uploads, WebSocket realtime, cron scheduling, hosting, and server security. Too expensive to build and operate for a family app.
 
-### Phương án C: Firebase (Firestore)
-- **Ưu điểm:** SDK offline tốt và tích hợp Auth/Storage/Functions nhanh.
-- **Nhược điểm:** dữ liệu kho có tính quan hệ cao (lô, biến động, hóa đơn, thống kê chi tiêu theo tháng/danh mục/cửa hàng) và cần transaction khóa dòng + ràng buộc unique nghiêm ngặt. Mô hình tài liệu NoSQL khó kiểm soát toàn vẹn và khó truy vấn tổng hợp hơn Postgres.
+### Option C: Firebase (Firestore)
+- **Pros:** strong offline SDK and quick Auth/Storage/Functions integration.
+- **Cons:** inventory data is highly relational (lots, movements, purchases, spending statistics by month, category, and store) and requires row-locked transactions plus strict unique constraints. A NoSQL document model makes integrity enforcement and aggregate queries harder than Postgres.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** rút ngắn đáng kể thời gian xây dựng v1.0; logic toàn vẹn dữ liệu đặt sát dữ liệu trong Postgres; hỗ trợ phát triển local qua Supabase CLI.
-- **Tiêu cực:** cần tự dựng cơ chế backup ngoài cho gói free (xem ADR 0022) và nắm vững RLS/SECURITY DEFINER để tránh lỗi bảo mật.
-- **Rủi ro:** phụ thuộc vào nền tảng Supabase. Cách giảm thiểu: phần lõi là PostgreSQL thuần (schema, RLS, hàm SQL), có thể chuyển sang Postgres tự host nếu cần trong tương lai.
+- **Positive:** significantly shortens v1.0 delivery; keeps data-integrity logic next to the data in Postgres; supports local development via the Supabase CLI.
+- **Negative:** requires setting up external backups for the free plan (see ADR 0022) and strong familiarity with RLS/`SECURITY DEFINER` to avoid security bugs.
+- **Risks:** dependence on the Supabase platform. Mitigation: the core is plain PostgreSQL (schema, RLS, SQL functions), which can move to self-hosted Postgres later if needed.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, 8, 9)
-- Multi-tenancy và RLS: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md)
-- Đột biến kho qua hàm Postgres: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
-- Môi trường và CI/CD: [0021-environments-and-cicd.md](./0021-environments-and-cicd.md)
-- Sao lưu database hằng đêm: [0022-nightly-database-backup.md](./0022-nightly-database-backup.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 7, 8, 9)
+- Multi-tenancy and RLS: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md)
+- Stock changes via Postgres functions: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
+- Environments and CI/CD: [0021-environments-and-cicd.md](./0021-environments-and-cicd.md)
+- Nightly database backup: [0022-nightly-database-backup.md](./0022-nightly-database-backup.md)

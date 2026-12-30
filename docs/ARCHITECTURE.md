@@ -1,36 +1,36 @@
-# Tổng quan kiến trúc
+# Architecture overview
 
-Tài liệu này mô tả bức tranh tổng thể về các thành phần, luồng dữ liệu chính và ranh giới tin cậy của **Kho Nhà** ở v1.0. Lý do chi tiết của từng lựa chọn nằm trong [mục lục ADR](./adr/README.md).
+This document summarizes the components, main data flows, and trust boundaries of **Kho Nhà** v1.0. Detailed rationale for each decision lives in the [ADR index](./adr/README.md).
 
-## 1. Các thành phần chính
+## 1. Core components
 
-- **PWA Client** ([ADR 0002](./adr/0002-build-as-pwa.md), [ADR 0014](./adr/0014-frontend-stack.md)): ứng dụng React + Vite + TypeScript strict, dùng TanStack Router/Query, React Hook Form + Zod, `shadcn/ui`, `i18next`. Lưu cache đọc và hàng đợi mutation trong IndexedDB. Quét mã vạch qua `barcode-detector` ([ADR 0016](./adr/0016-barcode-scanning.md)) và nén ảnh WebP ngay trên máy ([ADR 0017](./adr/0017-product-images.md)).
-- **Service Worker** ([ADR 0015](./adr/0015-pwa-inject-manifest.md)): build bằng `vite-plugin-pwa` chế độ `injectManifest`, dùng Workbox precache app shell và xử lý sự kiện `push` / `notificationclick`.
-- **Cloudflare Pages** ([ADR 0020](./adr/0020-cloudflare-pages-hosting.md)): phục vụ file tĩnh, native SPA fallback và HTTP headers bảo mật/cache qua `_headers`.
-- **Supabase** ([ADR 0003](./adr/0003-use-supabase-backend.md)): backend duy nhất gồm PostgreSQL + RLS ([ADR 0004](./adr/0004-multi-household-tenancy-and-rls.md)) + các hàm kho nguyên tử ([ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)), Auth (OTP + Google, [ADR 0012](./adr/0012-otp-and-google-auth.md)), Storage private cho ảnh, Realtime cho `shopping_list_items` ([ADR 0018](./adr/0018-realtime-shopping-list.md)).
-- **`pg_cron` và Edge Functions** ([ADR 0019](./adr/0019-daily-web-push-digest.md)): `pg_cron` kích hoạt Edge Function định kỳ để gửi bản tin web push cho các nhà đang đến giờ `digest_hour` theo múi giờ địa phương.
-- **Resend SMTP** ([ADR 0012](./adr/0012-otp-and-google-auth.md), [ADR 0025](./adr/0025-own-domain-required.md)): gửi email mã OTP 6 số từ domain riêng đã xác minh.
-- **Sentry** ([ADR 0024](./adr/0024-sentry-error-monitoring.md)): thu thập lỗi runtime frontend (lọc bỏ URL chứa token mời).
-- **GitHub Actions + Backup** ([ADR 0021](./adr/0021-environments-and-cicd.md), [ADR 0036](./adr/0036-backup-scope.md)): CI/CD, migration và backup hằng đêm (3 file roles, schema, data kèm `auth`, mã hóa `age`, chỉ lưu vào Cloudflare R2; không sao lưu file ảnh Storage ở v1.0).
+- **PWA Client** ([ADR 0002](./adr/0002-build-as-pwa.md), [ADR 0014](./adr/0014-frontend-stack.md)): React + Vite + strict TypeScript app using TanStack Router/Query, React Hook Form + Zod, `shadcn/ui`, and `i18next`. Persists read caches and the mutation queue in IndexedDB. Scans barcodes via `barcode-detector` ([ADR 0016](./adr/0016-barcode-scanning.md)) and compresses images to WebP on-device ([ADR 0017](./adr/0017-product-images.md)).
+- **Service Worker** ([ADR 0015](./adr/0015-pwa-inject-manifest.md)): built with `vite-plugin-pwa` in `injectManifest` mode, using Workbox to precache the app shell and handle `push` / `notificationclick` events.
+- **Cloudflare Pages** ([ADR 0020](./adr/0020-cloudflare-pages-hosting.md)): serves static assets with native SPA fallback and security/cache HTTP headers via `_headers`.
+- **Supabase** ([ADR 0003](./adr/0003-use-supabase-backend.md)): single backend comprising PostgreSQL + RLS ([ADR 0004](./adr/0004-multi-household-tenancy-and-rls.md)) + atomic stock RPCs ([ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)), Auth (OTP + Google, [ADR 0012](./adr/0012-otp-and-google-auth.md)), private Storage for photos, and Realtime for `shopping_list_items` ([ADR 0018](./adr/0018-realtime-shopping-list.md)).
+- **`pg_cron` and Edge Functions** ([ADR 0019](./adr/0019-daily-web-push-digest.md)): `pg_cron` triggers an Edge Function on a schedule to send web push digests to households currently at their local `digest_hour`.
+- **Resend SMTP** ([ADR 0012](./adr/0012-otp-and-google-auth.md), [ADR 0025](./adr/0025-own-domain-required.md)): sends 6-digit OTP sign-in emails from a verified custom domain.
+- **Sentry** ([ADR 0024](./adr/0024-sentry-error-monitoring.md)): collects frontend runtime errors (scrubbing URLs containing invite tokens).
+- **GitHub Actions + Backups** ([ADR 0021](./adr/0021-environments-and-cicd.md), [ADR 0036](./adr/0036-backup-scope.md)): CI/CD, migrations, and nightly backups (3 files: roles, schema, and data including `auth`, encrypted with `age`, stored only in Cloudflare R2; Storage image files are not backed up in v1.0).
 
-## 2. Sơ đồ kiến trúc
+## 2. Architecture diagram
 
 ```mermaid
 flowchart LR
-  subgraph Device["Thiết bị người dùng"]
+  subgraph Device["User device"]
     UI["PWA Client (React + TanStack Query)"]
     SW["Service Worker (Workbox + Push)"]
-    IDB["IndexedDB (cache + hàng đợi)"]
+    IDB["IndexedDB (cache + queue)"]
     UI <--> IDB
     UI <--> SW
   end
 
   CF["Cloudflare Pages (static + _headers)"]
-  Sentry["Sentry (báo lỗi runtime)"]
+  Sentry["Sentry (runtime errors)"]
   PushSvc["Push Service (FCM / APNs)"]
 
   subgraph Supabase["Supabase (staging / production)"]
-    Auth["Auth (OTP 6 số / Google)"]
+    Auth["Auth (OTP 6-digit / Google)"]
     DB["Postgres + RLS + RPC stock_*"]
     Storage["Storage private (WebP ~100 KB)"]
     RT["Realtime (shopping_list_items)"]
@@ -41,8 +41,8 @@ flowchart LR
   end
 
   Resend["Resend SMTP"]
-  R2["Cloudflare R2 (dump mã hóa age)"]
-  GHA["GitHub Actions (CI/CD + Backup đêm)"]
+  R2["Cloudflare R2 (age-encrypted dumps)"]
+  GHA["GitHub Actions (CI/CD + nightly backup)"]
 
   UI --> CF
   UI --> Sentry
@@ -58,37 +58,37 @@ flowchart LR
   GHA --> CF
 ```
 
-## 3. Các luồng dữ liệu chính
+## 3. Main data flows
 
-### 3.1. Thay đổi tồn kho qua RPC
-1. Người dùng bấm **−**, **+**, Mở, Bỏ, Kiểm kê hoặc Hoàn tác trên giao diện.
-2. Client sinh `client_op_id` (UUID), cập nhật lạc quan UI và gọi hàm Postgres tương ứng (`stock_consume`, `stock_purchase`, `stock_open`, `stock_discard`, `stock_adjust`, `stock_undo`).
-3. Trong một transaction, hàm kiểm tra `has_role()`, khóa dòng món (`FOR UPDATE`), chống trùng bằng `client_op_id` theo từng nhà ([ADR 0032](./adr/0032-household-scoped-unique-constraints.md)), sửa `stock_lots`, ghi `stock_movements`, cập nhật cache `items.quantity` và đồng bộ `shopping_list_items` tự động ([ADR 0009](./adr/0009-lots-and-expiry.md), [ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)).
-4. Client nhận kết quả và cập nhật cache TanStack Query; thiết bị khác đang mở danh sách mua sắm nhận thay đổi qua Realtime ([ADR 0018](./adr/0018-realtime-shopping-list.md)).
+### 3.1. Stock mutations via RPC
+1. The user taps **−**, **+**, Open, Discard, Adjust, or Undo in the UI.
+2. The client generates a `client_op_id` (UUID), updates the UI optimistically, and calls the corresponding Postgres function (`stock_consume`, `stock_purchase`, `stock_open`, `stock_discard`, `stock_adjust`, `stock_undo`).
+3. Inside a single transaction, the function checks `has_role()`, locks the item row (`FOR UPDATE`), deduplicates via household-scoped `client_op_id` ([ADR 0032](./adr/0032-household-scoped-unique-constraints.md)), updates `stock_lots`, inserts `stock_movements`, updates cached `items.quantity`, and syncs auto `shopping_list_items` ([ADR 0009](./adr/0009-lots-and-expiry.md), [ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)).
+4. The client receives the result and updates the TanStack Query cache; other devices viewing the shopping list receive changes via Realtime ([ADR 0018](./adr/0018-realtime-shopping-list.md)).
 
-### 3.2. Mở app và phát lại hàng đợi khi mạng yếu
-1. Mở app offline: Service Worker phục vụ app shell; TanStack Query hiển thị dữ liệu từ IndexedDB.
-2. Khi mất mạng: thao tác mới (gồm cả tạo món với UUID sinh sẵn trên máy và thao tác kho dạng delta) được ghi vào hàng đợi trong IndexedDB.
-3. Khi có mạng lại: app gửi tuần tự từng thao tác kèm `client_op_id` gốc. Thao tác trùng nhận kết quả cũ; trừ vượt tồn kho bị kẹp về `0` và báo cho người dùng; sửa thông tin món lệch `version` báo xung đột để tải bản mới.
-4. Sau đó gọi `get_household_snapshot` để làm mới dữ liệu nền ([ADR 0011](./adr/0011-weak-network-strategy.md)).
+### 3.2. App launch and queue replay on weak networks
+1. Launching offline: the Service Worker serves the app shell; TanStack Query renders cached data from IndexedDB.
+2. While offline: new operations (including item creation with client-generated UUIDs and delta stock mutations) are written to the IndexedDB queue.
+3. Back online: the app replays queued operations sequentially with their original `client_op_id`. Duplicate operations receive the prior result; over-consumption is clamped to `0` and reported to the user; item edit `version` mismatches report a conflict so the client reloads the latest version.
+4. The client then calls `get_household_snapshot` to refresh data in the background ([ADR 0011](./adr/0011-weak-network-strategy.md)).
 
-### 3.3. Bản tin web push hằng ngày
-1. `pg_cron` kích hoạt Edge Function định kỳ.
-2. Edge Function tìm các nhà đang ở giờ `digest_hour` theo `households.timezone`.
-3. Với mỗi thành viên trong nhà, đọc `notification_prefs`, lọc lô sắp hết hạn/đã hết hạn và món sắp hết hàng chưa có trong `notification_log`.
-4. Gửi push payload tới các thiết bị trong `push_subscriptions` và ghi `notification_log` để chống gửi trùng ([ADR 0019](./adr/0019-daily-web-push-digest.md)).
+### 3.3. Daily web push digest
+1. `pg_cron` triggers the Edge Function on a schedule.
+2. The Edge Function finds households currently at `digest_hour` in `households.timezone`.
+3. For each household member, it reads `notification_prefs` and selects expiring/expired lots and low-stock items not yet recorded in `notification_log`.
+4. It sends push payloads to devices in `push_subscriptions` and inserts into `notification_log` to prevent duplicates ([ADR 0019](./adr/0019-daily-web-push-digest.md)).
 
-### 3.4. Tham gia nhà qua lời mời
-1. Admin/owner tạo lời mời: hệ thống sinh token ngẫu nhiên 32 byte, chỉ lưu `token_hash` (SHA-256) cùng `role`, `expires_at`, `max_uses` vào `household_invites` và trả link `https://<domain>/join/<token>`.
-2. Người được mời mở link; nếu chưa đăng nhập thì hoàn tất xác thực OTP/Google trước (giữ token cục bộ).
-3. Client gửi token lên server; server kiểm tra giới hạn số lần thử sai, băm SHA-256 để khớp `token_hash`, xác minh hạn dùng/lượt dùng/chưa thu hồi, rồi thêm dòng vào `household_members` ([ADR 0013](./adr/0013-hashed-invite-tokens.md)).
+### 3.4. Joining a household via invite
+1. An admin/owner creates an invite: the system generates a 32-byte random token, stores only its SHA-256 `token_hash` with `role`, `expires_at`, and `max_uses` in `household_invites`, and returns `https://<domain>/join/<token>`.
+2. The invitee opens the link; if signed out, they complete OTP/Google auth first (keeping the token locally).
+3. The client submits the token to the server; the server checks failed-attempt rate limits, hashes the token with SHA-256 to match `token_hash`, verifies expiry/uses/revocation, and inserts a row into `household_members` ([ADR 0013](./adr/0013-hashed-invite-tokens.md)).
 
-## 4. Ranh giới tin cậy (Trust boundaries)
+## 4. Trust boundaries
 
-| Ranh giới | Nội dung kiểm soát |
+| Boundary | Control |
 |---|---|
-| **Trình duyệt / Client ↔ Supabase** | Coi client là không đáng tin cậy. Mọi bảng bật RLS, kiểm tra vai trò qua `has_role()` (`SECURITY DEFINER`, `search_path` rỗng). Client không được `UPDATE` trực tiếp `items.quantity` ([ADR 0004](./adr/0004-multi-household-tenancy-and-rls.md), [ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)). |
-| **Client ↔ Storage** | Bucket private; policy kiểm tra thành viên qua tiền tố `{household_id}/` của đường dẫn ([ADR 0017](./adr/0017-product-images.md)). |
-| **URL mời / Browser ↔ Bên thứ ba** | `Referrer-Policy` và `CSP` trong `_headers` ([ADR 0020](./adr/0020-cloudflare-pages-hosting.md)). Che đường dẫn `/join/<token>` trước khi gửi lỗi sang Sentry ([ADR 0024](./adr/0024-sentry-error-monitoring.md)). |
-| **CI/CD / Secrets ↔ Repo** | Không commit khóa `age` bí mật, VAPID private key, Resend API key hay Supabase service role key vào repo; giữ trong GitHub/Supabase Secrets ([ADR 0021](./adr/0021-environments-and-cicd.md), [ADR 0036](./adr/0036-backup-scope.md)). |
-| **Cổng kiểm soát giữa hai nhà** | Mọi truy vấn và Realtime phải cô lập theo `household_id`; ma trận `(vai trò × bảng × thao tác)` được khóa bằng test pgTAP ([ADR 0023](./adr/0023-testing-strategy.md)). |
+| **Browser / Client ↔ Supabase** | Treat the client as untrusted. Enable RLS on every table and check roles via `has_role()` (`SECURITY DEFINER`, empty `search_path`). Clients cannot directly `UPDATE items.quantity` ([ADR 0004](./adr/0004-multi-household-tenancy-and-rls.md), [ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)). |
+| **Client ↔ Storage** | Private bucket; policies verify membership using the `{household_id}/` path prefix ([ADR 0017](./adr/0017-product-images.md)). |
+| **Invite URL / Browser ↔ Third parties** | `Referrer-Policy` and `CSP` in `_headers` ([ADR 0020](./adr/0020-cloudflare-pages-hosting.md)). Scrub `/join/<token>` paths before sending errors to Sentry ([ADR 0024](./adr/0024-sentry-error-monitoring.md)). |
+| **CI/CD / Secrets ↔ Repo** | Never commit the `age` private key, VAPID private key, Resend API key, or Supabase service role key to the repo; keep them in GitHub/Supabase Secrets ([ADR 0021](./adr/0021-environments-and-cicd.md), [ADR 0036](./adr/0036-backup-scope.md)). |
+| **Cross-household isolation** | All queries and Realtime subscriptions must isolate by `household_id`; the `(role × table × operation)` matrix is locked by pgTAP tests ([ADR 0023](./adr/0023-testing-strategy.md)). |

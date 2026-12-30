@@ -1,40 +1,40 @@
-# 0028. Chọn công cụ lint và format (ESLint + Prettier)
+# 0028. Choose lint and format tooling (ESLint + Prettier)
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
-- **Ngày chấp nhận:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
+- **Accepted date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Quy trình CI cho mỗi PR yêu cầu bước kiểm tra lint và định dạng mã nguồn. `PRODUCT_SPEC.md` chưa chốt công cụ cụ thể. Hệ sinh thái React, TypeScript strict, Tailwind CSS, `shadcn/ui` và TanStack Router/Query có nhiều plugin lint đặc thù (hooks, accessibility, query keys).
+The PR CI workflow requires lint and formatting checks. `PRODUCT_SPEC.md` did not specify exact tools. The React, strict TypeScript, Tailwind CSS, `shadcn/ui`, and TanStack Router/Query stack relies on ecosystem-specific lint plugins (hooks, accessibility, query keys).
 
-## Quyết định
+## Decision
 
-Sử dụng **ESLint** (flat config) kết hợp **Prettier** để kiểm tra tĩnh và định dạng mã nguồn JavaScript/TypeScript/CSS. Cấu hình chạy trong script `lint` và `format:check` của CI. Lý do giữ ESLint thay vì Biome: dự án cần bộ plugin `react-hooks`, `jsx-a11y` và `@tanstack/eslint-plugin-query`.
+Use **ESLint** (flat config) with **Prettier** for static analysis and formatting of JavaScript/TypeScript/CSS. Run them via the `lint` and `format:check` scripts in CI. Reason for keeping ESLint instead of Biome: the project needs `react-hooks`, `jsx-a11y`, and `@tanstack/eslint-plugin-query`.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: ESLint + Prettier (đề xuất)
-- **Ưu điểm:** tương thích đầy đủ với hệ sinh thái React (`react-hooks`, `jsx-a11y`), TanStack Query và `shadcn/ui`; tài liệu phổ biến và dễ tích hợp editor.
-- **Nhược điểm:** tốc độ chậm hơn công cụ viết bằng Rust; cần cấu hình tránh xung đột quy tắc format giữa ESLint và Prettier.
+### Option A: ESLint + Prettier (chosen)
+- **Pros:** full compatibility with React (`react-hooks`, `jsx-a11y`), TanStack Query, and `shadcn/ui`; well-documented and easy to integrate with editors.
+- **Cons:** slower than Rust-based tools; requires disabling formatting rule conflicts between ESLint and Prettier.
 
-### Phương án B: Biome
-- **Ưu điểm:** một công cụ duy nhất thay cả ESLint và Prettier, tốc độ rất nhanh, cấu hình gọn.
-- **Nhược điểm:** một số plugin chuyên biệt (như quy tắc ESLint của TanStack Query/Router hoặc kiểm tra JSX a11y chi tiết) có thể chưa tương đương ESLint tại thời điểm khởi tạo M0.
+### Option B: Biome
+- **Pros:** one tool replacing both ESLint and Prettier, very fast, compact config.
+- **Cons:** specialized plugins (such as TanStack Query/Router ESLint rules or granular JSX a11y checks) may not match ESLint parity when M0 starts.
 
-### Phương án C: Oxlint + Prettier
-- **Ưu điểm:** tốc độ lint rất nhanh.
-- **Nhược điểm:** độ phủ plugin hệ sinh thái React/TanStack chưa rộng bằng ESLint.
+### Option C: Oxlint + Prettier
+- **Pros:** very fast linting.
+- **Cons:** narrower React/TanStack plugin coverage than ESLint.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** bắt sớm lỗi React hooks, TypeScript strict và accessibility cơ bản trước khi merge PR.
-- **Tiêu cực:** thêm vài devDependencies và file cấu hình (`eslint.config.*`, `.prettierrc`).
-- **Rủi ro:** cấu hình quá chặt từ đầu có thể làm chậm tốc độ code ở M0; nên bắt đầu với bộ quy tắc recommended cho TypeScript, React Hooks và a11y cơ bản.
+- **Positive:** catches React hooks, strict TypeScript, and basic accessibility mistakes before PR merge.
+- **Negative:** adds a few devDependencies and config files (`eslint.config.*`, `.prettierrc`).
+- **Risks:** overly strict rules upfront can slow down M0 coding; start with recommended presets for TypeScript, React Hooks, and basic a11y.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8, 9, 10)
-- Stack frontend: [0014-frontend-stack.md](./0014-frontend-stack.md)
-- Quy trình CI/CD: [0021-environments-and-cicd.md](./0021-environments-and-cicd.md)
-- Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 8, 9, 10)
+- Frontend stack: [0014-frontend-stack.md](./0014-frontend-stack.md)
+- CI/CD workflow: [0021-environments-and-cicd.md](./0021-environments-and-cicd.md)
+- Open questions: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)

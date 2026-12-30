@@ -1,65 +1,65 @@
-# 0010. Thay đổi tồn kho chỉ qua hàm Postgres nguyên tử
+# 0010. Change stock only through atomic Postgres functions
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Một thao tác kho (nhập, dùng, mở, bỏ, kiểm kê, hoàn tác) phải cập nhật đồng thời nhiều bảng: `stock_lots`, `stock_movements`, `items.quantity` và danh sách mua tự động `shopping_list_items`. Nếu client tự thực hiện nhiều lệnh HTTP rời rạc qua PostgREST, mạng chập chờn hoặc hai người bấm cùng lúc sẽ làm lệch tổng lô với `items.quantity`, bỏ sót lịch sử hoặc trùng biến động.
+A single stock operation (purchase, consume, open, discard, adjust, undo) must update multiple tables together: `stock_lots`, `stock_movements`, `items.quantity`, and auto-added entries in `shopping_list_items`. If the client fires separate HTTP requests through PostgREST, a flaky network or two people tapping at once will desynchronize lot totals from `items.quantity`, drop history entries, or duplicate movements.
 
-## Quyết định
+## Decision
 
-Cấm client sửa trực tiếp tồn kho. Mọi thay đổi kho phải đi qua 6 hàm PostgreSQL:
-- `stock_purchase` (nhập hàng, tạo lô và tùy chọn gắn `purchase_id`)
-- `stock_consume` (trừ theo thứ tự ưu tiên lô của ADR 0009)
-- `stock_open` (tách lô và gán `opened_at`)
-- `stock_discard` (bỏ bao bì hỏng/hết hạn)
-- `stock_adjust` (kiểm kê theo số thực tế)
-- `stock_undo` (hoàn tác)
+Forbid clients from mutating stock directly. Every stock change must go through 6 PostgreSQL functions:
+- `stock_purchase` (receive stock, create a lot, optionally link `purchase_id`)
+- `stock_consume` (deduct following the lot priority order in ADR 0009)
+- `stock_open` (split a lot and set `opened_at`)
+- `stock_discard` (remove damaged or expired packages)
+- `stock_adjust` (reconcile against the actual physical count)
+- `stock_undo` (undo a previous movement)
 
-Quy tắc thực thi trong mỗi hàm:
-1. Kiểm tra vai trò người gọi ở đầu hàm qua `has_role()`.
-2. Khóa dòng món bằng `SELECT ... FOR UPDATE` để tuần tự hóa các thao tác đồng thời trên cùng món.
-3. Kiểm tra trùng lặp qua `client_op_id` (`UUID UNIQUE` trên `stock_movements`); nếu đã tồn tại thì trả kết quả cũ.
-4. Sửa `stock_lots`, ghi dòng vào sổ cái `stock_movements`, cập nhật cache `items.quantity` (= tổng lô), và thêm/gỡ dòng tự động trong `shopping_list_items` trong **cùng một transaction**.
+Execution rules inside each function:
+1. Check the caller's role at the top of the function via `has_role()`.
+2. Lock the item row with `SELECT ... FOR UPDATE` to serialize concurrent operations on the same item.
+3. Check idempotency via `client_op_id` (`UUID UNIQUE` on `stock_movements`); if it already exists, return the previous result.
+4. Update `stock_lots`, append a row to the `stock_movements` ledger, update the cached `items.quantity` (= sum of lots), and add or clear auto entries in `shopping_list_items` in **one transaction**.
 
-Các quy tắc dữ liệu liên quan:
-- **`items.quantity` chỉ là cache đọc nhanh:** client không được `UPDATE` cột này (khóa bằng quyền cột/RLS và chỉ hàm kho được ghi).
-- **Hoàn tác không xóa lịch sử:** `stock_undo` ghi một biến động ngược (`type = 'undo'`, `reverts_id` trỏ về biến động cũ) thay vì `DELETE` dòng cũ.
-- **Giá nằm ở lô (`stock_lots.unit_price`):** giá thuộc từng lần mua, nên lịch sử giá và thống kê chi tiêu đọc từ `stock_lots` (kèm `purchases.total_paid` cho tổng hóa đơn thực trả).
+Related data rules:
+- **`items.quantity` is a read cache only:** clients may not `UPDATE` this column (locked via column grants/RLS; writable only by stock functions).
+- **Undo never deletes history:** `stock_undo` appends a reversing movement (`type = 'undo'`, `reverts_id` pointing to the original movement) instead of running `DELETE` on the old row.
+- **Prices live on lots (`stock_lots.unit_price`):** price belongs to each purchase, so price history and spending stats read from `stock_lots` (paired with `purchases.total_paid` for actual receipt totals).
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Hàm Postgres nguyên tử + sổ cái `stock_movements` (được chọn)
-- **Ưu điểm:** đảm bảo ACID tuyệt đối, chống race condition bằng `FOR UPDATE`, lịch sử luôn đầy đủ nhờ undo đảo chiều, giảm số round-trip khi mạng yếu.
-- **Nhược điểm:** logic nghiệp vụ kho viết bằng PL/pgSQL, cần test kỹ bằng pgTAP và khó debug hơn TypeScript nếu không tách hàm rõ.
+### Option A: Atomic Postgres functions + `stock_movements` ledger (selected)
+- **Pros:** strict ACID guarantees, prevents race conditions with `FOR UPDATE`, preserves full history via reversing undos, and reduces round trips on weak networks.
+- **Cons:** stock business logic is written in PL/pgSQL, needs thorough pgTAP tests, and can be harder to debug than TypeScript if functions are not well structured.
 
-### Phương án B: Client ghi thẳng qua PostgREST / Supabase JS
-- **Ưu điểm:** toàn bộ logic nằm ở TypeScript.
-- **Nhược điểm:** không gom được nhiều bảng vào một transaction, không khóa dòng `FOR UPDATE`, dễ lệch `items.quantity` và không chống được client sửa bậy tồn kho.
+### Option B: Direct client writes via PostgREST / Supabase JS
+- **Pros:** all logic stays in TypeScript.
+- **Cons:** cannot bundle multiple tables into one transaction, cannot lock rows with `FOR UPDATE`, easily drifts `items.quantity`, and cannot prevent clients from tampering with stock counts.
 
-### Phương án C: Chỉ ghi `stock_movements` và `SUM` mỗi lần đọc (không cache `items.quantity`)
-- **Ưu điểm:** không bao giờ lệch cache.
-- **Nhược điểm:** phải tính tổng ở mọi truy vấn danh sách kho và cảnh báo sắp hết hàng; không cần thiết khi đã có hàm Postgres cập nhật cache trong cùng transaction.
+### Option C: Write only `stock_movements` and `SUM` on every read (no `items.quantity` cache)
+- **Pros:** cache can never drift.
+- **Cons:** must sum on every inventory list query and low-stock alert; unnecessary when Postgres functions already keep the cache consistent in the same transaction.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** `items.quantity` luôn khớp tổng `stock_lots.quantity`; mọi thay đổi đều truy vết được người thao tác và thời điểm; dữ liệu đủ cho tính năng dự đoán ngày hết hàng sau v1.0.
-- **Tiêu cực:** cần bổ sung quy tắc cụ thể cho các biên ở M2/M3 (thu hồi quyền `UPDATE` trực tiếp trên `items.quantity`, cách gom `purchase_id` trong chế độ đi chợ, hành vi khi `restock_to` trống hoặc nhỏ hơn `min_quantity`).
-- **Rủi ro:** khóa `FOR UPDATE` chỉ khóa theo từng món nên ít tranh chấp trong quy mô hộ gia đình, nhưng cần giữ thứ tự khóa cố định nếu có hàm thao tác nhiều món cùng lúc để tránh deadlock.
+- **Positive:** `items.quantity` always matches the sum of `stock_lots.quantity`; every change traces back to the actor and timestamp; provides the data needed for run-out prediction after v1.0.
+- **Negative:** specific edge cases still need rules in M2/M3 (revoking direct `UPDATE` grants on `items.quantity`, grouping `purchase_id` in shopping mode, behavior when `restock_to` is null or less than `min_quantity`).
+- **Risks:** `FOR UPDATE` locks per item so contention is low at household scale, but multi-item functions must lock rows in a fixed order to avoid deadlocks.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 6, 7)
-- Multi-tenancy và RLS: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md)
-- Quản lý lô và hạn sử dụng: [0009-lots-and-expiry.md](./0009-lots-and-expiry.md)
-- Chiến lược mạng yếu: [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
-- Bổ sung bởi: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0035](./0035-stock-shopping-notification-rules.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 5, 6, 7)
+- Multi-tenancy and RLS: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md)
+- Lots and expiry: [0009-lots-and-expiry.md](./0009-lots-and-expiry.md)
+- Weak-network strategy: [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
+- Extended by: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0035](./0035-stock-shopping-notification-rules.md)
 
-## Ghi chú triển khai
+## Implementation notes
 
-Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
-- Thu hồi `EXECUTE` trên mọi hàm `stock_*` khỏi `PUBLIC, anon`; chỉ cấp cho `authenticated` và luôn gọi `private.has_role()` trước khi tra `client_op_id` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
-- Thêm partial unique index `UNIQUE (household_id, reverts_id) WHERE reverts_id IS NOT NULL` và chặn hoàn tác dòng `undo` hoặc lô không đủ số lượng ([DB-01](../reviews/2026-12-30-supabase-security-review.md#db-01)).
-- Với RPC thao tác nhiều món (ví dụ lưu hóa đơn đi chợ), luôn khóa `items` theo `ORDER BY id FOR UPDATE` và giữ transaction ngắn ([DB-04](../reviews/2026-12-30-supabase-security-review.md#db-04)).
-- Thêm `CHECK` dấu cho `stock_movements.delta` theo `type` và `>= 0` cho giá/ngưỡng ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).
+Added from [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Revoke `EXECUTE` on all `stock_*` functions from `PUBLIC, anon`; grant only to `authenticated`, and always call `private.has_role()` before looking up `client_op_id` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Add a partial unique index `UNIQUE (household_id, reverts_id) WHERE reverts_id IS NOT NULL`, and block undoing an `undo` row or a lot without enough remaining quantity ([DB-01](../reviews/2026-12-30-supabase-security-review.md#db-01)).
+- For multi-item RPCs (such as saving a shopping-trip receipt), always lock `items` with `ORDER BY id FOR UPDATE` and keep transactions short ([DB-04](../reviews/2026-12-30-supabase-security-review.md#db-04)).
+- Add sign `CHECK` constraints on `stock_movements.delta` per `type`, and `>= 0` checks on prices and thresholds ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).

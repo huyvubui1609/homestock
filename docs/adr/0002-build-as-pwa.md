@@ -1,45 +1,45 @@
-# 0002. Xây dựng ứng dụng dưới dạng PWA thay vì app native
+# 0002. Build the app as a PWA instead of a native app
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Người dùng trong gia đình dùng lẫn Android, iOS và máy tính. Nhóm phát triển không có tài khoản Apple Developer để phân phối app iOS native qua App Store.
+Family members use a mix of Android, iOS, and desktop devices. The team does not have an Apple Developer account to distribute a native iOS app on the App Store.
 
-## Quyết định
+## Decision
 
-Xây dựng Kho Nhà dưới dạng Progressive Web App (PWA) chạy trên trình duyệt Android, iOS và máy tính, cài vào màn hình chính từ một codebase web duy nhất.
+Build Kho Nhà as a Progressive Web App (PWA) that runs in Android, iOS, and desktop browsers and installs to the home screen from a single web codebase.
 
-Các giới hạn trên iOS được chấp nhận và xử lý trong luồng UX:
-- Web push trên iOS chỉ hoạt động ở PWA đã cài vào Home Screen trên iOS 16.4 trở lên, nên chỉ xin quyền thông báo sau bước cài app.
-- PWA đã cài trên iOS có vùng lưu trữ tách riêng với Safari, nên luồng đăng nhập ưu tiên mã OTP 6 số thay vì magic link (xem ADR 0012).
-- iOS không có nút cài tự động, cần hiển thị hướng dẫn trực quan (Chia sẻ → Thêm vào MH chính).
+iOS limitations are accepted and handled in the UX flow:
+- Web Push on iOS works only in a PWA installed to the Home Screen on iOS 16.4 or later, so request notification permission only after the install step.
+- An installed iOS PWA uses storage isolated from Safari, so the sign-in flow prefers a 6-digit OTP code over a magic link (see ADR 0012).
+- iOS has no automatic install prompt, so show clear visual instructions (Share → Add to Home Screen, UI: "Chia sẻ → Thêm vào MH chính").
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: PWA (được chọn)
-- **Ưu điểm:** một codebase cho Android, iOS, desktop; không cần Mac hay phí Apple Developer; cập nhật tức thì không qua duyệt store; triển khai tĩnh đơn giản.
-- **Nhược điểm:** bị giới hạn nền tảng trên iOS (push yêu cầu iOS 16.4+ và đã cài, storage tách với Safari, không quét mã bằng API gốc của Chrome).
+### Option A: PWA (selected)
+- **Pros:** one codebase for Android, iOS, and desktop; no Mac or Apple Developer fee required; instant updates without store review; simple static deployment.
+- **Cons:** platform limits on iOS (push requires iOS 16.4+ and installation, storage is isolated from Safari, no Chrome-native barcode API).
 
-### Phương án B: App native (Swift/Kotlin)
-- **Ưu điểm:** truy cập đầy đủ camera, push, lưu trữ nền và trải nghiệm hệ điều hành.
-- **Nhược điểm:** cần hai codebase, máy Mac để build iOS và tài khoản Apple Developer; vượt quá nguồn lực hiện tại.
+### Option B: Native apps (Swift/Kotlin)
+- **Pros:** full access to camera, push, background storage, and OS-native experience.
+- **Cons:** requires two codebases, a Mac for iOS builds, and an Apple Developer account; beyond current resources.
 
-### Phương án C: Cross-platform wrapper (Capacitor / React Native)
-- **Ưu điểm:** tái sử dụng code web/JS, vẫn gói được lên App Store và Play Store.
-- **Nhược điểm:** vẫn cần Mac và tài khoản Apple Developer để phát hành lên iOS; tăng độ phức tạp build/release không cần thiết cho phạm vi v1.0.
+### Option C: Cross-platform wrapper (Capacitor / React Native)
+- **Pros:** reuses web/JS code and can still ship to the App Store and Play Store.
+- **Cons:** still requires a Mac and an Apple Developer account to release on iOS; adds unnecessary build and release complexity for v1.0 scope.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** giao diện tĩnh triển khai trên CDN miễn phí, onboarding bằng một đường link và không phải duy trì bản app trên hai store.
-- **Tiêu cực:** trải nghiệm cài app và cấp quyền thông báo trên iOS nhiều bước hơn app native.
-- **Rủi ro:** người dùng iOS mở nhầm bằng Safari thay vì icon Home Screen sẽ mất phiên đăng nhập/hàng đợi và không nhận push. Cách giảm thiểu: hướng dẫn cài rõ ở bước onboarding và phát hiện chế độ standalone khi xin quyền push.
+- **Positive:** the static frontend deploys on a free CDN, onboarding is a single link, and there are no store listings to maintain.
+- **Negative:** installing the app and enabling notifications on iOS takes more steps than a native app.
+- **Risks:** iOS users who accidentally open the app in Safari instead of the Home Screen icon lose their session and queue and will not receive push notifications. Mitigation: show clear install instructions during onboarding and detect standalone mode before requesting push permission.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 1, 4)
-- Xác thực OTP và Google: [0012-otp-and-google-auth.md](./0012-otp-and-google-auth.md)
-- Đóng gói PWA: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
-- Quét mã vạch: [0016-barcode-scanning.md](./0016-barcode-scanning.md)
-- Thông báo web push: [0019-daily-web-push-digest.md](./0019-daily-web-push-digest.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 1, 4)
+- OTP and Google authentication: [0012-otp-and-google-auth.md](./0012-otp-and-google-auth.md)
+- PWA packaging: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
+- Barcode scanning: [0016-barcode-scanning.md](./0016-barcode-scanning.md)
+- Web Push notifications: [0019-daily-web-push-digest.md](./0019-daily-web-push-digest.md)

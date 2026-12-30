@@ -1,56 +1,56 @@
-# 0011. Chiến lược xử lý mạng yếu (hàng đợi mutation, không offline hoàn toàn)
+# 0011. Weak-network strategy (mutation queue, not full offline)
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Người dùng thường mở app ở siêu thị, hầm gửi xe, tầng hầm hoặc phòng tắm nơi sóng yếu. Tuy nhiên, hỗ trợ offline hoàn toàn nhiều ngày kèm giải quyết xung đột phức tạp (CRDT/sync engine) tốn rất nhiều công sức và không cần thiết cho v1.0.
+Users often open the app in supermarkets, underground parking garages, basements, or bathrooms with weak signal. However, supporting multi-day full offline mode with complex conflict resolution (CRDT/sync engine) takes a lot of effort and is not needed for v1.0.
 
-## Quyết định
+## Decision
 
-Không làm offline hoàn toàn trong v1.0 (đưa vào danh sách "Để sau v1.0"). Bắt buộc đáp ứng kịch bản mạng yếu bằng các cơ chế sau:
+Do not build full offline mode in v1.0 (put it on the "Deferred past v1.0" list). Weak-network scenarios must be supported through these mechanisms:
 
-- **Vỏ app ngoại tuyến:** Service worker (Workbox) cache sẵn toàn bộ app shell để mở được ngay khi mất mạng.
-- **Đọc dữ liệu tức thì:** cache của TanStack Query lưu xuống IndexedDB; mở app hiển thị ngay dữ liệu đã lưu rồi làm mới ngầm.
-- **Prefetch một lượt:** khi mở app, gọi một RPC duy nhất `get_household_snapshot` lấy toàn bộ dữ liệu hoạt động của nhà (món, lô, danh mục, vị trí, người, danh sách mua). Với nhà vài trăm món, payload chỉ khoảng 100–200 KB.
-- **Hàng đợi mutation bền vững:** thao tác khi mất mạng cập nhật UI ngay (optimistic), lưu mutation vào IndexedDB và gửi tuần tự khi có mạng lại. Hiển thị thanh trạng thái nhỏ (ví dụ: "Đang ngoại tuyến · 3 thay đổi chờ gửi").
-- **Chống trừ hai lần (idempotency):** mỗi thao tác sinh `client_op_id` (UUID trên máy). Cột `stock_movements.client_op_id` có ràng buộc `UNIQUE`; server nhận lại thao tác trùng sẽ trả kết quả cũ.
-- **Thao tác theo độ lệch (delta):** gửi "dùng 1", "nhập 2" thay vì "đặt số lượng = 3", để hai người cùng bấm đều được cộng/trừ đúng.
-- **Tạo món khi mất mạng:** dùng UUID sinh trên client làm PK, nên thao tác nhập hàng nối tiếp cho món vừa tạo vẫn xếp hàng được.
-- **Kiểm soát xung đột khi sửa thông tin món:** gửi kèm `version`; nếu lệch với server thì báo "Có người vừa sửa món này" và tải bản mới (optimistic concurrency).
-- **Trừ vượt số lượng còn lại (clamp-to-zero):** khi thao tác đến muộn làm tổng trừ vượt tồn kho hiện tại, server trừ xuống `0`, ghi chú vào biến động và app thông báo cho người dùng.
+- **Offline app shell:** the service worker (Workbox) precaches the entire app shell so it opens immediately without a connection.
+- **Instant reads:** the TanStack Query cache is persisted to IndexedDB; launching the app shows cached data immediately and refreshes in the background.
+- **Single-shot prefetch:** on launch, call one RPC `get_household_snapshot` to fetch all active household data (items, lots, categories, locations, persons, shopping list). For a household with a few hundred items, the payload is only ~100–200 KB.
+- **Persistent mutation queue:** actions taken offline update the UI immediately (optimistically), save the mutation to IndexedDB, and replay sequentially once back online. Show a small status bar (for example: `Offline · 3 changes pending`, UI: "Đang ngoại tuyến · 3 thay đổi chờ gửi").
+- **Idempotency (prevent double deduction):** each operation generates a `client_op_id` (client-side UUID). `stock_movements.client_op_id` has a `UNIQUE` constraint; if the server receives a duplicate operation, it returns the previous result.
+- **Delta operations:** send "consume 1" or "purchase 2" instead of "set quantity = 3", so simultaneous taps from two people both apply accurately.
+- **Offline item creation:** use a client-generated UUID as the PK so a follow-up purchase for the newly created item can still be queued.
+- **Conflict control on item edits:** send `version`; if it differs from the server, show `Someone just edited this item` (UI: "Có người vừa sửa món này") and reload the latest copy (optimistic concurrency).
+- **Over-deduction (clamp-to-zero):** when a late-arriving operation pushes total deductions past current stock, the server clamps stock to `0`, records a note in the stock movement, and the app notifies the user.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Cache IndexedDB + snapshot RPC + hàng đợi delta có `client_op_id` (được chọn)
-- **Ưu điểm:** đơn giản, đủ dùng cho tình huống mất sóng ngắn khi đi chợ hoặc dùng đồ; tận dụng trực tiếp TanStack Query và Postgres `UNIQUE` + `FOR UPDATE`.
-- **Nhược điểm:** không giải quyết được xung đột phức tạp khi nhiều người sửa sâu offline nhiều ngày.
+### Option A: IndexedDB cache + snapshot RPC + delta queue with `client_op_id` (selected)
+- **Pros:** simple, enough for brief signal drops while shopping or using items; directly leverages TanStack Query and Postgres `UNIQUE` + `FOR UPDATE`.
+- **Cons:** does not resolve complex conflicts when multiple people make deep edits offline for days.
 
-### Phương án B: Sync engine / CRDT offline hoàn toàn (ví dụ PowerSync, ElectricSQL, Automerge)
-- **Ưu điểm:** làm việc offline dài ngày mượt mà trên nhiều thiết bị.
-- **Nhược điểm:** thêm dịch vụ/hạ tầng hoặc thư viện phức tạp, khó kết hợp với các hàm kho kiểm tra `FOR UPDATE` và ràng buộc nghiệp vụ trong Postgres; vượt xa phạm vi v1.0.
+### Option B: Full offline sync engine / CRDT (e.g., PowerSync, ElectricSQL, Automerge)
+- **Pros:** smooth multi-day offline work across multiple devices.
+- **Cons:** adds complex infrastructure/services or libraries, hard to combine with Postgres stock functions using `FOR UPDATE` and business constraints; far beyond v1.0 scope.
 
-### Phương án C: Bắt buộc có mạng cho mọi thao tác
-- **Ưu điểm:** không cần quản lý hàng đợi cục bộ hay trạng thái optimistic.
-- **Nhược điểm:** hỏng trải nghiệm cốt lõi ở siêu thị/hầm gửi xe và dễ mất thao tác khi bấm **−** lúc sóng chập chờn.
+### Option C: Require network connectivity for every action
+- **Pros:** no need to manage a local queue or optimistic state.
+- **Cons:** breaks the core experience in supermarkets/parking garages and easily drops taps on **−** when signal fluctuates.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** app mở nhanh, thao tác **−**/**+** phản hồi tức thì, không bị nhân đôi giao dịch khi gửi lại.
-- **Tiêu cực:** cần xử lý cẩn thận thứ tự replay hàng đợi (tạo món phải xong trước khi gửi nhập hàng cho món đó) và trạng thái lỗi không thể tự thử lại.
-- **Rủi ro:** người dùng iOS đổi domain hoặc dùng nhầm Safari thay vì PWA đã cài sẽ làm tách biệt IndexedDB và mất hàng đợi chờ gửi (xem ADR 0002 và 0025).
+- **Positive:** the app opens fast, **−**/**+** taps respond immediately, and retries never duplicate transactions.
+- **Negative:** queue replay order must be handled carefully (creating an item must finish before sending a purchase for that item), along with non-retryable error states.
+- **Risks:** iOS users who switch domains or open Safari instead of the installed PWA get a separate IndexedDB and lose pending queued actions (see ADRs 0002 and 0025).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 1, 5, 6)
-- Quy ước database (UUID): [0005-database-conventions.md](./0005-database-conventions.md)
-- Đột biến kho qua hàm Postgres: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
-- Đóng gói PWA: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
-- Yêu cầu domain riêng: [0025-own-domain-required.md](./0025-own-domain-required.md)
-- Bổ sung bởi: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0039](./0039-persistent-browser-storage.md), [ADR 0040](./0040-ui-skill-roles-and-design-principles.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 1, 5, 6)
+- Database conventions (UUID): [0005-database-conventions.md](./0005-database-conventions.md)
+- Stock changes via Postgres functions: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
+- PWA bundling: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
+- Own domain requirement: [0025-own-domain-required.md](./0025-own-domain-required.md)
+- Supplemented by: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0039](./0039-persistent-browser-storage.md), [ADR 0040](./0040-ui-skill-roles-and-design-principles.md)
 
-## Ghi chú triển khai
+## Implementation notes
 
-Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
-- Trên iOS, PWA đã cài vào Home Screen được miễn luật xóa 7 ngày của Safari ITP, nhưng WebKit vẫn có thể thu hồi `IndexedDB` khi máy cạn bộ nhớ hoặc người dùng gỡ icon. Gọi `navigator.storage?.persist?.()` và không coi hàng đợi cục bộ là nguồn chân lý duy nhất ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)).
+Added from [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- On iOS, a PWA installed to the Home Screen is exempt from Safari ITP's 7-day eviction rule, but WebKit can still evict `IndexedDB` under storage pressure or if the user removes the icon. Call `navigator.storage?.persist?.()` and never treat the local queue as the sole source of truth ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)).

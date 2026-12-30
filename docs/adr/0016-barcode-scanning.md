@@ -1,41 +1,41 @@
-# 0016. Quét mã vạch bằng polyfill `barcode-detector`
+# 0016. Barcode scanning with the `barcode-detector` polyfill
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Chức năng thêm/nhập hàng cần quét mã vạch nhanh bằng camera điện thoại: nếu mã đã có trong nhà thì mở đúng món đó để nhập thêm. Trình duyệt Chrome trên Android hỗ trợ sẵn chuẩn `BarcodeDetector` API, nhưng Safari/WebKit trên iOS chưa hỗ trợ gốc API này.
+Adding and purchasing items need fast camera barcode scanning: if a barcode already exists in the household, open that item to add stock. Android Chrome natively supports the `BarcodeDetector` API, but iOS Safari/WebKit does not.
 
-## Quyết định
+## Decision
 
-Sử dụng polyfill `barcode-detector`:
-- Trên trình duyệt có sẵn `BarcodeDetector` (Android Chrome): dùng API gốc của hệ thống, không tải thêm WASM.
-- Trên trình duyệt chưa hỗ trợ (iOS Safari/PWA): fallback sang ZXing WebAssembly.
+Use the `barcode-detector` polyfill:
+- On browsers with native `BarcodeDetector` (Android Chrome): use the system API without downloading extra WASM.
+- On browsers without native support (iOS Safari/PWA): fall back to ZXing WebAssembly.
 
-Cần lưu ý chính sách CSP trong `_headers` cho phép WebAssembly nếu trình duyệt yêu cầu khi tải ZXing WASM, và test thật luồng camera trên iPhone/Android ở mốc M5.
+Ensure the CSP in `_headers` allows WebAssembly if the browser requires it when loading ZXing WASM, and test the camera flow on real iPhone/Android devices in milestone M5.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Polyfill `barcode-detector` (được chọn)
-- **Ưu điểm:** bám chuẩn Web API `BarcodeDetector`; trên Android gần như không tốn bundle thêm; trên iOS vẫn quét được nhờ ZXing WASM.
-- **Nhược điểm:** lần đầu quét trên iOS phải tải file `.wasm` (cần tính đến cache/mạng yếu và CSP).
+### Option A: `barcode-detector` polyfill (selected)
+- **Pros:** follows the standard `BarcodeDetector` Web API; near-zero bundle overhead on Android; works on iOS via ZXing WASM.
+- **Cons:** the first scan on iOS must download the `.wasm` file (account for caching, weak networks, and CSP).
 
-### Phương án B: Thư viện thuần JS quét trên mọi trình duyệt (không tận dụng native API)
-- **Ưu điểm:** hành vi giống hệt nhau trên mọi máy.
-- **Nhược điểm:** tốn CPU/pin hơn và bỏ qua tăng tốc phần cứng sẵn có trên Android Chrome.
+### Option B: Pure-JS scanner on all browsers (ignoring the native API)
+- **Pros:** identical behavior across every device.
+- **Cons:** higher CPU/battery usage and skips hardware acceleration available on Android Chrome.
 
-### Phương án C: Không hỗ trợ quét mã vạch trên iOS
-- **Ưu điểm:** đơn giản hơn, không cần WASM.
-- **Nhược điểm:** hỏng trải nghiệm cốt lõi cho người nhà dùng iPhone.
+### Option C: Skip barcode scanning on iOS
+- **Pros:** simpler, no WASM needed.
+- **Cons:** breaks a core workflow for family members using iPhones.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** một API duy nhất trong code ứng dụng, chạy được cả Android lẫn iOS.
-- **Tiêu cực:** cần đảm bảo asset ZXing WASM được phục vụ cùng origin (hoặc được CSP cho phép) và xử lý trạng thái không có quyền camera/mạng yếu.
-- **Rủi ro:** file `.wasm` có thể bị chặn bởi CSP quá chặt (ví dụ thiếu `'wasm-unsafe-eval'` nếu runtime yêu cầu) hoặc không tải được khi mất sóng lần đầu. Cách giảm thiểu: kiểm tra CSP và thử nghiệm thật trên iPhone ở M2/M5.
+- **Positive:** one API in application code that works on both Android and iOS.
+- **Negative:** ZXing WASM assets must be served from the same origin (or allowed by CSP), and missing camera permissions / weak networks must be handled.
+- **Risks:** an overly strict CSP can block `.wasm` execution (for example, missing `'wasm-unsafe-eval'` if the runtime requires it), or the file may fail to load on the first offline scan. Mitigation: verify CSP and test on a real iPhone in M2/M5.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
-- Hosting và CSP `_headers`: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 5, 8)
+- Hosting and CSP `_headers`: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)

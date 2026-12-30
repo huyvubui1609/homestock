@@ -1,52 +1,52 @@
-# 0019. Thông báo web push tổng hợp hằng ngày qua `pg_cron` và Edge Function
+# 0019. Daily web push digest via `pg_cron` and Edge Function
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Người dùng muốn được nhắc các món sắp hết hạn, đã hết hạn và sắp hết hàng nhưng không muốn bị làm phiền bởi nhiều thông báo lẻ tẻ suốt ngày. Múi giờ và giờ nhận thông báo là cấu hình của từng nhà (`households.timezone` mặc định `Asia/Ho_Chi_Minh`, `digest_hour` mặc định `8`), còn bật/tắt từng loại thông báo là sở thích riêng của từng người cho từng nhà.
+Users want reminders for expiring, expired, and low-stock items without being interrupted by scattered notifications all day. Timezone and delivery hour are per-household settings (`households.timezone` defaults to `Asia/Ho_Chi_Minh`, `digest_hour` defaults to `8`), while enabling/disabling each notification type is a per-person, per-household preference.
 
-## Quyết định
+## Decision
 
-Gửi thông báo dạng **bản tin tổng hợp (digest) mỗi ngày một lần** qua Web Push:
+Send notifications as a **once-daily digest** over Web Push:
 
-- **Lập lịch và gửi:** dùng `pg_cron` kích hoạt Supabase Edge Function để quét các nhà đang đến giờ `digest_hour` theo `timezone` của nhà, gom các mục cần nhắc và gửi web push tới các thiết bị đã đăng ký.
-- **Lưu đăng ký thiết bị:** bảng `push_subscriptions` theo `user_id` (`endpoint UNIQUE`, `p256dh`, `auth`, `user_agent`, `last_used_at`).
-- **Tùy chọn cá nhân:** bảng `notification_prefs(user_id, household_id, expiry_soon, expired, low_stock, expiry_days_before DEFAULT 7)` cho phép từng người bật/tắt riêng từng loại thông báo cho từng nhà.
-- **Chống gửi trùng:** bảng `notification_log(id, household_id, user_id, kind, ref_id, sent_on)` có ràng buộc `UNIQUE` để không nhắc lặp lại.
-- **Giới hạn iOS:** chỉ hỏi quyền thông báo sau khi người dùng đã cài PWA vào Home Screen (yêu cầu iOS 16.4 trở lên).
+- **Scheduling and delivery:** use `pg_cron` to trigger a Supabase Edge Function that finds households at their local `digest_hour`, bundles items needing attention, and sends web push notifications to registered devices.
+- **Device subscriptions:** store in `push_subscriptions` keyed by `user_id` (`endpoint UNIQUE`, `p256dh`, `auth`, `user_agent`, `last_used_at`).
+- **Personal preferences:** `notification_prefs(user_id, household_id, expiry_soon, expired, low_stock, expiry_days_before DEFAULT 7)` lets each member toggle notification types per household.
+- **Deduplication:** `notification_log(id, household_id, user_id, kind, ref_id, sent_on)` with a `UNIQUE` constraint prevents repeat reminders.
+- **iOS limit:** request notification permission only after the user installs the PWA to the Home Screen (requires iOS 16.4 or later).
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Web push digest hằng ngày bằng `pg_cron` + Edge Function (được chọn)
-- **Ưu điểm:** ít gây phiền, chạy hoàn toàn bên trong hạ tầng Supabase, hỗ trợ nhiều múi giờ nhà và tùy chọn riêng theo người × nhà, không tốn chi phí email hàng ngày.
-- **Nhược điểm:** trên iOS chỉ chạy khi đã cài PWA (iOS 16.4+); phải tự quản lý subscription hết hạn (HTTP 410/404 từ push service) và khóa VAPID.
+### Option A: Daily web push digest via `pg_cron` + Edge Function (selected)
+- **Pros:** low noise, runs entirely inside Supabase, supports per-household timezones and per-member/household preferences, zero daily email cost.
+- **Cons:** on iOS, works only for Home Screen PWAs (iOS 16.4+); expired subscriptions (HTTP 410/404 from the push service) and VAPID keys must be managed.
 
-### Phương án B: Bắn thông báo tức thời mỗi khi có sự kiện
-- **Ưu điểm:** cảnh báo ngay lúc chạm ngưỡng.
-- **Nhược điểm:** dễ spam khi người dùng vừa kiểm kê hoặc bấm trừ nhiều món liên tiếp.
+### Option B: Immediate push on every event
+- **Pros:** alerts immediately when a threshold is crossed.
+- **Cons:** easily spams users during stock counts or consecutive deductions.
 
-### Phương án C: Gửi nhắc nhở hằng ngày bằng email (Resend)
-- **Ưu điểm:** không bị giới hạn iOS 16.4+ hay bước cài Home Screen.
-- **Nhược điểm:** nhanh chạm hạn mức miễn phí 100 email/ngày của Resend khi số người dùng tăng, và ít hợp để nhắc việc vặt hằng ngày hơn push.
+### Option C: Daily reminder emails (Resend)
+- **Pros:** avoids the iOS 16.4+ and Home Screen install requirements.
+- **Cons:** quickly burns through Resend's 100 emails/day free limit as users grow, and email fits daily chore reminders worse than push.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** người nhà nhận một thông báo gọn mỗi sáng đúng giờ đã chọn và không bị nhắc trùng.
-- **Tiêu cực:** cần xác định rõ khóa `UNIQUE` của `notification_log` trước mốc M4 (đặc tả nêu "mỗi lô chỉ nhắc một lần cho mỗi mốc" trong khi schema có cột `sent_on`: nếu đưa `sent_on` vào unique thì có thể nhắc lại mỗi ngày).
-- **Rủi ro:** khóa VAPID cần được lưu trong secrets của Supabase Edge Functions, tuyệt đối không commit vào repo; thiết bị đổi trình duyệt/xóa dữ liệu sẽ làm endpoint hết hạn và cần dọn dẹp.
+- **Positive:** household members receive one concise summary each morning at their chosen hour without duplicate alerts.
+- **Negative:** the `UNIQUE` key on `notification_log` must be finalized before M4 (the spec states "each lot is reminded only once per milestone" while the schema has a `sent_on` column: including `sent_on` in the unique constraint would allow daily repeats).
+- **Risks:** VAPID keys must live in Supabase Edge Function secrets and never be committed to the repo; browser resets or cleared data expire endpoints, which must be cleaned up.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 5, 7)
-- PWA và giới hạn iOS: [0002-build-as-pwa.md](./0002-build-as-pwa.md)
-- Đóng gói PWA (`injectManifest`): [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
-- Bổ sung bởi: [ADR 0035](./0035-stock-shopping-notification-rules.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 4, 5, 7)
+- PWA and iOS limits: [0002-build-as-pwa.md](./0002-build-as-pwa.md)
+- PWA bundling (`injectManifest`): [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
+- Supplemented by: [ADR 0035](./0035-stock-shopping-notification-rules.md)
 
-## Ghi chú triển khai
+## Implementation notes
 
-Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
-- Gọi Edge Function từ `pg_cron` qua `pg_net` (`net.http_post`), đọc `project_url` và khóa bí mật từ **Supabase Vault** (`vault.decrypted_secrets`), không gắn cứng khóa trong SQL ([SEC-07](../reviews/2026-12-30-supabase-security-review.md#sec-07)).
-- Chạy cron mỗi giờ (`0 * * * *`, UTC) và lọc nhà theo `EXTRACT(HOUR FROM (now() AT TIME ZONE h.timezone)) = h.digest_hour`; xác thực caller ở đầu Edge Function; dọn `cron.job_run_details` định kỳ; kiểm tra lại thành viên còn trong `household_members` trước khi gửi.
-- Thêm index đảo chiều `notification_prefs(household_id, user_id)` cho truy vấn digest ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)).
+Added from [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Invoke the Edge Function from `pg_cron` via `pg_net` (`net.http_post`), reading `project_url` and the secret key from **Supabase Vault** (`vault.decrypted_secrets`); never hardcode keys in SQL ([SEC-07](../reviews/2026-12-30-supabase-security-review.md#sec-07)).
+- Run the cron job hourly (`0 * * * *`, UTC) and filter households with `EXTRACT(HOUR FROM (now() AT TIME ZONE h.timezone)) = h.digest_hour`; authenticate the caller at the top of the Edge Function; periodically prune `cron.job_run_details`; re-check `household_members` membership before sending.
+- Add the reverse index `notification_prefs(household_id, user_id)` for digest queries ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)).

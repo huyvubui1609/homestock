@@ -1,18 +1,18 @@
-# 0033. Quyền `admin`, khóa đồng thời và rate limit lời mời trong Postgres
+# 0033. `admin` permissions, concurrency locking, and invite rate limits in Postgres
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-[ADR 0004](./0004-multi-household-tenancy-and-rls.md) và [ADR 0013](./0013-hashed-invite-tokens.md) chưa chốt rõ phạm vi vai trò mà `admin` được cấp qua lời mời hoặc xóa bỏ, chưa chốt nơi đặt rate limit cho lời mời, và còn nguy cơ race condition vượt `max_uses` khi hai người dùng cùng mở một link ([SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)).
+[ADR 0004](./0004-multi-household-tenancy-and-rls.md) and [ADR 0013](./0013-hashed-invite-tokens.md) did not clarify which roles an `admin` may invite or remove, did not specify where invite rate limiting lives, and left a race condition that could exceed `max_uses` when two users open the same link concurrently ([SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)).
 
-## Quyết định
+## Decision
 
-1. **Quyền của `admin` với lời mời:** `admin` chỉ tạo được lời mời vai trò `member` hoặc `viewer`. Chỉ `owner` tạo được lời mời vai trò `admin`. Không có lời mời vai trò `owner` (`owner` chỉ đổi qua thao tác chuyển quyền).
-2. **Quyền của `admin` với thành viên:** `admin` chỉ đổi vai trò hoặc xóa `member`/`viewer`. Chỉ `owner` đổi vai trò hoặc xóa `admin`.
-3. **Rate limit trong Postgres:** đặt ngay trong RPC `invite_accept` qua bảng `invite_attempts (user_id, attempted_at, success)`. Quá 10 lần sai trong 1 giờ thì từ chối cho đến hết cửa sổ 1 giờ. Người mở link bắt buộc đăng nhập trước nên đếm theo `user_id` là đủ. Token 32 byte đã đủ chống dò; giới hạn này là lớp phòng thủ bổ sung.
-4. **Chống vượt `max_uses`:** trong `invite_accept`, khóa dòng lời mời bằng `SELECT ... FOR UPDATE` trước khi kiểm tra `revoked_at`, `expires_at`, `max_uses` và tăng `use_count` (không tăng nếu caller đã là thành viên).
+1. **`admin` invite permissions:** an `admin` can only create invites for `member` or `viewer`. Only an `owner` can create an `admin` invite. There are no `owner` invites (`owner` changes only through ownership transfer).
+2. **`admin` member permissions:** an `admin` can only change the role of or remove `member`/`viewer`. Only an `owner` can change the role of or remove an `admin`.
+3. **Rate limiting in Postgres:** enforce it directly inside the `invite_accept` RPC via `invite_attempts (user_id, attempted_at, success)`. Reject requests after more than 10 failed attempts within 1 hour until the 1-hour window passes. Callers must sign in before accepting an invite, so counting by `user_id` is sufficient. A 32-byte token already resists brute force; this limit is defense in depth.
+4. **Preventing `max_uses` races:** inside `invite_accept`, lock the invite row with `SELECT ... FOR UPDATE` before checking `revoked_at`, `expires_at`, and `max_uses`, and before incrementing `use_count` (do not increment if the caller is already a member).
 
 ```sql
 CREATE TABLE public.invite_attempts (
@@ -25,28 +25,28 @@ CREATE INDEX invite_attempts_user_time_idx
   ON public.invite_attempts (user_id, attempted_at DESC);
 ```
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Rate limit trong Postgres (`invite_attempts`) + `FOR UPDATE` (được chọn)
-- **Ưu điểm:** nằm đúng tại điểm vào duy nhất nên không thể gọi thẳng PostgREST `/rpc/invite_accept` để bỏ qua; không phải dựng Edge Function riêng chỉ để kiểm tra rate limit; `FOR UPDATE` khóa chặt đồng thời.
-- **Nhược điểm:** bảng `invite_attempts` phát sinh dòng ghi nhỏ, cần dọn bản ghi cũ định kỳ (hoặc chấp nhận dung lượng nhỏ ở quy mô gia đình).
+### Option A: Rate limit in Postgres (`invite_attempts`) + `FOR UPDATE` (selected)
+- **Pros:** enforced at the single entry point so direct PostgREST `/rpc/invite_accept` calls cannot bypass it; avoids a dedicated Edge Function just for rate limiting; `FOR UPDATE` serializes concurrent accepts cleanly.
+- **Cons:** `invite_attempts` generates a small stream of writes that should eventually be pruned (or tolerated at family scale).
 
-### Phương án B: Đặt rate limit ở Edge Function hoặc Cloudflare rule
-- **Ưu điểm:** chặn request trước khi chạm Postgres.
-- **Nhược điểm:** nếu RPC vẫn mở cho `authenticated` thì bị bypass qua `/rpc/...`; nếu khóa RPC phải thêm một hop Edge Function và quản lý secret `service_role`.
+### Option B: Rate limit in an Edge Function or Cloudflare rule
+- **Pros:** blocks requests before hitting Postgres.
+- **Cons:** if the RPC stays callable by `authenticated`, callers can bypass it via `/rpc/...`; locking down the RPC adds an Edge Function hop and `service_role` secret management.
 
-### Phương án C: Cho `admin` tạo lời mời `admin` và xóa `admin` khác
-- **Ưu điểm:** ít nhánh kiểm tra vai trò hơn.
-- **Nhược điểm:** cho phép `admin` leo quyền ngầm hoặc loại bỏ đồng cấp mà không qua `owner`.
+### Option C: Let `admin` create `admin` invites and remove other `admin`s
+- **Pros:** fewer role-check branches.
+- **Cons:** lets an `admin` escalate privileges silently or remove peers without `owner` involvement.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** đóng dứt điểm lỗ hổng bypass rate limit, leo quyền qua lời mời và race condition vượt `max_uses`; kiểm thử trực tiếp được bằng pgTAP ở M1.
-- **Tiêu cực:** cần bổ sung bảng `invite_attempts` (bật RLS, chặn client đọc/ghi trực tiếp) và index `(user_id, attempted_at DESC)`.
-- **Rủi ro:** người dùng thử sai nhiều lần có thể bị khóa thử 1 giờ; chấp nhận vì link mời hợp lệ không cần gõ tay. Nếu bảng `invite_attempts` phình lớn sau nhiều năm thì thêm job dọn dòng cũ hơn 24 giờ.
+- **Positive:** closes rate-limit bypass, privilege escalation through invites, and `max_uses` race conditions; directly testable with pgTAP in M1.
+- **Negative:** requires adding `invite_attempts` (with RLS enabled, blocking direct client reads/writes) and index `(user_id, attempted_at DESC)`.
+- **Risks:** a user with repeated bad attempts can be locked out for 1 hour; acceptable because valid invite links are not typed manually. If `invite_attempts` grows large after years, add a job to prune rows older than 24 hours.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 3, 4, 7)
-- Báo cáo rà soát: [SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)
-- Làm rõ cho: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md), [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 3, 4, 7)
+- Review report: [SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)
+- Clarifies: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md), [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)

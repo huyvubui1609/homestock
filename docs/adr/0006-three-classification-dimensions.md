@@ -1,43 +1,43 @@
-# 0006. Phân loại món theo 3 chiều độc lập
+# 0006. Classify items along 3 independent dimensions
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Trong thực tế gia đình, cùng một loại đồ dùng có thể nằm ở nhiều chỗ và phục vụ nhiều người khác nhau. Ví dụ: dầu gội ở phòng tắm chính dành riêng cho Ba, sữa tắm ở phòng tắm phụ cho cả nhà, băng cá nhân ở tủ thuốc cho Bé. Nếu gộp tất cả thành một cây thư mục duy nhất thì sẽ phải lặp danh mục hoặc không lọc được theo từng người.
+In a real household, the same type of item can live in multiple places and serve different people. For example: shampoo in the main bathroom just for Dad, body wash in the guest bathroom for the whole household, and bandages in the medicine cabinet for Baby. Combining everything into a single folder tree would force duplicate categories or make filtering by person impossible.
 
-## Quyết định
+## Decision
 
-Mỗi món trong `items` được phân loại theo 3 chiều hoàn toàn độc lập:
+Each item in `items` is classified along 3 completely independent dimensions:
 
-1. **Danh mục (`categories`):** trả lời "loại gì". Thiết kế cây 2 cấp nhờ cột `parent_id NULL`, có `sort_order` để sắp xếp.
-2. **Vị trí (`locations`):** trả lời "để ở đâu". Quan hệ một-nhiều (`items.location_id NULL`), có `sort_order`.
-3. **Người dùng đồ (`persons` qua bảng nối `item_persons`):** trả lời "dành cho ai". Một món gắn được với nhiều người (khóa ngoại qua `item_persons(item_id, person_id, household_id)`). Không có dòng nào trong `item_persons` nghĩa là món dành cho **cả nhà**.
+1. **Category (`categories`):** answers "what kind". Designed as a 2-level tree via `parent_id NULL`, with `sort_order` for ordering.
+2. **Location (`locations`):** answers "where stored". One-to-many relation (`items.location_id NULL`), with `sort_order`.
+3. **Person (`persons` via join table `item_persons`):** answers "who it is for". An item can link to multiple people (foreign keys via `item_persons(item_id, person_id, household_id)`). No rows in `item_persons` means the item is for **the whole household**.
 
-`persons` là thực thể tách rời với `household_members`: cột `linked_user_id NULL` cho phép gắn với một tài khoản đăng nhập khi cần, nhưng vẫn theo dõi được người không dùng app (em bé, ông bà, thú cưng).
+`persons` is separate from `household_members`: the optional `linked_user_id NULL` column lets a person link to a login account when needed, while still tracking people who do not use the app (babies, grandparents, pets).
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: 3 chiều độc lập (được chọn)
-- **Ưu điểm:** lọc và nhóm linh hoạt theo danh mục, vị trí hoặc người mà không nhân đôi danh mục; hỗ trợ em bé/thú cưng qua `persons`.
-- **Nhược điểm:** thêm một bảng nối `item_persons` và cần đồng bộ lọc trên cả 3 chiều trong UI.
+### Option A: 3 independent dimensions (selected)
+- **Pros:** flexible filtering and grouping by category, location, or person without duplicating categories; supports babies and pets through `persons`.
+- **Cons:** adds the `item_persons` join table and requires keeping filters in sync across all 3 dimensions in the UI.
 
-### Phương án B: Một cây phân loại duy nhất (vừa chứa phòng vừa chứa loại đồ)
-- **Ưu điểm:** schema ít bảng hơn.
-- **Nhược điểm:** người dùng bị buộc chọn hoặc gom theo phòng hoặc gom theo loại; không thể hỏi "tất cả đồ của Bé" hay "mọi dầu gội trong nhà" một cách chính xác.
+### Option B: A single classification tree (mixing rooms and item types)
+- **Pros:** fewer tables in the schema.
+- **Cons:** forces users to group either by room or by type; cannot accurately ask for "all items for Baby" or "every shampoo in the house".
 
-### Phương án C: Dùng hệ thống tag tự do
-- **Ưu điểm:** mềm dẻo nhất.
-- **Nhược điểm:** dễ gõ sai chính tả/tạo tag trùng, khó tạo bộ mẫu khi onboarding và khó gom nhóm chi tiêu theo danh mục trong thống kê.
+### Option C: Free-form tag system
+- **Pros:** most flexible.
+- **Cons:** prone to typos and duplicate tags, hard to seed templates during onboarding, and hard to group spending by category in statistics.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** trang Kho nhóm/lọc được theo cả 3 chiều; thống kê chi tiêu theo danh mục rõ ràng; mô hình phù hợp thực tế gia đình có trẻ nhỏ và thú cưng.
-- **Tiêu cực:** cần đảm bảo `item_persons` mang đúng `household_id` của cả `item` và `person` để không nối chéo hai nhà (cần constraint hoặc RLS kiểm tra).
-- **Rủi ro:** giao diện thêm món có thể rối nếu bắt nhập cả 3 chiều. Cách giảm thiểu: chỉ yêu cầu danh mục; vị trí và người dùng được phép để trống (mặc định cả nhà).
+- **Positive:** the Inventory screen can group and filter along all 3 dimensions; spending statistics by category are clear; the model fits households with young children and pets.
+- **Negative:** must ensure `item_persons` carries the same `household_id` as both `item` and `person` so two households can never be linked across boundaries (enforced by constraints or RLS).
+- **Risks:** the add-item UI could feel cluttered if all 3 dimensions were required. Mitigation: require only category; location and person are optional (defaulting to the whole household).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 2, 4, 5, 7)
-- Sao chép mẫu vào từng nhà: [0007-copy-templates-per-household.md](./0007-copy-templates-per-household.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 2, 4, 5, 7)
+- Copy templates per household: [0007-copy-templates-per-household.md](./0007-copy-templates-per-household.md)

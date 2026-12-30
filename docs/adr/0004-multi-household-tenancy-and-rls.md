@@ -1,65 +1,65 @@
-# 0004. Mô hình đa nhà (multi-tenancy) và phân quyền bằng RLS
+# 0004. Multi-household tenancy and RLS authorization
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Kho Nhà phục vụ gia đình mình trước nhưng kiến trúc phải sẵn sàng cho nhiều gia đình khác dùng chung một database. Một tài khoản có thể thuộc nhiều nhà (ví dụ nhà mình và nhà ông bà). Mọi rò rỉ dữ liệu chéo nhà là lỗi nghiêm trọng.
+Kho Nhà serves one family first, but the architecture must be ready for multiple households sharing one database. One account may belong to multiple households (for example, the user's home and their grandparents' home). Any cross-household data leak is a severe bug.
 
-## Quyết định
+## Decision
 
-Áp dụng mô hình multi-tenancy ở mức dòng trên một database PostgreSQL chung:
+Apply row-level multi-tenancy on a shared PostgreSQL database:
 
-- **Khóa cô lập:** mọi bảng thuộc sở hữu của nhà đều có cột `household_id` và có index bắt đầu bằng `household_id` (trừ các unique constraint kỹ thuật như `token_hash`, `client_op_id`, hoặc `item_id` trên mục mua sắm đang mở).
-- **Row Level Security (RLS):** bật RLS cho mọi bảng. Không có bảng nào mở quyền mặc định cho client.
-- **Hàm kiểm tra quyền:** tạo hàm `has_role(household_id, min_role)` với thuộc tính `SECURITY DEFINER` và `search_path` rỗng (tránh tấn công chèn object qua search_path). Mọi policy RLS và đầu mỗi hàm RPC kho đều gọi hàm này.
-- **4 vai trò trong `household_members`:** `owner`, `admin`, `member`, `viewer`:
-  - `viewer`: xem kho, lịch sử, thống kê.
-  - `member`: thêm/sửa/lưu trữ món; nhập, dùng, mở, bỏ hàng; thêm/đánh dấu danh sách mua.
-  - `admin`: quản lý danh mục, vị trí, người dùng đồ, cửa hàng; tạo/thu hồi lời mời; đổi vai trò (trừ `owner` và `admin` khác) và xóa thành viên (trừ `owner`); đổi tên nhà, tiền tệ, múi giờ.
-  - `owner`: toàn quyền, bao gồm chuyển quyền `owner` và xóa nhà.
-- **Quy tắc thành viên:**
-  - Mỗi nhà có đúng một `owner`, cưỡng chế bằng unique index trên `household_members` cho vai trò `owner`.
-  - `admin` không đổi được vai trò của `owner` hay `admin` khác; chỉ `owner` làm được.
-  - Thành viên bất kỳ tự rời nhà được, riêng `owner` phải chuyển quyền hoặc xóa nhà trước.
-  - Xóa tài khoản: nếu là `owner` của nhà còn người khác thì phải chuyển quyền trước; nếu nhà chỉ có một mình thì xóa luôn nhà.
+- **Isolation key:** every household-owned table includes a `household_id` column and an index leading with `household_id` (except technical unique constraints such as `token_hash`, `client_op_id`, or `item_id` on open shopping list items).
+- **Row Level Security (RLS):** enable RLS on every table. No table grants default access to clients.
+- **Permission helper:** define `has_role(household_id, min_role)` with `SECURITY DEFINER` and an empty `search_path` (to prevent object-injection attacks via `search_path`). Every RLS policy and the top of every stock RPC calls this function.
+- **4 roles in `household_members`:** `owner`, `admin`, `member`, `viewer`:
+  - `viewer`: read inventory, history, and statistics.
+  - `member`: add, edit, and archive items; purchase, consume, open, and discard stock; add and check off shopping list items.
+  - `admin`: manage categories, locations, persons, and stores; create and revoke invites; change roles (except `owner` and other `admin` users) and remove members (except `owner`); edit household name, currency, and timezone.
+  - `owner`: full access, including transferring ownership and deleting the household.
+- **Membership rules:**
+  - Each household has exactly one `owner`, enforced by a unique index on `household_members` for the `owner` role.
+  - An `admin` cannot change the role of the `owner` or another `admin`; only the `owner` can.
+  - Any member may leave a household voluntarily, except the `owner`, who must transfer ownership or delete the household first.
+  - Account deletion: if the user is the `owner` of a household with other members, they must transfer ownership first; if they are the sole member, the household is deleted as well.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Bảng chung có `household_id` + RLS + `has_role()` (được chọn)
-- **Ưu điểm:** vận hành đơn giản, một bộ migration duy nhất, hỗ trợ tự nhiên một tài khoản thuộc nhiều nhà, kiểm thử chéo nhà trực tiếp bằng pgTAP.
-- **Nhược điểm:** mọi bảng và index mới đều phải nhớ thêm `household_id` và viết policy; lỗi policy có thể làm lộ dữ liệu nếu thiếu test.
+### Option A: Shared tables with `household_id` + RLS + `has_role()` (selected)
+- **Pros:** simple operations, a single migration set, natural support for one account in multiple households, and direct cross-household testing with pgTAP.
+- **Cons:** every new table and index must include `household_id` and policies; policy mistakes can expose data if tests are missing.
 
-### Phương án B: Mỗi nhà một schema hoặc một database riêng
-- **Ưu điểm:** cô lập dữ liệu ở mức vật lý/logic cao hơn.
-- **Nhược điểm:** không phù hợp gói Supabase free, phức tạp khi chạy migration cho hàng trăm nhà, khó chuyển đổi nhanh giữa nhiều nhà và khó làm thống kê chéo sau này.
+### Option B: Separate schema or database per household
+- **Pros:** stronger physical or logical isolation.
+- **Cons:** does not fit the Supabase free plan, complicates running migrations across hundreds of households, makes switching between households harder, and complicates cross-household analytics later.
 
-### Phương án C: Kiểm tra quyền ở client hoặc chỉ trong Edge Functions
-- **Ưu điểm:** dễ viết bằng TypeScript.
-- **Nhược điểm:** client không đáng tin cậy; Supabase PostgREST mở trực tiếp tới database nên bỏ qua Edge Function sẽ vượt qua được kiểm tra quyền.
+### Option C: Enforce permissions on the client or only in Edge Functions
+- **Pros:** easy to write in TypeScript.
+- **Cons:** the client is untrusted; Supabase PostgREST exposes the database directly, so bypassing an Edge Function bypasses the permission check.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** bảo mật được cưỡng chế ngay tại tầng database, nhất quán cho mọi luồng (PostgREST, RPC, Realtime).
-- **Tiêu cực:** cần viết và bảo trì ma trận test pgTAP cho mọi cặp (vai trò × bảng × thao tác).
-- **Rủi ro:** hàm `SECURITY DEFINER` có thể vượt RLS nếu viết sai `search_path` hoặc thiếu kiểm tra đầu vào; ràng buộc `admin` không được phát hành lời mời vai trò `admin`/`owner` cần được đặc tả rõ khi triển khai RPC. Cách giảm thiểu: luôn đặt `search_path = ''`, gọi tên bảng đầy đủ schema, và khóa bằng test pgTAP (xem ADR 0023).
+- **Positive:** security is enforced directly at the database layer, consistently across PostgREST, RPC, and Realtime.
+- **Negative:** requires writing and maintaining a pgTAP test matrix for every `(role × table × operation)` tuple.
+- **Risks:** a `SECURITY DEFINER` function can bypass RLS if `search_path` is misconfigured or input validation is missing; the rule that `admin` cannot issue `admin`/`owner` invites must be explicitly enforced in the RPC implementation. Mitigation: always set `search_path = ''`, schema-qualify table names, and lock behavior down with pgTAP tests (see ADR 0023).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 2, 3, 7)
-- Đột biến kho qua hàm Postgres: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
-- Lời mời: [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
-- Storage ảnh: [0017-product-images.md](./0017-product-images.md)
-- Kiểm thử pgTAP: [0023-testing-strategy.md](./0023-testing-strategy.md)
-- Bổ sung bởi: [ADR 0031](./0031-no-private-items-in-v1.md), [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0033](./0033-admin-permissions-and-invite-limits.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0037](./0037-account-and-household-deletion.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 2, 3, 7)
+- Stock changes via Postgres functions: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
+- Invites: [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
+- Image storage: [0017-product-images.md](./0017-product-images.md)
+- pgTAP testing: [0023-testing-strategy.md](./0023-testing-strategy.md)
+- Extended by: [ADR 0031](./0031-no-private-items-in-v1.md), [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0033](./0033-admin-permissions-and-invite-limits.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0037](./0037-account-and-household-deletion.md)
 
-## Ghi chú triển khai
+## Implementation notes
 
-Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md) (không thay đổi quyết định ở trên):
-- Đặt `has_role()` trong schema `private` (không expose ra PostgREST), dùng `SECURITY DEFINER`, `SET search_path = ''`, lọc `households.deleted_at IS NULL`, bọc `(SELECT auth.uid())`, `REVOKE EXECUTE ... FROM PUBLIC, anon` và cấp `USAGE`/`EXECUTE` cho `authenticated` để policy RLS gọi được ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
-- Policy luôn dùng `TO authenticated`, bọc `(SELECT private.has_role(...))`, `UPDATE` luôn có cả `USING` và `WITH CHECK`; không dùng `auth.role()`. View (nếu có) dùng `WITH (security_invoker = true)` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
-- Dùng composite FK `(household_id, ...)` cho mọi tham chiếu cùng nhà (đặc biệt `item_persons`, `items`, `stock_lots`, `stock_movements`, `categories.parent_id`, `persons.linked_user_id`, `notification_prefs`) ([SEC-02](../reviews/2026-12-30-supabase-security-review.md#sec-02)).
-- `profiles`: chỉ cho xem dòng của mình hoặc người chung nhà; `UPDATE` kiểm tra `last_household_id IS NULL OR private.has_role(last_household_id, 'viewer')` ([SEC-10](../reviews/2026-12-30-supabase-security-review.md#sec-10)).
-- Các cột kiểm toán (`created_by`, `added_by`, `resolved_by`, `persons.linked_user_id`) dùng `ON DELETE SET NULL` để xóa tài khoản không làm mất lịch sử kho ([DB-02](../reviews/2026-12-30-supabase-security-review.md#db-02)).
-- Đánh index cho mọi cột FK và index đảo chiều `household_members(user_id, household_id)` ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)); cân nhắc `FORCE ROW LEVEL SECURITY` làm lớp phòng vệ phụ ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).
+Added from [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md) (does not change the decision above):
+- Place `has_role()` in the `private` schema (not exposed to PostgREST), use `SECURITY DEFINER`, `SET search_path = ''`, filter `households.deleted_at IS NULL`, wrap `(SELECT auth.uid())`, `REVOKE EXECUTE ... FROM PUBLIC, anon`, and grant `USAGE`/`EXECUTE` to `authenticated` so RLS policies can call it ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Always write policies `TO authenticated`, wrap `(SELECT private.has_role(...))`, include both `USING` and `WITH CHECK` on `UPDATE`, and do not use `auth.role()`. Any views must use `WITH (security_invoker = true)` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Use composite FKs `(household_id, ...)` for every intra-household reference (especially `item_persons`, `items`, `stock_lots`, `stock_movements`, `categories.parent_id`, `persons.linked_user_id`, and `notification_prefs`) ([SEC-02](../reviews/2026-12-30-supabase-security-review.md#sec-02)).
+- `profiles`: allow reading only one's own row or rows of shared-household members; `UPDATE` must check `last_household_id IS NULL OR private.has_role(last_household_id, 'viewer')` ([SEC-10](../reviews/2026-12-30-supabase-security-review.md#sec-10)).
+- Audit user-reference columns (`created_by`, `added_by`, `resolved_by`, `persons.linked_user_id`) use `ON DELETE SET NULL` so account deletion does not erase stock history ([DB-02](../reviews/2026-12-30-supabase-security-review.md#db-02)).
+- Index every FK column and add the reverse index `household_members(user_id, household_id)` ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)); consider `FORCE ROW LEVEL SECURITY` as defense in depth ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).

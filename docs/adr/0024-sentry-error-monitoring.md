@@ -1,40 +1,40 @@
-# 0024. Giám sát lỗi runtime bằng Sentry gói free
+# 0024. Runtime error monitoring with Sentry free tier
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Sau khi người nhà cài PWA và dùng hằng ngày trên nhiều dòng điện thoại Android/iOS khác nhau, lỗi runtime (đặc biệt lỗi JS trên iOS WebKit, lỗi replay hàng đợi mạng yếu hoặc lỗi gọi RPC) khó tái hiện lại nếu không có công cụ ghi nhận tự động.
+Once family members install the PWA and use it daily on different Android/iOS phones, runtime errors (especially JS errors on iOS WebKit, weak-network queue replay failures, or RPC errors) are hard to reproduce without automated capture.
 
-## Quyết định
+## Decision
 
-Tích hợp **Sentry gói free** để thu thập và cảnh báo lỗi runtime ở frontend.
+Integrate the **Sentry free tier** to capture and alert on frontend runtime errors.
 
-Không gửi thông tin nhạy cảm hoặc token bí mật trong payload lỗi (đặc biệt phải lọc/che URL `/join/<token>` và nội dung cá nhân nếu có).
+Do not send sensitive data or secret tokens in error payloads (in particular, scrub/mask `/join/<token>` URLs and any personal content).
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Sentry gói free (được chọn)
-- **Ưu điểm:** bắt lỗi tự động kèm stack trace (hỗ trợ source maps từ Vite), không tốn chi phí ban đầu, tích hợp tốt với React/TypeScript.
-- **Nhược điểm:** tăng nhẹ dung lượng bundle client; cần cấu hình lọc dữ liệu nhạy cảm (PII/token mời) và cập nhật CSP `_headers` cho phép gửi sự kiện.
+### Option A: Sentry free tier (selected)
+- **Pros:** captures errors automatically with stack traces (supports Vite source maps), zero upfront cost, integrates cleanly with React/TypeScript.
+- **Cons:** slight client bundle size increase; requires configuring sensitive data scrubbing (PII/invite tokens) and updating CSP `_headers` to allow event ingestion.
 
-### Phương án B: Chỉ dựa vào phản hồi thủ công từ người nhà hoặc console log
-- **Ưu điểm:** không thêm dependency và không cần CSP ngoại vi.
-- **Nhược điểm:** không biết stack trace hay thiết bị nào gây lỗi, khó debug lỗi xảy ra trên iPhone không gắn máy tính.
+### Option B: Rely only on manual family feedback or console logs
+- **Pros:** no extra dependency and no external CSP entries.
+- **Cons:** no stack traces or device details, making it hard to debug errors on an iPhone without a connected computer.
 
-### Phương án C: Tự dựng hệ thống thu thập lỗi (self-hosted Sentry / GlitchTip)
-- **Ưu điểm:** toàn quyền sở hữu log.
-- **Nhược điểm:** tốn chi phí server và công vận hành, đi ngược quyết định không tự vận hành backend server (ADR 0003).
+### Option C: Self-hosted error tracking (self-hosted Sentry / GlitchTip)
+- **Pros:** full ownership of logs.
+- **Cons:** adds server cost and operational burden, contradicting the decision not to self-host a backend server (ADR 0003).
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** phát hiện nhanh lỗi sản xuất trên thiết bị thật của người nhà mà không tốn phí.
-- **Tiêu cực:** cần quản lý upload source map hoặc dọn PII trong hook `beforeSend` của Sentry.
-- **Rủi ro:** vô tình gửi token mời `/join/<token>` hoặc dữ liệu riêng tư ra bên thứ ba; cần cấu hình che đường dẫn trong `beforeSend` và nêu rõ việc dùng công cụ báo lỗi trong trang chính sách quyền riêng tư.
+- **Positive:** fast detection of production errors on real family devices at zero cost.
+- **Negative:** requires managing source map uploads and stripping PII in Sentry's `beforeSend` hook.
+- **Risks:** accidentally sending `/join/<token>` invite tokens or private data to a third party; scrub paths in `beforeSend` and disclose the error-reporting tool in the privacy policy.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
-- Cơ chế lời mời: [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
-- Hosting và CSP `_headers`: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 5, 8)
+- Invite mechanism: [0013-hashed-invite-tokens.md](./0013-hashed-invite-tokens.md)
+- Hosting and CSP `_headers`: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)

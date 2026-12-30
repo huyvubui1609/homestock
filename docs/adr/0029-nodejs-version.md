@@ -1,42 +1,42 @@
-# 0029. Ghim phiên bản Node.js LTS cho phát triển và CI
+# 0029. Pin Node.js LTS version for development and CI
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
-- **Ngày chấp nhận:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
+- **Accepted date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Vite, Vitest, Playwright, ESLint và quá trình build trên Cloudflare Pages đều chạy trên Node.js. `PRODUCT_SPEC.md` chưa chốt phiên bản Node.js tối thiểu hoặc thống nhất giữa máy dev, GitHub Actions và Cloudflare Pages.
+Vite, Vitest, Playwright, ESLint, and Cloudflare Pages builds all run on Node.js. `PRODUCT_SPEC.md` did not pin a minimum Node.js version or align it across dev machines, GitHub Actions, and Cloudflare Pages.
 
-## Quyết định
+## Decision
 
-Ghim **bản Node.js Active LTS tại thời điểm làm M0** (dự kiến Node 26, xem [Node.js Previous Releases](https://nodejs.org/en/about/previous-releases)). Ở M0 kiểm tra Vite, Supabase CLI, Playwright và Cloudflare Pages build chạy được trên bản đó; nếu không tương thích thì dùng **Node 24 LTS**. Ghim thống nhất ở cả 3 nơi:
-- File `.nvmrc` ở gốc repo (và/hoặc `.node-version` để Cloudflare Pages đọc trực tiếp).
-- Trường `engines.node` trong `package.json`.
-- Tham số `node-version-file` trong workflow GitHub Actions.
+Pin the **Node.js Active LTS release at M0 kickoff** (expected Node 26, see [Node.js Previous Releases](https://nodejs.org/en/about/previous-releases)). During M0, verify Vite, Supabase CLI, Playwright, and Cloudflare Pages builds on that release; if incompatible, fall back to **Node 24 LTS**. Pin consistently in all 3 places:
+- `.nvmrc` at the repo root (and/or `.node-version` for Cloudflare Pages to read directly).
+- `engines.node` in `package.json`.
+- `node-version-file` in GitHub Actions workflows.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Ghim một bản Node.js LTS bằng `.nvmrc` + `engines` (đề xuất)
-- **Ưu điểm:** đồng nhất hành vi giữa máy dev, CI và môi trường build Cloudflare Pages; tránh lỗi do lệch phiên bản lớn giữa các máy.
-- **Nhược điểm:** cần cập nhật định kỳ khi nhánh LTS cũ hết vòng đời hỗ trợ.
+### Option A: Pin a single Node.js LTS via `.nvmrc` + `engines` (chosen)
+- **Pros:** consistent behavior across dev machines, CI, and Cloudflare Pages builds; prevents major-version drift across machines.
+- **Cons:** requires periodic upgrades when the older LTS line reaches end of life.
 
-### Phương án B: Luôn dùng bản Current mới nhất
-- **Ưu điểm:** có tính năng JS/Node mới nhất sớm.
-- **Nhược điểm:** dễ gặp lỗi tương thích với plugin Vite/ESLint/Playwright hoặc chưa được Cloudflare Pages hỗ trợ mặc định.
+### Option B: Always use the latest Current release
+- **Pros:** earliest access to new JS/Node features.
+- **Cons:** higher chance of compatibility issues with Vite/ESLint/Playwright plugins or lack of default support on Cloudflare Pages.
 
-### Phương án C: Không ghim phiên bản (dùng mặc định của từng môi trường)
-- **Ưu điểm:** không thêm file cấu hình.
-- **Nhược điểm:** build pass trên máy dev nhưng có thể gãy trên CI hoặc Cloudflare Pages do khác phiên bản Node.
+### Option C: Do not pin a version (use each environment's default)
+- **Pros:** no extra config files.
+- **Cons:** builds may pass locally and break in CI or Cloudflare Pages due to Node version differences.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** môi trường build tái lập được và dễ nâng cấp có kiểm soát bằng một PR duy nhất.
-- **Tiêu cực:** cần cập nhật số phiên bản khi chốt M0 và kiểm tra hỗ trợ thực tế trên Cloudflare Pages.
-- **Rủi ro:** chưa ghi số phiên bản cố định vì chưa chạy bước khởi tạo M0; khi chốt cần cập nhật ADR này (hoặc thay thế nếu đổi nhánh LTS lớn).
+- **Positive:** reproducible build environment that upgrades cleanly in a single controlled PR.
+- **Negative:** the exact version number must be recorded when M0 starts and verified on Cloudflare Pages.
+- **Risks:** no exact version is pinned yet because M0 initialization has not run; update this ADR once pinned (or supersede it if changing major LTS lines).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8, 9, 10)
-- Trình quản lý gói: [0026-package-manager.md](./0026-package-manager.md)
-- Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 8, 9, 10)
+- Package manager: [0026-package-manager.md](./0026-package-manager.md)
+- Open questions: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)

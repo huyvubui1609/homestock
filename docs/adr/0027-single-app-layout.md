@@ -1,42 +1,42 @@
-# 0027. Bố cục repository một ứng dụng (single app) thay vì monorepo
+# 0027. Single-app repository layout instead of a monorepo
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
-- **Ngày chấp nhận:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
+- **Accepted date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Dự án chỉ có một frontend PWA duy nhất (React + Vite) và một thư mục backend cấu hình/migration/Edge Functions cho Supabase. Chưa có app mobile native, dashboard admin riêng hay gói dùng chung nhiều repo. `PRODUCT_SPEC.md` chưa quy định bố cục thư mục.
+The project has a single frontend PWA (React + Vite) and one backend directory for Supabase config, migrations, and Edge Functions. There is no native mobile app, separate admin dashboard, or package shared across multiple repos. `PRODUCT_SPEC.md` did not specify a directory layout.
 
-## Quyết định
+## Decision
 
-Dùng bố cục **một ứng dụng đơn (single app)** ở gốc repo (`src/` + `supabase/` + `tests/`):
-- `src/`: mã nguồn React + TypeScript, service worker, i18n, schema Zod và type Supabase sinh tự động.
-- `supabase/`: migrations SQL, seed mẫu, Edge Functions (Deno) và test pgTAP.
-- `tests/`: kiểm thử Playwright.
-- `docs/`: tài liệu và ADR.
+Use a **single-app** layout at the repo root (`src/` + `supabase/` + `tests/`):
+- `src/`: React + TypeScript source, service worker, i18n, Zod schemas, and generated Supabase types.
+- `supabase/`: SQL migrations, sample seeds, Edge Functions (Deno), and pgTAP tests.
+- `tests/`: Playwright tests.
+- `docs/`: documentation and ADRs.
 
-Không dùng monorepo (Turborepo, Nx hoặc pnpm workspaces) ở v1.0.
+Do not use a monorepo (Turborepo, Nx, or pnpm workspaces) in v1.0.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Single app (`src/` + `supabase/`) (đề xuất)
-- **Ưu điểm:** cấu hình build, lint, test, CI và Cloudflare Pages đơn giản nhất; không có tầng trừu tượng thừa.
-- **Nhược điểm:** nếu sau v1.0 phát sinh nhiều app (ví dụ trang quản trị riêng hoặc app mobile native), sẽ cần tách gói chia sẻ lúc đó.
+### Option A: Single app (`src/` + `supabase/`) (chosen)
+- **Pros:** simplest build, lint, test, CI, and Cloudflare Pages configuration; no unnecessary abstraction layer.
+- **Cons:** if multiple apps appear after v1.0 (for example a separate admin site or native mobile app), shared packages will need to be extracted then.
 
-### Phương án B: Monorepo (workspaces + Turborepo)
-- **Ưu điểm:** sẵn sàng tách `apps/web`, `packages/shared-schemas`, `apps/admin`.
-- **Nhược điểm:** tốn thời gian cấu hình resolver cho Vite/TypeScript/Playwright/Cloudflare Pages ngay ở M0 trong khi chỉ có một app frontend.
+### Option B: Monorepo (workspaces + Turborepo)
+- **Pros:** ready to split into `apps/web`, `packages/shared-schemas`, and `apps/admin`.
+- **Cons:** wastes time configuring Vite/TypeScript/Playwright/Cloudflare Pages resolution in M0 when there is only one frontend app.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** khởi động M0 nhanh, mọi đường dẫn ngắn gọn, không cần quản lý phụ thuộc nội bộ giữa các package.
-- **Tiêu cực:** cần giữ ranh giới module sạch bên trong `src/` (ví dụ tách `src/schemas/` cho Zod và `src/lib/` cho logic thuần) để dễ tách sau nếu cần.
-- **Rủi ro:** Supabase Edge Functions chạy trên runtime Deno nên import schema từ `src/` cần cẩn thận không kéo module chỉ có ở trình duyệt.
+- **Positive:** faster M0 kickoff, shorter paths, no internal package dependency management.
+- **Negative:** keep clean module boundaries inside `src/` (for example separating `src/schemas/` for Zod and `src/lib/` for pure logic) so extraction later is straightforward.
+- **Risks:** Supabase Edge Functions run on Deno, so importing schemas from `src/` must avoid pulling in browser-only modules.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8, 10)
-- Stack frontend: [0014-frontend-stack.md](./0014-frontend-stack.md)
-- Trình quản lý gói: [0026-package-manager.md](./0026-package-manager.md)
-- Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 8, 10)
+- Frontend stack: [0014-frontend-stack.md](./0014-frontend-stack.md)
+- Package manager: [0026-package-manager.md](./0026-package-manager.md)
+- Open questions: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)

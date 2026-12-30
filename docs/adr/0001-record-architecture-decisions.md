@@ -1,48 +1,49 @@
-# 0001. Ghi lại quyết định kiến trúc bằng ADR
+# 0001. Record architecture decisions with ADRs
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Dự án Kho Nhà chưa có mã nguồn nhưng đã chốt nhiều quyết định về kiến trúc, cơ sở dữ liệu, bảo mật và hạ tầng trong `PRODUCT_SPEC.md`. Khi bắt đầu triển khai qua nhiều mốc (M0 đến M5), các thành viên hoặc agent cần biết rõ *tại sao* một thiết kế được chọn để không vô tình phá vỡ ràng buộc cũ.
+The Kho Nhà project has no source code yet, but many architecture, database, security, and infrastructure decisions are already finalized in `PRODUCT_SPEC.md`. As implementation proceeds across milestones (M0 through M5), team members and agents need to know *why* a design was chosen so they do not accidentally break existing constraints.
 
-## Quyết định
+## Decision
 
-Dự án sử dụng Architecture Decision Records (ADR) đặt trong `docs/adr/`, theo mẫu [0000-template.md](./0000-template.md).
+The project uses Architecture Decision Records (ADRs) stored in `docs/adr/`, following [0000-template.md](./0000-template.md).
 
-- **Quy ước đặt tên:** `NNNN-kebab-case-vietnamese-without-diacritics.md`, đánh số liên tiếp 4 chữ số bắt đầu từ `0001`.
-- **Ngôn ngữ:** nội dung và tiêu đề bằng tiếng Việt; tên bảng, cột, hàm, biến, SQL và tên file bằng tiếng Anh.
-- **Trạng thái hợp lệ:** `Proposed`, `Accepted`, `Superseded by NNNN`, `Deprecated`.
-- **Khi nào bắt buộc viết ADR:**
-  - Quy ước schema database hoặc cách ghi dữ liệu cốt lõi.
-  - Mô hình bảo mật, xác thực, phân quyền, lưu trữ dữ liệu nhạy cảm.
-  - Thêm dependency nền tảng hoặc dịch vụ bên thứ ba mới.
-  - Bất kỳ quyết định nào khó đảo ngược sau khi người nhà đã dùng thật.
-- **Tính bất biến:** ADR đã ở trạng thái `Accepted` không được viết lại để đổi quyết định. Khi cần thay đổi, tạo một ADR mới thay thế và cập nhật trạng thái của ADR cũ thành `Superseded by NNNN` kèm link. Chỉ được sửa lỗi chính tả hoặc link hỏng.
+- **Naming convention:** `NNNN-kebab-case-vietnamese-without-diacritics.md`, numbered sequentially with 4 digits starting from `0001`. (superseded by [ADR 0041](./0041-english-for-developer-artifacts.md))
+- **Language:** content and headings in Vietnamese; table, column, function, variable, SQL, and file names in English. (superseded by [ADR 0041](./0041-english-for-developer-artifacts.md))
+- **Valid statuses:** `Proposed`, `Accepted`, `Superseded by NNNN`, `Deprecated`.
+- **When an ADR is required:**
+  - Database schema conventions or core data-writing patterns.
+  - Security, authentication, authorization, or sensitive-data storage models.
+  - Adding a foundational dependency or a new third-party service.
+  - Any decision that is hard to reverse once family members start using the app.
+- **Immutability:** do not rewrite an `Accepted` ADR to change its decision. When a change is needed, write a new superseding ADR and update the old ADR's status to `Superseded by NNNN` with a link. Only typo fixes and broken links may be edited directly.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Thư mục ADR riêng trong repo (được chọn)
-- **Ưu điểm:** nằm sát mã nguồn, có lịch sử git, review chung qua PR, tách biệt lý do kỹ thuật khỏi đặc tả sản phẩm.
-- **Nhược điểm:** thêm thao tác tạo file và cập nhật mục lục khi có quyết định lớn.
+### Option A: Dedicated ADR folder in the repo (selected)
+- **Pros:** lives next to the code, keeps git history, is reviewed in PRs, and separates technical rationale from product specification.
+- **Cons:** adds the step of creating a file and updating the index for major decisions.
 
-### Phương án B: Gom toàn bộ lý do vào `PRODUCT_SPEC.md`
-- **Ưu điểm:** chỉ một file để đọc ban đầu.
-- **Nhược điểm:** file ngày càng dài, khó theo dõi quyết định nào đã bị thay thế và trộn lẫn yêu cầu sản phẩm với chi tiết kỹ thuật.
+### Option B: Put all rationale in `PRODUCT_SPEC.md`
+- **Pros:** only one file to read initially.
+- **Cons:** the file keeps growing, makes it hard to track which decisions were superseded, and mixes product requirements with technical details.
 
-### Phương án C: Lưu trên wiki hoặc ghi chú ngoài repo
-- **Ưu điểm:** dễ chỉnh sửa bằng giao diện web.
-- **Nhược điểm:** dễ lệch phiên bản so với code và agent lập trình không đọc được trực tiếp.
+### Option C: Store on a wiki or external notes
+- **Pros:** easy to edit in a web UI.
+- **Cons:** drifts from the code and cannot be read directly by coding agents.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** quyết định kỹ thuật có thể truy vết, dễ review ở M0–M5 và tránh tranh luận lặp lại.
-- **Tiêu cực:** cần duy trì bảng mục lục tại [README.md](./README.md) mỗi khi thêm hoặc thay thế ADR.
-- **Rủi ro:** ADR bị lỗi thời nếu dev đổi kiến trúc trong PR mà quên viết ADR mới. Cách giảm thiểu: đưa bước kiểm tra ADR vào quy trình review PR.
+- **Positive:** technical decisions are traceable, easy to review across M0–M5, and prevent repeated debates.
+- **Negative:** requires maintaining the index table in [README.md](./README.md) whenever an ADR is added or superseded.
+- **Risks:** ADRs can go stale if a developer changes the architecture in a PR without writing a new ADR. Mitigation: include an ADR check in the PR review workflow.
 
-## Liên quan
+## Related
 
-- Mẫu ADR: [0000-template.md](./0000-template.md)
-- Mục lục ADR: [README.md](./README.md)
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md)
+- ADR template: [0000-template.md](./0000-template.md)
+- ADR index: [README.md](./README.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md)
+- English for developer artifacts (supersedes naming and language rules): [0041-english-for-developer-artifacts.md](./0041-english-for-developer-artifacts.md)

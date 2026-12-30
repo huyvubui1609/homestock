@@ -1,20 +1,20 @@
-# 0032. Phạm vi ràng buộc `UNIQUE` theo nhà
+# 0032. Scope `UNIQUE` constraints by household
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-[ADR 0004](./0004-multi-household-tenancy-and-rls.md) giữ 3 ngoại lệ cho quy tắc index bắt đầu bằng `household_id`. Bản rà soát bảo mật phát hiện `stock_movements.client_op_id UNIQUE` toàn cục có nguy cơ rò rỉ chéo nhà nếu tra trước khi kiểm tra `has_role()` ([SEC-01](../reviews/2026-12-30-supabase-security-review.md#sec-01)), và `shopping_list_items` dùng `UNIQUE (item_id)` chưa đưa `household_id` lên đầu ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)). Ngoài ra, món đã lưu trữ (`archived_at IS NOT NULL`) có thể xung đột `barcode` nếu thêm lại cùng mã vạch.
+[ADR 0004](./0004-multi-household-tenancy-and-rls.md) kept 3 exceptions to the rule that indexes lead with `household_id`. The security review flagged that global `stock_movements.client_op_id UNIQUE` risks cross-household leakage if queried before checking `has_role()` ([SEC-01](../reviews/2026-12-30-supabase-security-review.md#sec-01)), and `shopping_list_items` used `UNIQUE (item_id)` without leading with `household_id` ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)). In addition, archived items (`archived_at IS NOT NULL`) could block re-adding the same `barcode`.
 
-## Quyết định
+## Decision
 
-Chuẩn hóa lại các ràng buộc `UNIQUE` theo phạm vi nhà:
+Standardize `UNIQUE` constraints to household scope:
 
-1. **`stock_movements`:** thay unique toàn cục bằng `UNIQUE (household_id, client_op_id)`. Mọi RPC `stock_*` gọi `private.has_role(p_household_id, 'member')` trước khi tra `(household_id, client_op_id)`; nếu trùng thì trả lại kết quả cũ.
-2. **`shopping_list_items`:** dùng partial unique index `UNIQUE (household_id, item_id) WHERE status = 'open'`.
-3. **`items`:** dùng partial unique index `UNIQUE (household_id, barcode) WHERE barcode IS NOT NULL AND archived_at IS NULL` để lưu trữ món cũ không chặn việc thêm lại cùng mã vạch.
-4. **Thu hẹp ngoại lệ index không bắt đầu bằng `household_id`:** chỉ còn hai ngoại lệ là `household_invites.token_hash` và `push_subscriptions.endpoint`.
+1. **`stock_movements`:** replace global unique with `UNIQUE (household_id, client_op_id)`. Every `stock_*` RPC calls `private.has_role(p_household_id, 'member')` before looking up `(household_id, client_op_id)`; if found, return the prior result.
+2. **`shopping_list_items`:** use a partial unique index `UNIQUE (household_id, item_id) WHERE status = 'open'`.
+3. **`items`:** use a partial unique index `UNIQUE (household_id, barcode) WHERE barcode IS NOT NULL AND archived_at IS NULL` so archiving an old item does not block re-adding the same barcode.
+4. **Narrow index exceptions:** only two indexes remain without a leading `household_id`: `household_invites.token_hash` and `push_subscriptions.endpoint`.
 
 ```sql
 ALTER TABLE public.stock_movements
@@ -30,24 +30,24 @@ CREATE UNIQUE INDEX items_hh_barcode_active_key
   WHERE barcode IS NOT NULL AND archived_at IS NULL;
 ```
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Đưa `household_id` đứng đầu và lọc `archived_at IS NULL` cho barcode (được chọn)
-- **Ưu điểm:** loại bỏ nguy cơ IDOR do trùng `client_op_id` giữa hai nhà, khớp quy ước multi-tenancy và hỗ trợ trực tiếp truy vấn theo `household_id`; tránh kẹt mã vạch khi lưu trữ món cũ.
-- **Nhược điểm:** cần sửa định nghĩa ràng buộc và test pgTAP tương ứng khi viết migration M2/M3.
+### Option A: Lead with `household_id` and filter `archived_at IS NULL` for barcodes (selected)
+- **Pros:** removes the IDOR risk from colliding `client_op_id` values across households, matches multi-tenancy conventions, supports `household_id`-scoped queries directly, and avoids stuck barcodes after archiving.
+- **Cons:** requires updating constraint definitions and corresponding pgTAP tests in M2/M3 migrations.
 
-### Phương án B: Giữ `UNIQUE (client_op_id)` toàn cục và `UNIQUE (item_id)`
-- **Ưu điểm:** không đổi so với bản nháp ban đầu.
-- **Nhược điểm:** vẫn tiềm ẩn rủi ro rò rỉ chéo nhà nếu hàm kho quên lọc `household_id` và giữ ngoại lệ không cần thiết khỏi quy ước của ADR 0004.
+### Option B: Keep global `UNIQUE (client_op_id)` and `UNIQUE (item_id)`
+- **Pros:** no change from the initial draft.
+- **Cons:** retains cross-household leak risk if a stock function forgets to filter `household_id`, and keeps an unnecessary exception to ADR 0004.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** cô lập chặt chẽ idempotency giữa các nhà, thu gọn danh sách ngoại lệ index xuống còn đúng 2 trường hợp bắt buộc, cho phép tái sử dụng barcode sau khi lưu trữ món cũ.
-- **Tiêu cực:** mọi RPC `stock_*` và truy vấn tra cứu `client_op_id` phải luôn truyền và lọc kèm `household_id`.
-- **Rủi ro:** chưa khóa cứng trường hợp hai món đã khôi phục lại cùng `barcode`; nếu thêm chức năng khôi phục món cần kiểm tra xung đột unique trước khi bỏ `archived_at`.
+- **Positive:** strict idempotency isolation across households, index exception list narrowed to the 2 required cases, and barcodes reusable after archiving old items.
+- **Negative:** every `stock_*` RPC and `client_op_id` lookup must always pass and filter by `household_id`.
+- **Risks:** restoring two archived items that share a `barcode` is not yet guarded; if item restore is added, check for unique conflicts before clearing `archived_at`.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7)
-- Báo cáo rà soát: [SEC-01](../reviews/2026-12-30-supabase-security-review.md#sec-01), [SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)
-- Bổ sung cho: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md), [0005-database-conventions.md](./0005-database-conventions.md), [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md), [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (section 7)
+- Review report: [SEC-01](../reviews/2026-12-30-supabase-security-review.md#sec-01), [SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)
+- Supplements: [0004-multi-household-tenancy-and-rls.md](./0004-multi-household-tenancy-and-rls.md), [0005-database-conventions.md](./0005-database-conventions.md), [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md), [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)

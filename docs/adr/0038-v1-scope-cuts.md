@@ -1,39 +1,39 @@
-# 0038. Cắt giảm phạm vi v1.0 (`avatar_path` và đa tiền tệ)
+# 0038. v1.0 scope cuts (`avatar_path` and multi-currency)
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Bản rà soát chỉ ra hai chi tiết chưa cần dùng trong v1.0 ([SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)): cột `profiles.avatar_path` không có màn hình tải ảnh đại diện (trong khi [ADR 0017](./0017-product-images.md) chỉ thiết kế bucket cho ảnh món), và chưa cần xây bộ định dạng/chuyển đổi đa tiền tệ ngoài VND khi người dùng mục tiêu là gia đình tại Việt Nam. Phần đích sao lưu của SIMP-01 được chốt riêng tại [ADR 0036](./0036-backup-scope.md).
+The review highlighted two details not needed in v1.0 ([SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)): `profiles.avatar_path` has no avatar upload screen (while [ADR 0017](./0017-product-images.md) only designs a bucket for item photos), and multi-currency formatting/conversion beyond VND is unnecessary when the target users are families in Vietnam. The backup-destination portion of SIMP-01 is decided separately in [ADR 0036](./0036-backup-scope.md).
 
-## Quyết định
+## Decision
 
-1. **Bỏ `profiles.avatar_path`:** không tạo cột này trong schema v1.0 và không dựng bucket ảnh đại diện riêng. Giao diện hiển thị chữ cái đầu kèm màu nền cho người dùng.
-2. **Chỉ dùng VND trong v1.0:**
-   - Vẫn giữ cột `households.currency` (`CHAR(3)`, mặc định `'VND'`) theo [ADR 0005](./0005-database-conventions.md) để rẻ khi mở rộng sau.
-   - Không cho đổi tiền tệ trong cài đặt nhà (bỏ mục đổi tiền tệ ở giao diện cài đặt nhà và bước 1 wizard tạo nhà).
-   - Format hiển thị bằng API chuẩn của trình duyệt: `Intl.NumberFormat('vi-VN', { style: 'currency', currency })`.
+1. **Drop `profiles.avatar_path`:** do not create this column in the v1.0 schema and do not create a separate avatar bucket. The UI shows initials on a colored background for each user.
+2. **VND only in v1.0:**
+   - Keep `households.currency` (`CHAR(3)`, default `'VND'`) per [ADR 0005](./0005-database-conventions.md) so expanding later stays cheap.
+   - Do not allow changing currency in household settings (remove the currency selector from household settings and step 1 of the create-household wizard).
+   - Format amounts using the standard browser API: `Intl.NumberFormat('vi-VN', { style: 'currency', currency })`.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Bỏ `avatar_path`, giữ cột `currency = 'VND'` nhưng khóa đổi ở UI (được chọn)
-- **Ưu điểm:** tránh tạo cột chết, bucket thừa và policy Storage không dùng; không phải viết bảng ánh xạ exponent cho nhiều loại tiền tệ ở v1.0 nhưng vẫn giữ chỗ rẻ trong schema.
-- **Nhược điểm:** nếu sau này cần ảnh đại diện hoặc tiền tệ khác VND sẽ phải bổ sung migration/policy và bảng exponent tương ứng.
+### Option A: Drop `avatar_path`, keep `currency = 'VND'` column but lock it in UI (selected)
+- **Pros:** avoids dead columns, extra buckets, and unused Storage policies; skips building a multi-currency exponent map in v1.0 while keeping a cheap hook in the schema.
+- **Cons:** adding avatars or non-VND currencies later will require a migration/policy and an exponent map.
 
-### Phương án B: Giữ `profiles.avatar_path` và hỗ trợ chọn đa tiền tệ ngay ở v1.0
-- **Ưu điểm:** không cần mở rộng giao diện hay schema sau này.
-- **Nhược điểm:** tăng phạm vi thiết kế bucket/policy avatar, luồng nén/upload và logic format số thập phân mà v1.0 chưa cần đến.
+### Option B: Keep `profiles.avatar_path` and support currency selection in v1.0
+- **Pros:** avoids later schema or UI additions.
+- **Cons:** widens scope to avatar bucket/policies, compression/upload flows, and decimal formatting logic not needed in v1.0.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** giảm độ phức tạp của schema, policy Storage, cài đặt nhà và kiểm thử ở M0–M4.
-- **Tiêu cực:** không cho đổi tiền tệ hay tải ảnh đại diện ở v1.0.
-- **Rủi ro:** không đáng kể. Lưu ý giữ quy ước `BIGINT` minor units của [ADR 0005](./0005-database-conventions.md) để khi mở rộng đa tiền tệ không phải đổi kiểu cột tiền.
+- **Positive:** simpler schema, Storage policies, household settings, and tests across M0–M4.
+- **Negative:** no currency switching or avatar uploads in v1.0.
+- **Risks:** negligible. Keep the `BIGINT` minor-units convention from [ADR 0005](./0005-database-conventions.md) so future multi-currency support does not require changing money column types.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 3, 4, 7)
-- Báo cáo rà soát: [SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)
-- Quy ước database: [0005-database-conventions.md](./0005-database-conventions.md)
-- Đích sao lưu duy nhất (phần còn lại của SIMP-01): [0036-backup-scope.md](./0036-backup-scope.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 3, 4, 7)
+- Review report: [SIMP-01](../reviews/2026-12-30-supabase-security-review.md#simp-01)
+- Database conventions: [0005-database-conventions.md](./0005-database-conventions.md)
+- Single backup destination (remaining part of SIMP-01): [0036-backup-scope.md](./0036-backup-scope.md)

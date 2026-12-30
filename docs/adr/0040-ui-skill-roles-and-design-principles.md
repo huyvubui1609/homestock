@@ -1,61 +1,61 @@
-# 0040. Phân vai 5 skill UI và nguyên tắc thiết kế v1.0
+# 0040. Roles of the 5 UI skills and v1.0 design principles
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Dự án sử dụng 5 skill UI (`impeccable`, `ui-ux-pro-max`, `hallmark`, `design-system`, `ui-styling`) và có thể phát sinh chồng lấn vai trò (ví dụ nhiều skill cùng sửa `DESIGN.md` hoặc đưa ra chuẩn khác nhau). Cần chốt ranh giới sở hữu từng file, thứ tự áp dụng cho màn hình mới và các nguyên tắc thiết kế cốt lõi cho v1.0.
+The project uses 5 UI skills (`impeccable`, `ui-ux-pro-max`, `hallmark`, `design-system`, `ui-styling`), which can overlap (for example, multiple skills editing `DESIGN.md` or setting conflicting rules). We need clear file ownership, an application order for new screens, and core design principles for v1.0.
 
-## Quyết định
+## Decision
 
-### 1. Phân vai cả 5 skill UI (dùng chung tất cả, lấy điểm mạnh từng skill)
+### 1. Roles of the 5 UI skills (use all five together for their strengths)
 
-| Skill | Vai trò chính |
+| Skill | Primary role |
 |---|---|
-| `impeccable` | Giữ `PRODUCT.md` (`init`), làm rõ phạm vi màn hình (`shape`), các vòng đánh giá/chỉnh UI đã có (`critique`, `audit`, `harden`, `clarify`, `adapt`, `polish`...). Được tạo `.impeccable/design.json` sinh từ `DESIGN.md`. |
-| `ui-ux-pro-max` | Kho quy tắc UX (accessibility, touch, form, điều hướng, responsive) và hướng dẫn theo stack (`react`, `shadcn`, `html-tailwind`). Ở M0 chạy `--design-system` một lần làm **nguồn tham khảo** (bảng màu, font, phong cách), lưu vào `docs/design/research/` làm đầu vào cho `hallmark`, không phải token chính thức. |
-| `hallmark` | Chốt hướng thiết kế ban đầu ở M0 dựa trên `PRODUCT.md` và `docs/design/research/`; áp các cổng chất lượng (Floor) và chạy `sloplint --render` cho mỗi màn hình mới. Không dùng trên thiết kế đã có trừ khi được gọi đích danh. |
-| `design-system` | Kiến trúc token 3 lớp (primitive -> semantic -> component) trong `src/styles/tokens.css` map vào Tailwind `@theme`, ma trận trạng thái component và script `validate-tokens` chạy trong CI. Bỏ qua phần tạo slide. |
-| `ui-styling` | Code component bằng `shadcn/ui` (Radix) + Tailwind, layout mobile-first và ARIA. |
+| `impeccable` | Owns `PRODUCT.md` (`init`), screen scoping (`shape`), and review/refinement of existing UI (`critique`, `audit`, `harden`, `clarify`, `adapt`, `polish`, etc.). Generates `.impeccable/design.json` from `DESIGN.md`. |
+| `ui-ux-pro-max` | UX rule library (accessibility, touch, forms, navigation, responsive) and stack guidance (`react`, `shadcn`, `html-tailwind`). In M0, run `--design-system` once as **reference input** (palette, fonts, style) saved to `docs/design/research/` to feed `hallmark`; it does not define official tokens. |
+| `hallmark` | Sets initial design direction in M0 from `PRODUCT.md` and `docs/design/research/`; enforces its hard Floor and runs `sloplint --render` for each new screen. Never use it on an existing design unless explicitly named. |
+| `design-system` | Three-layer token architecture (primitive -> semantic -> component) in `src/styles/tokens.css` mapped into Tailwind `@theme`, component state matrices, and the `validate-tokens` CI check. Skip slide generation. |
+| `ui-styling` | Implements components with `shadcn/ui` (Radix) + Tailwind, mobile-first layouts, and ARIA wiring. |
 
-### 2. Quyền sở hữu `DESIGN.md` và thứ tự làm việc
+### 2. `DESIGN.md` ownership and workflow order
 
-- **Một file `DESIGN.md` duy nhất, chia 2 phần rõ chủ:** phần "Hướng thiết kế" (định hướng, nguyên tắc, Floor) do `hallmark` viết; phần "Token và component" do `design-system` cấu trúc và `impeccable document` cập nhật. Skill nào chỉ sửa phần của mình; không skill nào ghi đè toàn bộ file.
-- **Chuẩn chặt hơn thắng:** khi hai skill có chuẩn khác nhau thì lấy chuẩn chặt hơn. Chuẩn trong `AGENTS.md` là mức sàn; skill được nâng lên, không được hạ xuống.
-- **Thứ tự cho màn hình mới:** `impeccable shape` -> `ui-ux-pro-max` (quy tắc UX, stack) -> `hallmark` (hướng thiết kế; nếu đã có `DESIGN.md` thì theo nó) -> `design-system` (token, ma trận trạng thái) -> `ui-styling` (code) -> `hallmark sloplint --render` + `impeccable critique/audit/harden/polish` -> `impeccable document` cập nhật phần token của `DESIGN.md`.
-- **Dòng comment đóng dấu đầu CSS của `hallmark`:** giữ trong mã nguồn; minifier bỏ comment khi build nên không lọt ra bản phát hành và không trái lời khuyên của `impeccable`.
+- **Single `DESIGN.md`, split into 2 clearly owned sections:** the "Direction" section (direction, principles, Floor) is written by `hallmark`; the "Tokens and components" section is structured by `design-system` and updated by `impeccable document`. Each skill edits only its own section; no skill overwrites the entire file.
+- **Stricter standard wins:** when two skills disagree, apply the stricter standard. Standards in `AGENTS.md` are the floor; skills may raise them, never lower them.
+- **Order for a new screen:** `impeccable shape` -> `ui-ux-pro-max` (UX/stack rules) -> `hallmark` (direction; follow existing `DESIGN.md` once it exists) -> `design-system` (tokens, state matrices) -> `ui-styling` (implementation) -> `hallmark sloplint --render` + `impeccable critique/audit/harden/polish` -> `impeccable document` (update the tokens section of `DESIGN.md`).
+- **`hallmark` CSS header stamp comment:** keep it in source; the minifier strips comments during build, so it does not leak into release bundles and does not conflict with `impeccable`.
 
-### 3. Nguyên tắc thiết kế Kho Nhà v1.0
+### 3. Kho Nhà v1.0 design principles
 
-- **Chế độ giao diện:** app vận hành (Operate), ưu tiên thao tác nhanh bằng một tay.
-- **Chủ đề:** v1.0 chỉ có giao diện sáng; token đặt theo nghĩa (semantic) để thêm dark mode sau không phải sửa component.
-- **Trạng thái món:** luôn thể hiện bằng **màu + icon + chữ** cho cả 6 trạng thái: đã hết hạn, sắp hết hạn, đang mở, sắp hết hàng, đã hết, đang chờ gửi. Màu cụ thể do `hallmark` chọn và phải đạt chuẩn tương phản trong `AGENTS.md`.
-- **Font:** một font sans duy nhất, đủ dấu tiếng Việt, hỗ trợ chữ số đều (`tabular figures`), tự host (không gọi Google Fonts CDN để chạy được khi mạng yếu và tránh lộ dữ liệu cho bên thứ ba). Ứng viên: Be Vietnam Pro hoặc Inter (`hallmark` chọn ở M0).
-- **Bố cục:** danh sách kho dạng dòng gọn (chiều cao tối thiểu 44 px, nút **−**/**+** lớn); chi tiết món dạng thẻ.
-- **Điều hướng:** thanh dưới 5 tab: Cần chú ý, Kho, Mua sắm, Thống kê, Nhà (cài đặt). Nút nổi "Thêm / Quét" ở tab Cần chú ý và Kho. Từ 1024 px chuyển thành sidebar.
-- **Icon:** dùng `lucide-react` (đi kèm `shadcn/ui`), không dùng emoji làm icon.
-- **Chuyển động:** 150–250 ms, chỉ dùng cho chuyển trạng thái, tắt khi bật `prefers-reduced-motion`.
-- **Tương tác và phản hồi:** dữ liệu cache hiện ngay; skeleton chỉ hiện khi chưa có cache; spinner chỉ nằm trong nút đang gửi. Kiểm tra form khi rời ô và khi gửi. Hộp xác nhận cho thao tác không hoàn tác được (xóa nhà, xóa tài khoản, xóa thành viên); thao tác kho dùng snackbar Hoàn tác 5 giây. Thanh "đang chờ gửi" nằm trên cùng, ngay dưới thanh tiêu đề.
+- **Interface mode:** operational app (Operate), prioritizing fast one-handed actions.
+- **Theme:** light theme only in v1.0; name tokens semantically so dark mode can be added later without changing components.
+- **Item statuses:** always convey status using **color + icon + text** for all 6 states: expired (UI: "đã hết hạn"), expiring soon (UI: "sắp hết hạn"), open (UI: "đang mở"), low stock (UI: "sắp hết hàng"), out of stock (UI: "đã hết"), and pending sync (UI: "đang chờ gửi"). Specific colors are chosen by `hallmark` and must meet the contrast standards in `AGENTS.md`.
+- **Typography:** a single sans font that supports Vietnamese diacritics and `tabular figures`, self-hosted (no Google Fonts CDN calls, so it works on weak networks and avoids leaking requests to third parties). Candidates: Be Vietnam Pro or Inter (`hallmark` selects in M0).
+- **Layout:** compact inventory list rows (minimum 44 px height, large **−**/**+** buttons); card layout for item detail.
+- **Navigation:** 5-tab bottom bar: **Needs attention** (UI: "Cần chú ý"), **Inventory** (UI: "Kho"), **Shopping** (UI: "Mua sắm"), **Stats** (UI: "Thống kê"), and **Household** (UI: "Nhà") (settings). Floating **Add / Scan** button (UI: "Thêm / Quét") on the Needs attention and Inventory tabs. Switches to a sidebar at 1024 px and above.
+- **Icons:** use `lucide-react` (bundled with `shadcn/ui`); do not use emojis as icons.
+- **Motion:** 150–250 ms for state transitions only; disabled when `prefers-reduced-motion` is enabled.
+- **Interaction and feedback:** show cached data immediately; show skeletons only when no cache exists; show spinners only inside submitting buttons. Validate forms on blur and submit. Use confirmation dialogs for irreversible actions (delete household, delete account, remove member); stock actions use a 5-second **Undo** snackbar (UI: "Hoàn tác"). The **pending sync** bar (UI: "đang chờ gửi") sits at the top, right below the title bar.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Dùng chung cả 5 skill, chia rõ ranh giới và chọn chuẩn chặt hơn (được chọn)
-- **Ưu điểm:** tận dụng điểm mạnh của từng skill, tránh xung đột khi ghi `DESIGN.md`, giữ một hệ token và một nguồn sự thật thiết kế thống nhất.
-- **Nhược điểm:** quy trình cho màn hình mới có nhiều bước, cần kỷ luật không để skill sửa lấn phần file của nhau.
+### Option A: Use all 5 skills together with clear boundaries and strictest-wins rule (selected)
+- **Pros:** leverages each skill's strengths, prevents `DESIGN.md` edit conflicts, and maintains one token system and design source of truth.
+- **Cons:** multi-step process for new screens; requires discipline so no skill edits outside its owned section.
 
-### Phương án B: Bỏ bớt skill để chỉ giữ 1–2 công cụ
-- **Ưu điểm:** ít quy tắc phải nhớ hơn.
-- **Nhược điểm:** không đáp ứng yêu cầu người dùng muốn dùng chung cả 5 skill và làm mất lợi thế riêng (cổng `sloplint` của `hallmark`, token 3 lớp + `validate-tokens` của `design-system`, tra cứu UX/stack của `ui-ux-pro-max`).
+### Option B: Drop some skills and keep only 1–2 tools
+- **Pros:** fewer rules to track.
+- **Cons:** does not meet the user's goal of using all 5 skills together and drops unique benefits (`hallmark`'s `sloplint` gate, `design-system`'s 3-layer tokens + `validate-tokens`, `ui-ux-pro-max`'s UX/stack lookup).
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** giao diện v1.0 nhất quán, đủ khả năng truy cập, không phụ thuộc CDN ngoài cho font và có ranh giới rõ giữa các skill UI.
-- **Tiêu cực:** cần duy trì song song `DESIGN.md` (2 phần), `src/styles/tokens.css` và script `validate-tokens` trong CI ngay từ M0.
-- **Rủi ro:** kết quả `--design-system` của `ui-ux-pro-max` có thể bị dùng nhầm làm token chính thức nếu không tách riêng trong `docs/design/research/`.
+- **Positive:** consistent v1.0 UI, solid accessibility, no external CDN font dependency, and clear boundaries between UI skills.
+- **Negative:** requires maintaining `DESIGN.md` (2 sections), `src/styles/tokens.css`, and the `validate-tokens` CI script from M0.
+- **Risks:** `ui-ux-pro-max`'s `--design-system` output could be mistaken for official tokens if not kept isolated under `docs/design/research/`.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
-- Stack frontend: [0014-frontend-stack.md](./0014-frontend-stack.md)
-- Chiến lược mạng yếu (hàng đợi chờ gửi): [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 5, 8)
+- Frontend stack: [0014-frontend-stack.md](./0014-frontend-stack.md)
+- Weak-network strategy (pending-operations queue): [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)

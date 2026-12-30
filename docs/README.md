@@ -1,22 +1,24 @@
-# Tài liệu dự án Kho Nhà
+# Kho Nhà project documentation
 
-Thư mục `docs/` chứa đặc tả sản phẩm, kiến trúc tổng quan, bảng thuật ngữ, câu hỏi mở và các quyết định kiến trúc (ADR).
+The `docs/` directory holds the product specification, architecture overview, glossary, open questions, and Architecture Decision Records (ADRs).
 
-## Danh mục tài liệu
+Language policy: all developer-facing docs, code, comments, and commits are English; end-user app content is Vietnamese (see [ADR 0041](./adr/0041-english-for-developer-artifacts.md)).
 
-- [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) — Đặc tả sản phẩm v0.3 (nguồn gốc của phạm vi, schema, hạ tầng và lộ trình M0–M5).
-- [DECISIONS.md](./DECISIONS.md) — Nhật ký tổng hợp toàn bộ quyết định sản phẩm, kỹ thuật và cách làm việc đã chốt.
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — Tổng quan kiến trúc một trang: thành phần, sơ đồ, luồng dữ liệu chính và ranh giới tin cậy.
-- [GLOSSARY.md](./GLOSSARY.md) — Bảng thuật ngữ miền nghiệp vụ ánh xạ tiếng Việt sang định danh tiếng Anh trong code và DB.
-- [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) — Bảng đối chiếu các mục đã chốt, việc người dùng cần tự làm và kiểm chứng theo mốc.
-- [reviews/2026-12-30-supabase-security-review.md](./reviews/2026-12-30-supabase-security-review.md) — Review thiết kế database, RLS, bảo mật Supabase và độ gọn v1.0.
-- [adr/README.md](./adr/README.md) — Mục lục toàn bộ Architecture Decision Records (ADR) và hướng dẫn thêm ADR mới.
+## Document index
 
-## Thứ tự đọc cho người mới
+- [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) — Product specification v0.3 (source of truth for scope, schema, infrastructure, and the M0–M5 roadmap).
+- [DECISIONS.md](./DECISIONS.md) — Consolidated log of all confirmed product, technical, and workflow decisions.
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — One-page architecture overview: components, diagram, main data flows, and trust boundaries.
+- [GLOSSARY.md](./GLOSSARY.md) — Domain glossary mapping English code/DB identifiers to Vietnamese UI terms.
+- [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) — Index of resolved topics, user actions, and milestone verification checks.
+- [reviews/2026-12-30-supabase-security-review.md](./reviews/2026-12-30-supabase-security-review.md) — Review of database design, RLS, Supabase security, and v1.0 simplicity.
+- [adr/README.md](./adr/README.md) — Index of all Architecture Decision Records (ADRs) and instructions for adding new ones.
 
-1. Đọc [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) để nắm phạm vi, khái niệm và lộ trình M0–M5.
-2. Đọc [DECISIONS.md](./DECISIONS.md) để xem nhanh toàn bộ quyết định đã chốt.
-3. Đọc [GLOSSARY.md](./GLOSSARY.md) để dùng đúng thuật ngữ và tên định danh tiếng Anh.
-4. Đọc [ARCHITECTURE.md](./ARCHITECTURE.md) để hiểu toàn cảnh hệ thống và các ranh giới tin cậy.
-5. Tra cứu [adr/README.md](./adr/README.md) khi cần biết lý do đằng sau một quyết định cụ thể (schema, RLS, kho, mạng yếu, auth, deploy).
-6. Xem [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) để biết việc người dùng cần tự làm và các điểm cần kiểm chứng theo mốc.
+## Reading order for newcomers
+
+1. Read [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) for scope, concepts, and the M0–M5 roadmap.
+2. Read [DECISIONS.md](./DECISIONS.md) for a quick view of all confirmed decisions.
+3. Read [GLOSSARY.md](./GLOSSARY.md) to use consistent domain terms and English identifiers.
+4. Read [ARCHITECTURE.md](./ARCHITECTURE.md) for the overall system and trust boundaries.
+5. Check [adr/README.md](./adr/README.md) when you need the rationale behind a specific decision (schema, RLS, stock, weak networks, auth, deployment).
+6. Check [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) for remaining user actions and milestone verification checks.

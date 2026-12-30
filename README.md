@@ -1,39 +1,41 @@
 # Kho Nhà
 
-Ứng dụng web tiến bộ (PWA) quản lý đồ dùng gia đình: theo dõi số lượng theo bao bì, hạn sử dụng và hạn sau mở nắp, lịch sử biến động kho, danh sách mua sắm realtime, nhắc nhở web push và thống kê chi tiêu. Hỗ trợ mở app khi mạng yếu, xem dữ liệu đã cache và xếp hàng thao tác tự gửi lại.
+Progressive Web App (PWA) for household inventory management: whole-unit package tracking, expiry and period-after-opening (PAO) tracking, stock movement history, realtime shopping list, web push reminders, and spending statistics. Opens on weak networks with cached data and queues offline actions for automatic replay.
 
-Tên sản phẩm chính thức là **Kho Nhà** (slug `khonha`, domain dự kiến `khonha.app`; xem [DECISIONS.md](docs/DECISIONS.md)).
+The official product name is **Kho Nhà** (slug `khonha`, planned domain `khonha.app`; see [DECISIONS.md](docs/DECISIONS.md)).
 
-## Trạng thái
+Language policy: all developer-facing docs, code, comments, and commits are English; end-user app content is Vietnamese (see [ADR 0041](docs/adr/0041-english-for-developer-artifacts.md)).
 
-Đang ở giai đoạn tài liệu. Chưa có mã nguồn ứng dụng hay cấu hình Supabase.
-Mốc triển khai tiếp theo: **M0 Nền móng** theo mục 10 của [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md).
+## Status
 
-## Tài liệu
+Documentation phase only. No application code or Supabase configuration exists yet.
+Next milestone: **M0 Foundation** per section 10 of [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md).
 
-- [Đặc tả sản phẩm](docs/PRODUCT_SPEC.md) — phạm vi v1.0, vai trò, thiết kế database, bảo mật, lộ trình M0–M5.
-- [Nhật ký quyết định](docs/DECISIONS.md) — tổng hợp toàn bộ quyết định đã chốt.
-- [Mục lục tài liệu](docs/README.md)
-- [Kiến trúc hệ thống](docs/ARCHITECTURE.md)
-- [Thuật ngữ](docs/GLOSSARY.md)
-- [Câu hỏi còn mở](docs/OPEN_QUESTIONS.md)
-- [Nhật ký quyết định kiến trúc (ADR)](docs/adr/README.md)
-- [Hướng dẫn cho AI agent](AGENTS.md) (tiếng Anh)
+## Documentation
 
-## Công nghệ dự kiến
+- [Product specification](docs/PRODUCT_SPEC.md) — v1.0 scope, roles, database design, security, M0–M5 roadmap.
+- [Decision log](docs/DECISIONS.md) — consolidated log of all confirmed decisions.
+- [Docs index](docs/README.md)
+- [System architecture](docs/ARCHITECTURE.md)
+- [Glossary](docs/GLOSSARY.md)
+- [Open questions](docs/OPEN_QUESTIONS.md)
+- [Architecture Decision Records (ADRs)](docs/adr/README.md)
+- [Agent instructions](AGENTS.md)
 
-| Lớp | Lựa chọn |
+## Planned stack
+
+| Layer | Choice |
 |---|---|
-| Ngôn ngữ | TypeScript strict |
+| Language | TypeScript strict |
 | UI | React, Vite, Tailwind CSS, shadcn/ui (Radix) |
-| Routing và dữ liệu | TanStack Router, TanStack Query (persist IndexedDB) |
-| Form và kiểm tra dữ liệu | React Hook Form, Zod (dùng chung schema) |
-| PWA | `vite-plugin-pwa` chế độ `injectManifest` |
-| Quét mã vạch | Polyfill `barcode-detector` (Chrome API / ZXing WebAssembly) |
-| i18n | i18next (tiếng Việt mặc định) |
+| Routing and data | TanStack Router, TanStack Query (IndexedDB persistence) |
+| Forms and validation | React Hook Form, Zod (shared schemas) |
+| PWA | `vite-plugin-pwa` in `injectManifest` mode |
+| Barcode scanning | `barcode-detector` polyfill (Chrome API / ZXing WebAssembly) |
+| i18n | i18next (Vietnamese default) |
 | Backend | Supabase (Postgres, Auth, RLS, Storage, Realtime, Edge Functions, `pg_cron`) |
-| Email | Resend qua SMTP |
-| Theo dõi lỗi | Sentry |
-| Hosting và CI/CD | Cloudflare Pages, GitHub Actions |
-| Kiểm thử | Vitest + Testing Library, Playwright (Chromium + WebKit), pgTAP |
-| Migration | Supabase CLI |
+| Email | Resend via SMTP |
+| Error tracking | Sentry |
+| Hosting and CI/CD | Cloudflare Pages, GitHub Actions |
+| Testing | Vitest + Testing Library, Playwright (Chromium + WebKit), pgTAP |
+| Migrations | Supabase CLI |

@@ -1,35 +1,35 @@
-# 0008. Đếm số lượng theo bao bì bằng số nguyên
+# 0008. Count stock quantities as integer packages
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Trong đời sống gia đình, người dùng thường chỉ cần biết "còn 2 chai dầu gội, 3 gói tã" chứ không cân đo chính xác từng ml hay gram mỗi lần dùng. Độ ma sát nhập liệu quyết định trực tiếp việc cả nhà có chịu dùng app lâu dài hay không.
+In daily family life, people usually only need to know "2 bottles of shampoo and 3 packs of diapers left", not exact milliliters or grams after each use. Input friction directly determines whether the whole household keeps using the app over time.
 
-## Quyết định
+## Decision
 
-Đếm số lượng tồn kho (`items.quantity`, `stock_lots.quantity`, `shopping_list_items.quantity`, `stock_movements.delta`) theo **đơn vị bao bì** (`unit_label`: chai, gói, hộp, tuýp...) dưới dạng **số nguyên** (`INT`, ràng buộc `>= 0` cho tồn kho).
+Count stock quantities (`items.quantity`, `stock_lots.quantity`, `shopping_list_items.quantity`, `stock_movements.delta`) by **package unit** (`unit_label`, e.g., bottle / "chai", pack / "gói", box / "hộp", tube / "tuýp"...) as **integers** (`INT`, constrained `>= 0` for on-hand stock).
 
-Dung tích/khối lượng của mỗi bao bì (ví dụ `650`, `'ml'`) được lưu riêng ở cặp cột tùy chọn `size_value NUMERIC NULL` và `size_unit NULL` trên `items` (và có thể ghi đè trên `stock_lots` khi mua khác quy cách). Cặp này dùng để hiển thị thông tin và tính giá trên mỗi đơn vị (ví dụ đồng/ml), không dùng để trừ tồn kho từng phần.
+Each package's volume or weight (for example `650`, `'ml'`) is stored separately in optional columns `size_value NUMERIC NULL` and `size_unit NULL` on `items` (and can be overridden on `stock_lots` when buying a different pack size). These columns are for display and unit-price calculations (e.g., VND/ml), never for fractional stock deduction.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Số nguyên theo bao bì (được chọn)
-- **Ưu điểm:** thao tác một chạm (**−** / **+**), không phải ước lượng phần còn lại, dễ đồng bộ và tránh sai số khi hai người cùng bấm trừ; đủ chính xác để tự thêm vào danh sách mua.
-- **Nhược điểm:** không phản ánh chính xác mức hao hụt giữa chừng (ví dụ 1 chai dùng 80% vẫn hiện là 1 chai).
+### Option A: Integer package counts (selected)
+- **Pros:** one-tap actions (**−** / **+**), no estimating remaining amounts, easy sync without rounding bugs when two people tap consume at once; accurate enough to auto-add to the shopping list.
+- **Cons:** does not show mid-package depletion (for example, an 80%-used bottle still reads as 1 bottle).
 
-### Phương án B: Số thực / đo theo khối lượng, thể tích liên tục (ml, g, %)
-- **Ưu điểm:** biết chính xác lượng còn lại và tính tiêu thụ chi tiết hơn.
-- **Nhược điểm:** đòi hỏi người dùng tự ước lượng hoặc nhập số sau mỗi lần dùng; gây phiền phức khiến người nhà bỏ app; phát sinh sai số làm tròn và khó chuyển đổi đơn vị.
+### Option B: Floating-point / continuous weight or volume tracking (ml, g, %)
+- **Pros:** exact remaining amount and finer consumption tracking.
+- **Cons:** forces users to estimate or enter numbers after every use; adds friction that drives family members away; introduces rounding errors and unit-conversion complexity.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** UX nhanh gọn trên điện thoại, logic lô và hàm trừ kho đơn giản, nhất quán với chế độ "Mở 1 cái".
-- **Tiêu cực:** với món dùng lâu (chai lớn), thời điểm cảnh báo hết hàng phụ thuộc vào ngưỡng tối thiểu (`min_quantity`) thay vì % còn lại trong chai đang mở.
-- **Rủi ro:** người dùng muốn theo dõi độ vơi của chai đang mở sẽ không thấy %; trong v1.0 đã giải quyết một phần bằng trạng thái lô đang mở và hạn dùng sau khi mở (xem ADR 0009).
+- **Positive:** fast phone UX, simple lot and stock-deduction logic, consistent with the **Open one** action (UI: "Mở 1 cái").
+- **Negative:** for long-lasting items (large bottles), restock alerts depend on `min_quantity` rather than the percentage left in an opened bottle.
+- **Risks:** users who want to track how low an opened bottle is will not see a percentage; v1.0 partially addresses this with the opened-lot state and period after opening (see ADR 0009).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 1, 5, 7)
-- Quản lý lô và hạn sử dụng: [0009-lots-and-expiry.md](./0009-lots-and-expiry.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 1, 5, 7)
+- Lots and expiry: [0009-lots-and-expiry.md](./0009-lots-and-expiry.md)

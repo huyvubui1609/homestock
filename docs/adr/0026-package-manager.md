@@ -1,40 +1,40 @@
-# 0026. Chọn trình quản lý gói JavaScript (`pnpm`)
+# 0026. Choose JavaScript package manager (`pnpm`)
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
-- **Ngày chấp nhận:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
+- **Accepted date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-`PRODUCT_SPEC.md` chưa chốt trình quản lý gói (package manager) cho dự án frontend. Mốc M0 cần thống nhất một công cụ duy nhất cùng lockfile trong repo để máy dev, GitHub Actions CI và Cloudflare Pages cài đúng một cây dependency.
+`PRODUCT_SPEC.md` did not pick a package manager for the frontend project. M0 needs one tool and lockfile in the repo so local dev machines, GitHub Actions CI, and Cloudflare Pages install the exact same dependency tree.
 
-## Quyết định
+## Decision
 
-Sử dụng **`pnpm`** kèm file `pnpm-lock.yaml`, khóa phiên bản bằng trường `packageManager` trong `package.json` (quản lý qua Corepack).
+Use **`pnpm`** with `pnpm-lock.yaml`, pinning the version via the `packageManager` field in `package.json` (managed through Corepack).
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: `pnpm` (đề xuất)
-- **Ưu điểm:** cài nhanh, tiết kiệm dung lượng ổ đĩa nhờ store dùng chung, quản lý `node_modules` nghiêm ngặt (giảm lỗi dùng dependency ngầm chưa khai báo), hỗ trợ tốt trên GitHub Actions và Cloudflare Pages.
-- **Nhược điểm:** cần cài sẵn `pnpm` (hoặc bật qua Corepack) trên máy phát triển và CI.
+### Option A: `pnpm` (chosen)
+- **Pros:** fast installs, disk-space savings via a shared store, strict `node_modules` isolation (reduces undeclared phantom dependency bugs), well supported on GitHub Actions and Cloudflare Pages.
+- **Cons:** requires installing `pnpm` (or enabling Corepack) on dev machines and CI.
 
-### Phương án B: `npm`
-- **Ưu điểm:** đi kèm sẵn Node.js, không phải cài thêm công cụ.
-- **Nhược điểm:** cài chậm hơn và `node_modules` phẳng dễ che giấu dependency thiếu trong `package.json`.
+### Option B: `npm`
+- **Pros:** bundled with Node.js, no extra tool to install.
+- **Cons:** slower installs and a flat `node_modules` layout that hides missing dependencies in `package.json`.
 
-### Phương án C: `bun`
-- **Ưu điểm:** tốc độ cài rất nhanh.
-- **Nhược điểm:** không thay thế hoàn toàn Node/Vitest/Playwright trên mọi môi trường CI hoặc plugin Vite; thêm biến số tương thích không cần thiết cho M0.
+### Option C: `bun`
+- **Pros:** very fast install speeds.
+- **Cons:** does not fully replace Node/Vitest/Playwright across all CI environments or Vite plugins; adds unnecessary compatibility variables for M0.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** lockfile gọn, tái lập môi trường CI/CD nhất quán và phát hiện sớm dependency khai báo thiếu.
-- **Tiêu cực:** mọi hướng dẫn chạy lệnh và workflow CI phải dùng thống nhất `pnpm` thay vì trộn `npm`.
-- **Rủi ro:** Cloudflare Pages có thể cần đặt biến/phiên bản `pnpm` phù hợp để khớp `packageManager` (cần kiểm tra khi thiết lập M0).
+- **Positive:** compact lockfile, consistent CI/CD reproducibility, and early detection of undeclared dependencies.
+- **Negative:** all documentation commands and CI workflows must use `pnpm` consistently instead of mixing with `npm`.
+- **Risks:** Cloudflare Pages may need an explicit `pnpm` version setting to match `packageManager` (verify during M0 setup).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 8, 10)
-- Cấu trúc repo: [0027-single-app-layout.md](./0027-single-app-layout.md)
-- Phiên bản Node.js: [0029-nodejs-version.md](./0029-nodejs-version.md)
-- Câu hỏi mở: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 8, 10)
+- Repo layout: [0027-single-app-layout.md](./0027-single-app-layout.md)
+- Node.js version: [0029-nodejs-version.md](./0029-nodejs-version.md)
+- Open questions: [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)

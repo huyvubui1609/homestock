@@ -1,40 +1,40 @@
-# 0007. Sao chép bộ mẫu vào từng nhà thay vì dùng chung
+# 0007. Copy template sets into each household instead of sharing them
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Wizard tạo nhà mới có mục tiêu giúp người dùng có khoảng 30 món trong 3 phút thông qua bộ danh mục, vị trí và món phổ biến chọn theo nhóm (có em bé, thú cưng, trang điểm...). Tuy nhiên, mỗi gia đình đều có nhu cầu đổi tên, sắp xếp lại hoặc ẩn bớt danh mục và vị trí của riêng mình.
+The new-household wizard aims to get users to roughly 30 items in 3 minutes using preset categories, locations, and common items selected by household profile (baby, pets, makeup, etc.). However, every family needs to rename, reorder, or hide its own categories and locations.
 
-## Quyết định
+## Decision
 
-Tách riêng các bảng mẫu chỉ đọc (seed bằng migration) và các bảng dữ liệu của từng nhà:
+Separate read-only template tables (seeded by migrations) from per-household data tables:
 
-- **Bảng mẫu dùng chung (read-only với client):** `category_templates`, `location_templates`, `item_templates`.
-- **Bảng dữ liệu của nhà:** `categories`, `locations`, `items`.
+- **Shared template tables (read-only for clients):** `category_templates`, `location_templates`, `item_templates`.
+- **Household data tables:** `categories`, `locations`, `items`.
 
-Khi tạo nhà mới qua wizard (hoặc khi thêm món nhanh từ mẫu), hệ thống **sao chép** các dòng mẫu phù hợp vào bảng của nhà đó. Các bảng `categories` và `locations` giữ cột `template_id NULL` để truy vết nguồn gốc, phục vụ thống kê chéo hoặc tính năng catalog sau v1.0.
+When creating a household via the wizard (or quick-adding items from templates), the system **copies** matching template rows into that household's tables. `categories` and `locations` keep a `template_id NULL` column to trace origin for future cross-household statistics or catalog features after v1.0.
 
-Sau khi sao chép, nhà đó toàn quyền sửa tên, thứ tự, icon hoặc lưu trữ dòng của mình.
+After copying, the household has full control to rename, reorder, change icons, or archive its own rows.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: Sao chép mẫu vào từng nhà (được chọn)
-- **Ưu điểm:** nhà này đổi tên hoặc ẩn danh mục không ảnh hưởng nhà khác; RLS đơn giản vì mọi dòng `categories`/`locations` đều có `household_id`; giữ được `template_id` để gom nhóm nếu cần sau này.
-- **Nhược điểm:** tốn thêm vài chục dòng database cho mỗi nhà mới; khi cập nhật bộ mẫu toàn hệ thống thì nhà cũ không tự nhận thay đổi.
+### Option A: Copy templates per household (selected)
+- **Pros:** renaming or hiding a category in one household never affects another; RLS stays simple because every row in `categories`/`locations` has `household_id`; preserves `template_id` for grouping later if needed.
+- **Cons:** adds a few dozen database rows per new household; updates to global templates do not propagate automatically to existing households.
 
-### Phương án B: Dùng chung một bộ `categories` / `locations` toàn hệ thống
-- **Ưu điểm:** không nhân bản dữ liệu, đổi tên mẫu một lần ăn toàn hệ thống.
-- **Nhược điểm:** gia đình không thể tự sửa/xóa theo thói quen riêng; nếu cho phép "ghi đè theo nhà" thì phải thêm bảng override làm phức tạp truy vấn và RLS hơn nhiều.
+### Option B: Share one global set of `categories` / `locations`
+- **Pros:** no duplicated rows; renaming a template applies everywhere at once.
+- **Cons:** families cannot edit or remove entries to match their habits; allowing "per-household overrides" would require override tables that complicate queries and RLS far more.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** mỗi nhà độc lập hoàn toàn, truy vấn Kho và RLS chỉ cần lọc theo `household_id`.
-- **Tiêu cực:** cần hàm/transaction onboarding sao chép đúng cây 2 cấp (`parent_id` cũ ánh xạ sang ID mới).
-- **Rủi ro:** dung lượng database tăng nhẹ theo số nhà (không đáng kể so với 1–2 MB/năm/nhà ước tính trong đặc tả).
+- **Positive:** every household is fully independent; Inventory queries and RLS only filter by `household_id`.
+- **Negative:** the onboarding function/transaction must correctly copy the 2-level tree (mapping old `parent_id` values to the new IDs).
+- **Risks:** slight database size growth per household (negligible compared with the 1–2 MB/year/household estimate in the spec).
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 7)
-- Ba chiều phân loại: [0006-three-classification-dimensions.md](./0006-three-classification-dimensions.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 4, 7)
+- Three classification dimensions: [0006-three-classification-dimensions.md](./0006-three-classification-dimensions.md)

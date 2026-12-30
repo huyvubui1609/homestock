@@ -1,47 +1,47 @@
-# 0014. Stack công nghệ frontend
+# 0014. Frontend tech stack
 
-- **Trạng thái:** Accepted
-- **Ngày:** 2026-12-30
+- **Status:** Accepted
+- **Date:** 2026-12-30
 
-## Bối cảnh
+## Context
 
-Frontend cần chạy mượt như app di động trên Android/iOS, hỗ trợ form nhập liệu nhanh, validate thống nhất giữa form và mutation queue, cache dữ liệu xuống IndexedDB, đảm bảo accessibility và sẵn sàng đa ngôn ngữ (tiếng Việt mặc định, thêm tiếng Anh sau).
+The frontend needs to feel smooth like a mobile app on Android/iOS, support fast data-entry forms, share validation between forms and the mutation queue, cache data to IndexedDB, meet accessibility standards, and be ready for localization (Vietnamese default, English added later).
 
-## Quyết định
+## Decision
 
-Chốt bộ công nghệ frontend:
+Standardize on this frontend stack:
 
-- **Ngôn ngữ:** TypeScript ở chế độ `strict`.
-- **Framework và build:** React + Vite.
-- **Styling và UI:** Tailwind CSS + `shadcn/ui` (nền Radix UI, hỗ trợ sẵn accessibility).
-- **Routing và dữ liệu:** TanStack Router + TanStack Query (kết hợp persist cache xuống IndexedDB).
-- **Form và validation:** React Hook Form + Zod; dùng chung schema Zod để kiểm tra dữ liệu ở nhiều lớp.
-- **Đa ngôn ngữ (i18n):** `i18next`, tiếng Việt là ngôn ngữ mặc định. Mọi chuỗi hiển thị trong giao diện đều đi qua i18n để mở rộng tiếng Anh sau v1.0.
+- **Language:** TypeScript in `strict` mode.
+- **Framework and build:** React + Vite.
+- **Styling and UI:** Tailwind CSS + `shadcn/ui` (Radix UI primitives with built-in accessibility).
+- **Routing and data:** TanStack Router + TanStack Query (with cache persisted to IndexedDB).
+- **Forms and validation:** React Hook Form + Zod; share Zod schemas to validate data across layers.
+- **Internationalization (i18n):** `i18next`, with Vietnamese as the default UI language. Every user-facing string goes through i18n so English can be added after v1.0.
 
-## Các phương án đã cân nhắc
+## Considered options
 
-### Phương án A: React + Vite + TanStack + shadcn/ui + RHF/Zod + i18next (được chọn)
-- **Ưu điểm:** hệ sinh thái trưởng thành, build tĩnh thuần SPA/PWA nhẹ, không cần server SSR, type-safe tốt giữa router/query/form/schema, accessibility tốt từ Radix.
-- **Nhược điểm:** nhiều thư viện ghép nối nên cần kỷ luật cấu trúc ngay từ M0.
+### Option A: React + Vite + TanStack + shadcn/ui + RHF/Zod + i18next (selected)
+- **Pros:** mature ecosystem, lightweight static SPA/PWA build, no SSR server required, strong type safety across router/query/form/schema, solid accessibility from Radix.
+- **Cons:** combining several libraries requires structural discipline starting in M0.
 
-### Phương án B: Next.js / SSR meta-framework
-- **Ưu điểm:** tích hợp sẵn routing, tối ưu SEO và server components.
-- **Nhược điểm:** app nằm sau màn hình đăng nhập, không cần SEO và không cần server rendering; hosting tĩnh trên Cloudflare Pages đơn giản và rẻ hơn.
+### Option B: Next.js / SSR meta-framework
+- **Pros:** built-in routing, SEO optimization, and server components.
+- **Cons:** the app sits behind sign-in, so it needs neither SEO nor server rendering; static hosting on Cloudflare Pages is simpler and cheaper.
 
-### Phương án C: Framework UI ít phổ biến hơn hoặc bộ component nặng (MUI/Ant Design)
-- **Ưu điểm:** có sẵn nhiều widget phức tạp (data grid...).
-- **Nhược điểm:** bundle nặng hơn cho PWA mạng yếu và khó tùy biến thẩm mỹ gọn nhẹ trên màn hình điện thoại; `shadcn/ui` cho phép giữ mã component trong repo và chỉ lấy phần cần dùng.
+### Option C: Less common UI framework or heavy component suite (MUI/Ant Design)
+- **Pros:** includes complex widgets out of the box (data grids, etc.).
+- **Cons:** heavier bundle for weak-network PWAs and harder to style cleanly for phone screens; `shadcn/ui` keeps component source in the repo so we take only what we need.
 
-## Hệ quả
+## Consequences
 
-- **Tích cực:** bundle tĩnh gọn, toàn bộ form và dữ liệu RPC đều qua TypeScript strict + Zod, dễ bảo trì khi bổ sung tiếng Anh sau này.
-- **Tiêu cực:** mọi chuỗi mới đều phải thêm vào file dịch ngay từ đầu thay vì gõ cứng trong JSX.
-- **Rủi ro:** kết hợp sai cấu hình Vite/TanStack Router với service worker có thể làm hỏng reload route sâu; cần cấu hình SPA fallback trên Cloudflare Pages (xem ADR 0020) và kiểm tra bằng Playwright.
+- **Positive:** compact static bundle, all forms and RPC data pass through strict TypeScript + Zod, easy to add English later.
+- **Negative:** every new UI string must be added to translation files from day one instead of hardcoded in JSX.
+- **Risks:** misconfiguring Vite/TanStack Router with the service worker can break deep-route reloads; configure SPA fallback on Cloudflare Pages (see ADR 0020) and verify with Playwright.
 
-## Liên quan
+## Related
 
-- Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
-- Chiến lược mạng yếu: [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
-- Đóng gói PWA: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
-- Hosting Cloudflare Pages: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
-- Bổ sung bởi: [ADR 0040](./0040-ui-skill-roles-and-design-principles.md)
+- Product specification: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (sections 5, 8)
+- Weak-network strategy: [0011-weak-network-strategy.md](./0011-weak-network-strategy.md)
+- PWA bundling: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
+- Cloudflare Pages hosting: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
+- Supplemented by: [ADR 0040](./0040-ui-skill-roles-and-design-principles.md)
