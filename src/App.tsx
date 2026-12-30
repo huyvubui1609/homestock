@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
+  Outlet,
   RouterProvider,
   createRootRouteWithContext,
   createRoute,
   createRouter,
   useNavigate,
+  useRouterState,
 } from '@tanstack/react-router';
 import {
   AlertCircle,
@@ -15,8 +17,10 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LoginView } from '@/components/auth/login-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
+import { AuthProvider } from '@/context/auth-context';
 
 const queryClient = new QueryClient();
 
@@ -31,6 +35,14 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
 
 function RootLayout() {
   const { notice, onNotice } = rootRoute.useRouteContext();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  if (pathname === '/login') {
+    return <Outlet />;
+  }
+
   return <AppShell notice={notice} onNotice={onNotice} />;
 }
 
@@ -114,6 +126,17 @@ function HouseholdScreen() {
   );
 }
 
+function LoginScreen() {
+  const navigate = useNavigate();
+  return (
+    <LoginView
+      onSuccess={() => {
+        void navigate({ to: '/' });
+      }}
+    />
+  );
+}
+
 const needsAttentionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -144,12 +167,19 @@ const householdRoute = createRoute({
   component: HouseholdScreen,
 });
 
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: LoginScreen,
+});
+
 const routeTree = rootRoute.addChildren([
   needsAttentionRoute,
   inventoryRoute,
   shoppingRoute,
   statsRoute,
   householdRoute,
+  loginRoute,
 ]);
 
 const router = createRouter({
@@ -171,10 +201,12 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider
-        router={router}
-        context={{ notice, onNotice: setNotice }}
-      />
+      <AuthProvider>
+        <RouterProvider
+          router={router}
+          context={{ notice, onNotice: setNotice }}
+        />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

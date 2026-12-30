@@ -9,6 +9,38 @@
     "tagline": "Quản lý đồ dùng gia đình",
     "dismiss": "Đóng"
   },
+  "auth": {
+    "title": "Đăng nhập",
+    "tagline": "Quản lý đồ dùng gia đình thông minh và tiện lợi",
+    "emailLabel": "Địa chỉ email",
+    "emailPlaceholder": "ten@vidu.com",
+    "emailHint": "Chúng tôi sẽ gửi mã xác nhận 6 chữ số đến email của bạn.",
+    "sendOtp": "Gửi mã đăng nhập",
+    "sendingOtp": "Đang gửi mã...",
+    "orDivider": "hoặc",
+    "signInWithGoogle": "Đăng nhập bằng Google",
+    "signingInWithGoogle": "Đang kết nối Google...",
+    "otpTitle": "Nhập mã xác nhận",
+    "otpSubtitle": "Mã 6 chữ số đã được gửi đến {{email}}",
+    "otpLabel": "Mã xác nhận 6 chữ số",
+    "otpPlaceholder": "123456",
+    "verifyOtp": "Xác nhận",
+    "verifyingOtp": "Đang kiểm tra...",
+    "resendCountdown": "Gửi lại mã sau {{seconds}}s",
+    "resendCode": "Gửi lại mã",
+    "resending": "Đang gửi lại...",
+    "changeEmail": "Đổi email khác",
+    "otpSentSuccess": "Đã gửi mã xác nhận mới đến email của bạn.",
+    "errors": {
+      "emailRequired": "Vui lòng nhập địa chỉ email.",
+      "emailInvalid": "Địa chỉ email không hợp lệ.",
+      "otpRequired": "Vui lòng nhập mã xác nhận.",
+      "otpInvalid": "Mã xác nhận phải gồm đúng 6 chữ số.",
+      "generic": "Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại.",
+      "otpExpiredOrInvalid": "Mã xác nhận không đúng hoặc đã hết hạn.",
+      "rateLimited": "Quá nhiều yêu cầu gửi mã. Vui lòng đợi 60 giây rồi thử lại."
+    }
+  },
   "shell": {
     "householdSwitcherLabel": "Chuyển đổi nhà",
     "householdPlaceholder": "Nhà của tôi",
