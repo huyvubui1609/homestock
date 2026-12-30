@@ -5,8 +5,7 @@
 
 ## Status
 
-Active development. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (local only, no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). Milestones **M0 (Foundation)**, **M1 (Accounts and households)**, **M2 (Inventory)**, **M3 (Shopping)**, and **M4 (Reminders and statistics)** are fully implemented and verified locally.
-Next milestone: **M5 (Hardening)** per `docs/PRODUCT_SPEC.md` section 10.
+Active development — v1.0.0 Ready. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (local only, no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). All milestones **M0 (Foundation)**, **M1 (Accounts and households)**, **M2 (Inventory)**, **M3 (Shopping)**, **M4 (Reminders and statistics)**, and **M5 (Hardening)** are fully implemented and verified locally. Ready for family rollout upon remote push and CI deployment.
 
 ## Sources of Truth & Reading Order
 
