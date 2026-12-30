@@ -12,11 +12,15 @@ import {
 import {
   AlertCircle,
   BarChart3,
+  FolderTree,
   Home,
   Loader2,
+  MapPin,
   Package,
   ShoppingCart,
+  UserCheck,
   UserPlus,
+  Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginView } from '@/components/auth/login-view';
@@ -24,11 +28,15 @@ import { ActiveInvitesList } from '@/components/household/active-invites-list';
 import { CreateInviteDialog } from '@/components/household/create-invite-dialog';
 import { JoinInviteView } from '@/components/household/join-invite-view';
 import { MemberList } from '@/components/household/member-list';
+import { CategoryManager } from '@/components/taxonomy/category-manager';
+import { LocationManager } from '@/components/taxonomy/location-manager';
+import { PersonManager } from '@/components/taxonomy/person-manager';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
 import { HouseholdProvider } from '@/context/household-context';
 import { useHousehold } from '@/hooks/use-household';
+import { cn } from '@/lib/utils';
 
 const queryClient = new QueryClient();
 
@@ -120,11 +128,14 @@ function StatsScreen() {
   );
 }
 
+type HouseholdSubTab = 'members' | 'categories' | 'locations' | 'persons';
+
 function HouseholdScreen() {
   const { t } = useTranslation();
   const { currentHousehold, currentHouseholdId, households, isLoading } =
     useHousehold();
   const notifyDeferred = useDeferredNotice();
+  const [activeTab, setActiveTab] = useState<HouseholdSubTab>('members');
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
 
   if (isLoading) {
@@ -150,8 +161,16 @@ function HouseholdScreen() {
   const isAdminOrOwner =
     currentHousehold?.role === 'owner' || currentHousehold?.role === 'admin';
 
+  const subTabs: { id: HouseholdSubTab; label: string; icon: typeof Users }[] = [
+    { id: 'members', label: t('taxonomy.tabs.members'), icon: Users },
+    { id: 'categories', label: t('taxonomy.tabs.categories'), icon: FolderTree },
+    { id: 'locations', label: t('taxonomy.tabs.locations'), icon: MapPin },
+    { id: 'persons', label: t('taxonomy.tabs.persons'), icon: UserCheck },
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Household Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-ink text-xl sm:text-2xl font-bold tracking-tight">
@@ -168,7 +187,7 @@ function HouseholdScreen() {
           </p>
         </div>
 
-        {isAdminOrOwner && (
+        {isAdminOrOwner && activeTab === 'members' && (
           <button
             type="button"
             onClick={() => setIsInviteDialogOpen(true)}
@@ -180,20 +199,77 @@ function HouseholdScreen() {
         )}
       </div>
 
-      <MemberList householdId={currentHouseholdId} />
+      {/* Segmented Sub-navigation Tabs */}
+      <div
+        role="tablist"
+        aria-label={t('taxonomy.tabs.members')}
+        className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-line"
+      >
+        {subTabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          const TabIcon = tab.icon;
 
-      {isAdminOrOwner && (
-        <ActiveInvitesList
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                'min-h-11 inline-flex items-center gap-2 px-3.5 sm:px-4 rounded-control text-sm font-semibold transition-colors shrink-0 cursor-pointer',
+                isActive
+                  ? 'bg-accent-soft text-accent border border-accent/40 shadow-xs'
+                  : 'text-ink-secondary hover:text-ink hover:bg-surface border border-transparent',
+              )}
+            >
+              <TabIcon className="size-4" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'members' && (
+        <div className="space-y-6">
+          <MemberList householdId={currentHouseholdId} />
+
+          {isAdminOrOwner && (
+            <ActiveInvitesList
+              householdId={currentHouseholdId}
+              onOpenCreateDialog={() => setIsInviteDialogOpen(true)}
+            />
+          )}
+
+          <CreateInviteDialog
+            isOpen={isInviteDialogOpen}
+            onClose={() => setIsInviteDialogOpen(false)}
+            householdId={currentHouseholdId}
+          />
+        </div>
+      )}
+
+      {activeTab === 'categories' && (
+        <CategoryManager
           householdId={currentHouseholdId}
-          onOpenCreateDialog={() => setIsInviteDialogOpen(true)}
+          isAdminOrOwner={isAdminOrOwner}
         />
       )}
 
-      <CreateInviteDialog
-        isOpen={isInviteDialogOpen}
-        onClose={() => setIsInviteDialogOpen(false)}
-        householdId={currentHouseholdId}
-      />
+      {activeTab === 'locations' && (
+        <LocationManager
+          householdId={currentHouseholdId}
+          isAdminOrOwner={isAdminOrOwner}
+        />
+      )}
+
+      {activeTab === 'persons' && (
+        <PersonManager
+          householdId={currentHouseholdId}
+          isAdminOrOwner={isAdminOrOwner}
+        />
+      )}
     </div>
   );
 }
