@@ -77,7 +77,11 @@
     "title": "Kho",
     "emptyTitle": "Kho chưa có món nào",
     "emptyDescription": "Theo dõi số lượng theo đơn vị bao bì, vị trí cất giữ, người dùng và hạn sử dụng theo từng lô.",
-    "emptyAction": "Thêm món mới"
+    "emptyAction": "Thêm món mới",
+    "undo": "Hoàn tác",
+    "purchaseUndone": "Đã hoàn tác thao tác nhập kho.",
+    "consumeUndone": "Đã hoàn tác thao tác dùng.",
+    "undoCountdown": "Hoàn tác trong {{seconds}} giây"
   },
   "shopping": {
     "title": "Mua sắm",

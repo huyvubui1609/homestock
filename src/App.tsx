@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   Outlet,
@@ -35,6 +35,7 @@ import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
 import { HouseholdProvider } from '@/context/household-context';
+import { UndoProvider } from '@/context/undo-context';
 import { useHousehold } from '@/hooks/use-household';
 import { cn } from '@/lib/utils';
 
@@ -363,12 +364,23 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <HouseholdProvider>
-          <RouterProvider
-            router={router}
-            context={{ notice, onNotice: setNotice }}
-          />
+          <UndoRoot>
+            <RouterProvider
+              router={router}
+              context={{ notice, onNotice: setNotice }}
+            />
+          </UndoRoot>
         </HouseholdProvider>
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+function UndoRoot({ children }: { children: ReactNode }) {
+  const { currentHouseholdId } = useHousehold();
+  return (
+    <UndoProvider householdId={currentHouseholdId}>
+      {children}
+    </UndoProvider>
   );
 }
