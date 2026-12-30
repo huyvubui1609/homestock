@@ -18,7 +18,6 @@ jobs:
   push-migrations:
     runs-on: ubuntu-latest
     environment: staging
-    if: "${{ secrets.SUPABASE_ACCESS_TOKEN != '' && (secrets.SUPABASE_PROJECT_REF != '' || vars.SUPABASE_PROJECT_REF != '') }}"
     env:
       # Use a scoped PAT (ADR 0021); DB password is not restricted by PAT scopes.
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -28,11 +27,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check Supabase credentials
+        id: check-creds
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice ::Supabase staging secrets (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF) are not configured. Skipping staging database deployment."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: supabase/setup-cli@v1
+        if: steps.check-creds.outputs.configured == 'true'
         with:
           # shortcut: unpinned latest CLI; pin a specific version to match tested migrations (ADR 0043)
           version: latest
       - name: Link staging project
+        if: steps.check-creds.outputs.configured == 'true'
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Push database migrations
+        if: steps.check-creds.outputs.configured == 'true'
         run: supabase db push --yes
