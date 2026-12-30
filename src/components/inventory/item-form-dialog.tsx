@@ -19,7 +19,8 @@ import { z } from 'zod';
 import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
 import { ImagePicker } from '@/components/inventory/image-picker';
 
-type ItemFormValues = z.infer<typeof itemFormSchema>;
+type ItemFormInput = z.input<typeof itemFormSchema>;
+type ItemFormOutput = z.output<typeof itemFormSchema>;
 
 export interface ItemFormDialogProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export function ItemFormDialog({
   const [draftItemId] = useState(() => crypto.randomUUID());
   const itemId = item?.id ?? draftItemId;
 
-  const defaultValues = useMemo<ItemFormValues>(
+  const defaultValues = useMemo<ItemFormInput>(
     () => ({
       name: item?.name ?? '',
       category_id: item?.category_id ?? '',
@@ -83,7 +84,7 @@ export function ItemFormDialog({
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<ItemFormValues>({
+  } = useForm<ItemFormInput, unknown, ItemFormOutput>({
     resolver: zodResolver(itemFormSchema),
     defaultValues,
   });
@@ -130,7 +131,7 @@ export function ItemFormDialog({
   );
   const activePersons = persons.filter((person) => person.archived_at === null);
 
-  const onSubmit = async (values: ItemFormValues) => {
+  const onSubmit = async (values: ItemFormOutput) => {
     setConflictWarning(false);
     try {
       if (item) {

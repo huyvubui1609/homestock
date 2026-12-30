@@ -371,7 +371,6 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
                   aria-invalid={Boolean(fieldError)}
                   aria-describedby={fieldError ? 'auth-otp-error' : undefined}
                   disabled={isSubmitting}
-                  autoFocus
                   className={cn(
                     'border-line-strong bg-surface text-ink placeholder:text-ink-muted rounded-control mt-1.5 flex min-h-11 w-full border px-3 text-center font-mono text-xl tracking-[0.35em] tabular-nums transition-colors duration-150 ease-out focus-visible:outline-2',
                     fieldError && 'border-danger text-danger',

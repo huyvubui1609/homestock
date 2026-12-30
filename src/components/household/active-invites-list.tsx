@@ -165,7 +165,7 @@ export function ActiveInvitesList({
           </p>
         </div>
       ) : (
-        <ul className="divide-line divide-y" role="list">
+        <ul className="divide-line divide-y">
           {invites.map((invite) => {
             const isRevoking = revokingId === invite.id;
             return (

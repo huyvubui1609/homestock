@@ -4,7 +4,6 @@ import {
   Baby,
   Cat,
   Check,
-  Heart,
   Link2,
   Loader2,
   Pencil,
@@ -564,6 +563,7 @@ export function PersonManager({
                 </label>
                 <select
                   value={linkedUserId}
+                  disabled={isLoadingMembers}
                   onChange={(e) => setLinkedUserId(e.target.value)}
                   className="w-full min-h-11 px-3.5 bg-canvas border border-line rounded-control text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-colors cursor-pointer"
                 >

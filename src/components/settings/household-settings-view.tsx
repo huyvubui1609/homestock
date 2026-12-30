@@ -6,7 +6,7 @@ import {
   LogOut,
   Settings,
   Trash2,
-  Transfer,
+  ArrowRightLeft,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -270,7 +270,7 @@ export function HouseholdSettingsView({
                     onClick={() => setConfirmAction('transfer')}
                     className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
                   >
-                    <Transfer className="size-4" aria-hidden="true" />
+                    <ArrowRightLeft className="size-4" aria-hidden="true" />
                     {t('deletion.transferOwnership')}
                   </button>
                   <button

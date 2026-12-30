@@ -372,7 +372,8 @@ BEGIN
         FROM discarded d
       ), '[]'::json),
       'currency', v_currency
-    );
+    )
+  );
 END;
 $$;
 

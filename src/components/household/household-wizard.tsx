@@ -125,10 +125,7 @@ export function HouseholdWizard({
         className,
       )}
     >
-      <div
-        className="border-line bg-surface rounded-card shadow-lg flex w-full max-w-lg flex-col border p-6 sm:p-7 max-h-[90dvh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="border-line bg-surface rounded-card shadow-lg flex w-full max-w-lg flex-col border p-6 sm:p-7 max-h-[90dvh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-4">
           <div className="flex items-center gap-3">

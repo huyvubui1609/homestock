@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import {
-  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Clock,
   Home,
   Loader2,
-  Lock,
-  Package,
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';

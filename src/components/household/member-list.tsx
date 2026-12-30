@@ -3,13 +3,11 @@ import {
   AlertCircle,
   Calendar,
   Check,
-  ChevronDown,
   Loader2,
   LogOut,
   Shield,
   Trash2,
   User,
-  UserCheck,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
@@ -267,7 +265,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
           </p>
         </div>
       ) : (
-        <ul className="divide-line divide-y" role="list">
+        <ul className="divide-line divide-y">
           {members.map((member) => {
             const isSelf = member.user_id === currentUserId;
             const allowRoleChange = canUpdateRole(member);

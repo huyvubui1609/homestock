@@ -257,7 +257,7 @@ export function CreateInviteDialog({
                       uses:
                         maxUsesOption === 'unlimited'
                           ? t('household.invites.unlimitedUses')
-                          : t('household.invites.multipleUses', { count: maxUsesOption }),
+                          : t('household.invites.multipleUses', { count: Number(maxUsesOption) }),
                     })}
                   </p>
                 </div>

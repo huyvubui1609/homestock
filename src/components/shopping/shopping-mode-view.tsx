@@ -45,7 +45,7 @@ export function ShoppingModeView({
   const checkOffMutation = useCheckOffShoppingItem(householdId);
   const storageKey = `homestock-shopping-mode-${householdId}`;
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
-  const [purchaseId, setPurchaseId] = useState(() => crypto.randomUUID());
+  const [purchaseId, setPurchaseId] = useState<string>(() => crypto.randomUUID());
   const [entries, setEntries] = useState<
     Record<string, ShoppingPurchaseEntry>
   >({});

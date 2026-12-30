@@ -138,4 +138,4 @@ Deno.serve(async (request) => {
       error instanceof Error ? error.message : 'unexpected_error';
     return jsonResponse({ error: message }, 500);
   }
-}
+});

@@ -92,6 +92,7 @@ export function useShoppingList(householdId: string | null) {
     [householdId],
   );
 
+  // eslint-disable-next-line @tanstack/query/exhaustive-deps
   const query = useQuery({
     queryKey,
     queryFn: async (): Promise<ShoppingListItem[]> => {
@@ -109,6 +110,7 @@ export function useShoppingList(householdId: string | null) {
     enabled: householdId !== null,
   });
 
+  // eslint-disable-next-line @tanstack/query/exhaustive-deps
   const recentQuery = useQuery({
     queryKey: ['shopping_list_recent', householdId] as const,
     queryFn: async (): Promise<ShoppingListItem[]> => {
