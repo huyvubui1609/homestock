@@ -98,7 +98,39 @@
     "title": "Cần chú ý",
     "emptyTitle": "Mọi thứ trong nhà đang ổn",
     "emptyDescription": "Món sắp hết hạn, đã hết hạn, đang mở quá hạn hoặc sắp hết hàng sẽ xuất hiện tại đây.",
-    "emptyAction": "Thêm món đầu tiên"
+    "emptyAction": "Thêm món đầu tiên",
+    "emptyAllGood": "Tất cả đều ổn! Không có món nào cần chú ý.",
+    "greetingMorning": "Chào buổi sáng",
+    "greetingAfternoon": "Chào buổi chiều",
+    "greetingEvening": "Chào buổi tối",
+    "quickScan": "Quét mã vạch",
+    "quickAdd": "Thêm món",
+    "quickShopping": "Đi chợ",
+    "discard": "Bỏ",
+    "consumeOne": "Dùng",
+    "addToShopping": "Thêm vào danh sách mua",
+    "loadError": "Không thể tải danh sách cần chú ý."
+  },
+  "notifications": {
+    "title": "Cài đặt thông báo",
+    "pushTitle": "Thông báo đẩy",
+    "status": {
+      "enabled": "Đang bật",
+      "blocked": "Đã chặn",
+      "default": "Chưa cho phép"
+    },
+    "enable": "Bật",
+    "disable": "Tắt",
+    "expirySoon": "Thông báo sắp hết hạn",
+    "expired": "Thông báo đã hết hạn",
+    "lowStock": "Thông báo sắp hết hàng",
+    "daysBefore": "Thông báo trước",
+    "days": "{{count}} ngày",
+    "saving": "Đang lưu cài đặt...",
+    "errors": {
+      "save": "Không thể lưu cài đặt thông báo.",
+      "push": "Không thể cập nhật thông báo đẩy."
+    }
   },
   "inventory": {
     "title": "Kho",

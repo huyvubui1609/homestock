@@ -10,7 +10,6 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import {
-  AlertCircle,
   BarChart3,
   FolderTree,
   Home,
@@ -31,6 +30,7 @@ import { LocationManager } from '@/components/taxonomy/location-manager';
 import { PersonManager } from '@/components/taxonomy/person-manager';
 import { InventoryView } from '@/components/inventory/inventory-view';
 import { ShoppingView } from '@/components/shopping/shopping-view';
+import { NeedsAttentionView } from '@/components/dashboard/needs-attention-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
@@ -74,17 +74,7 @@ function useDeferredNotice() {
 }
 
 function NeedsAttentionScreen() {
-  const { t } = useTranslation();
-  const notifyDeferred = useDeferredNotice();
-  return (
-    <EmptyState
-      icon={AlertCircle}
-      title={t('needsAttention.emptyTitle')}
-      description={t('needsAttention.emptyDescription')}
-      actionLabel={t('needsAttention.emptyAction')}
-      onAction={() => notifyDeferred(t('needsAttention.emptyAction'))}
-    />
-  );
+  return <NeedsAttentionView />;
 }
 
 function InventoryScreen() {

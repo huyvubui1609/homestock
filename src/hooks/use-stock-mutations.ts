@@ -50,6 +50,9 @@ function invalidateStockQueries(
   householdId: string,
 ) {
   void queryClient.invalidateQueries({
+    queryKey: ['needs_attention', householdId],
+  });
+  void queryClient.invalidateQueries({
     queryKey: ['household_snapshot', householdId],
   });
   void queryClient.invalidateQueries({
