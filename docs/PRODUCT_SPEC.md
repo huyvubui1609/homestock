@@ -282,7 +282,7 @@ Plan: keep source code in a **private GitHub repo** (GitHub Pro via Student Pack
 ### Domain
 - GitHub Student Pack provides a free `.me` domain for the **first year** through Namecheap. Year 2 bills at standard rates, so check renewal pricing before choosing.
 - A custom domain is required for two reasons. Resend sends sign-in emails only from a verified domain. A PWA is bound to its origin: changing domains after family members install forces everyone to reinstall, sign in again, re-enable notifications, and lose queued offline operations.
-- Therefore **finalize the domain before family rollout**. DNS can be moved to Cloudflare (free) to manage everything in one place. Decision: purchase `khonha.app` via Cloudflare Registrar (fallback `khonha.me` if year-2 renewal pricing is reasonable); see [ADR 0030](./adr/0030-product-name-and-domain.md).
+- Therefore **finalize the domain before family rollout**. DNS can be moved to Cloudflare (free) to manage everything in one place. Decision: purchase `homestock.app` via Cloudflare Registrar (fallback `homestock.me` if year-2 renewal pricing is acceptable, then another English name recorded in a new ADR); see [ADR 0042](./adr/0042-english-technical-name-homestock.md).
 
 ### CI/CD workflow
 1. PR: lint, typecheck, Vitest, pgTAP on local Supabase, Playwright, Cloudflare preview deploy.
@@ -303,5 +303,5 @@ The milestones below define the implementation order. Family rollout happens onl
 | M5 Hardening | CSV export, account and household deletion, privacy policy, accessibility audit, real iPhone and Android testing, backups, multi-week internal dogfooding |
 
 ## 11. Resolved decisions
-1. The official product name is **Kho Nhà** (slug `khonha`), domain `khonha.app` — see [ADR 0030](./adr/0030-product-name-and-domain.md).
+1. The user-facing display name is **Kho Nhà**; the technical name is `homestock`, domain `homestock.app` — see [ADR 0042](./adr/0042-english-technical-name-homestock.md) (supersedes slug and domain parts of [ADR 0030](./adr/0030-product-name-and-domain.md)).
 2. No private items in v1.0; the household is the trust boundary, and roommates create separate households — see [ADR 0031](./adr/0031-no-private-items-in-v1.md).

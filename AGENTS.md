@@ -1,11 +1,11 @@
 # AGENTS.md — Kho Nhà
 
-> Agent-facing operating rules for **Kho Nhà** (slug `khonha`), a household inventory PWA.
+> Agent-facing operating rules for **Kho Nhà** (technical name `homestock`), a household inventory PWA.
 > Planned stack: TypeScript (strict), React, Vite, Tailwind CSS, shadcn/ui, TanStack Router/Query, React Hook Form + Zod, i18next, `vite-plugin-pwa` (`injectManifest`), and Supabase (Postgres, Auth, RLS, Storage, Realtime, Edge Functions, `pg_cron`), hosted on Cloudflare Pages.
 
 ## Status
 
-Documentation only. Repo path: `C:\Users\Vu Bui\StudioProjects\khonha` (no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). No application code, `package.json`, or Supabase project exists yet.
+Documentation only. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). No application code, `package.json`, or Supabase project exists yet.
 Next milestone: **M0 (Foundation)** per `docs/PRODUCT_SPEC.md` section 10.
 
 ## Sources of Truth & Reading Order
@@ -90,7 +90,7 @@ Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
 - **Hashed invite tokens:** Store invite tokens only as SHA-256 hashes (`token_hash`). Never persist raw tokens.
 - **Secrets isolation:** Never place the Supabase `service_role` key or other private keys (`age`, VAPID, Resend) in client code, browser bundles, or the repository.
 - **i18n required:** Pass every user-facing string through i18next (Vietnamese default).
-- **English developer artifacts:** No Vietnamese in identifiers, comments, file names, test names, commit messages, PR text, or docs (except brand name **Kho Nhà**, quoted UI strings, and data examples).
+- **English developer artifacts:** Every developer-facing name must be English in kebab-case, snake_case, or camelCase per its context (technical name `homestock`, photo bucket `item-images`). No Vietnamese words, even without diacritics (for example `nha`, `kho`), in identifiers, package names, comments, file names, branch names, service resource names, test names, commit messages, PR text, or docs (except display brand name **Kho Nhà**, quoted UI strings, and data examples).
 - **Strict TypeScript:** Keep `strict` enabled. No `any` without a short written justification.
 - **Shared validation:** Define and share Zod schemas for forms and client/server boundaries.
 - **UI baseline:** Touch targets ≥ 44×44 CSS px with ≥ 8px gap (stricter than the WCAG 2.2 AA SC 2.5.8 floor of 24×24 CSS px); contrast ≥ 4.5:1 for normal/placeholder text and ≥ 3:1 for large text, meaningful icons, and control boundaries (WCAG 2.2 AA); color never conveys status alone; mobile body and input text ≥ 16px (prevents iOS auto-zoom); visible focus rings and `prefers-reduced-motion` support; explicit loading, empty, error (with recovery), disabled, truncation/overflow, and offline-queue states.
@@ -125,7 +125,8 @@ Do not invent or assume npm, pnpm, Vitest, Playwright, or Supabase CLI scripts b
 
 - **Developer artifacts (English):** All docs (`docs/`, `README.md`, `AGENTS.md`, ADRs, reviews, glossary), code, comments, identifiers, file names, commit messages, PR descriptions, and test names use American English.
 - **App content (Vietnamese):** End-user text (UI labels, buttons, messages, notifications, emails, seed templates, onboarding copy) stays Vietnamese through `i18next` locale files (Vietnamese default). Never hard-code Vietnamese strings in components.
-- **In docs:** Vietnamese is allowed only as quoted UI strings (paired with English meaning, e.g. `**Open one** (UI: "Mở 1 cái")`), data/search examples (e.g. searching `dau goi` matches `"Dầu gội"`), or the brand name **Kho Nhà** (slug `khonha`).
+- **In docs:** Vietnamese is allowed only as quoted UI strings (paired with English meaning, e.g. `**Open one** (UI: "Mở 1 cái")`), data/search examples (e.g. searching `dau goi` matches `"Dầu gội"`), or the user-facing display name **Kho Nhà** (technical name `homestock`).
+- **Naming rule:** Every developer-facing name must be English (kebab-case, snake_case, or camelCase per its context). Vietnamese words, even without diacritics, are not allowed in identifiers, package names, file names, branch names, or service resource names (see [ADR 0042](docs/adr/0042-english-technical-name-homestock.md)).
 - **Vocabulary:** Use domain terms consistently per `docs/GLOSSARY.md`.
 
 ## Git Conventions

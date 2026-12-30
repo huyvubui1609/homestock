@@ -2,7 +2,7 @@
 
 Progressive Web App (PWA) for household inventory management: whole-unit package tracking, expiry and period-after-opening (PAO) tracking, stock movement history, realtime shopping list, web push reminders, and spending statistics. Opens on weak networks with cached data and queues offline actions for automatic replay.
 
-The official product name is **Kho Nhà** (slug `khonha`, planned domain `khonha.app`; see [DECISIONS.md](docs/DECISIONS.md)).
+The user-facing display name is **Kho Nhà**; the technical name is `homestock` (planned domain `homestock.app`; see [DECISIONS.md](docs/DECISIONS.md) and [ADR 0042](docs/adr/0042-english-technical-name-homestock.md)).
 
 Language policy: all developer-facing docs, code, comments, and commits are English; end-user app content is Vietnamese (see [ADR 0041](docs/adr/0041-english-for-developer-artifacts.md)).
 

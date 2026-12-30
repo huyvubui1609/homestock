@@ -35,7 +35,7 @@ Technical decisions for Kho Nhà are recorded following [0001-record-architectur
 | 0027 | [Single-app repository layout instead of a monorepo](./0027-single-app-layout.md) | Accepted | 2026-12-30 |
 | 0028 | [Lint and format tooling (ESLint + Prettier)](./0028-lint-and-format-tooling.md) | Accepted | 2026-12-30 |
 | 0029 | [Pin Node.js LTS version for development and CI](./0029-nodejs-version.md) | Accepted | 2026-12-30 |
-| 0030 | [Finalize product name Kho Nhà and domain `khonha.app`](./0030-product-name-and-domain.md) | Accepted | 2026-12-30 |
+| 0030 | [Finalize product name Kho Nhà and domain `khonha.app`](./0030-product-name-and-domain.md) | Superseded by [0042](./0042-english-technical-name-homestock.md) | 2026-12-30 |
 | 0031 | [No private items in v1.0](./0031-no-private-items-in-v1.md) | Accepted | 2026-12-30 |
 | 0032 | [Household-scoped `UNIQUE` constraints](./0032-household-scoped-unique-constraints.md) | Accepted | 2026-12-30 |
 | 0033 | [`admin` permissions, concurrency locking, and invite rate limiting in Postgres](./0033-admin-permissions-and-invite-limits.md) | Accepted | 2026-12-30 |
@@ -47,6 +47,7 @@ Technical decisions for Kho Nhà are recorded following [0001-record-architectur
 | 0039 | [Persistent browser storage for the pending-sync queue](./0039-persistent-browser-storage.md) | Accepted | 2026-12-30 |
 | 0040 | [Roles of the 5 UI skills and v1.0 design principles](./0040-ui-skill-roles-and-design-principles.md) | Accepted | 2026-12-30 |
 | 0041 | [Use English for developer artifacts](./0041-english-for-developer-artifacts.md) | Accepted | 2026-12-30 |
+| 0042 | [Adopt English technical name `homestock`](./0042-english-technical-name-homestock.md) | Accepted | 2026-12-30 |
 
 ## How to add a new ADR
 

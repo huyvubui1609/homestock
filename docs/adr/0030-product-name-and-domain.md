@@ -1,6 +1,6 @@
 # 0030. Finalize product name Kho Nhà and domain `khonha.app`
 
-- **Status:** Accepted
+- **Status:** Superseded by [0042](./0042-english-technical-name-homestock.md)
 - **Date:** 2026-12-30
 
 ## Context
@@ -45,3 +45,4 @@
 - Custom domain requirement: [0025-own-domain-required.md](./0025-own-domain-required.md)
 - Cloudflare Pages hosting: [0020-cloudflare-pages-hosting.md](./0020-cloudflare-pages-hosting.md)
 - OTP auth via Resend: [0012-otp-and-google-auth.md](./0012-otp-and-google-auth.md)
+- Superseded by: [0042-english-technical-name-homestock.md](./0042-english-technical-name-homestock.md)

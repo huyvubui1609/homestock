@@ -6,7 +6,7 @@ All prior product questions, `Proposed` ADRs, and technical details were resolve
 
 | Former topic | Resolution | Reference |
 |---|---|---|
-| Product name and domain | Official name **Kho Nhà** (slug `khonha`); buy `khonha.app` via Cloudflare Registrar (staging `staging.khonha.app`), fallback `khonha.me` via Student Pack if year-2 renewal pricing is reasonable. | [ADR 0030](./adr/0030-product-name-and-domain.md), D-001, D-067 |
+| Product name and domain | Display name **Kho Nhà** (app content); technical name `homestock`; buy `homestock.app` via Cloudflare Registrar (staging `staging.homestock.app`), fallback `homestock.me` via Student Pack if year-2 renewal pricing is acceptable, then another English name. | [ADR 0042](./adr/0042-english-technical-name-homestock.md), D-079, D-080 |
 | Private items (v1.0) | Excluded from v1.0; the household is the trust boundary, roommates create separate households, no placeholder columns added. | [ADR 0031](./adr/0031-no-private-items-in-v1.md), D-004 |
 | Package manager (0026) | `pnpm` + `pnpm-lock.yaml`, pinned via `packageManager` (Corepack). | [ADR 0026](./adr/0026-package-manager.md), D-014 |
 | Repo layout (0027) | Single app (`src/`, `supabase/`, `tests/`, `docs/`), no monorepo. | [ADR 0027](./adr/0027-single-app-layout.md), D-013 |
@@ -33,8 +33,8 @@ All prior product questions, `Proposed` ADRs, and technical details were resolve
 No design decisions remain open. Only user actions and milestone verification checks remain.
 
 ### User actions
-- Check availability and buy `khonha.app` via Cloudflare Registrar (fallback `khonha.me` via GitHub Student Pack if year-2 renewal pricing is reasonable, then another name). This is needed before the real Resend and Google OAuth setup and before M5 ([ADR 0030](./adr/0030-product-name-and-domain.md)).
-- Create a private GitHub repo and add it as the remote. The repo already lives at `C:\Users\Vu Bui\StudioProjects\khonha` ([DECISIONS.md](./DECISIONS.md#9-workflow-skills-subagents-language-git)).
+- Check availability and buy `homestock.app` via Cloudflare Registrar (fallback `homestock.me` via GitHub Student Pack if year-2 renewal pricing is acceptable, then another English name recorded in a new ADR). This is needed before the real Resend and Google OAuth setup and before M5 ([ADR 0042](./adr/0042-english-technical-name-homestock.md)).
+- Create a private GitHub repo `homestock` and add it as the remote. The repo already lives at `C:\Users\Vu Bui\StudioProjects\homestock` ([DECISIONS.md](./DECISIONS.md#9-workflow-skills-subagents-language-git)).
 
 ### Milestone verification checks
 - **M0:** Verify that the current Active LTS Node.js version (expected Node 26; fallback Node 24 LTS) works with Vite, Supabase CLI, Playwright, and Cloudflare Pages ([ADR 0029](./adr/0029-nodejs-version.md)).

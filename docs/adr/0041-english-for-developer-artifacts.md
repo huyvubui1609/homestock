@@ -16,7 +16,7 @@ Adopt a strict split between developer artifacts and end-user app content:
 - **Developer artifacts are English:** all documentation (`docs/`, `README.md`, `AGENTS.md`, ADRs, reviews, glossary), source code, comments, identifiers, file names, commit messages, PR text, and test names use American English.
 - **App content stays Vietnamese:** text that end users see in the app (UI labels, buttons, messages, notification text, emails, seed template names such as categories, locations, and items, and onboarding copy) remains Vietnamese. It lives in `i18next` locale files (Vietnamese default) and seed data, never hard-coded in components.
 - **Quoted app content in docs:** when documentation must reference app text, state the English meaning followed by the exact Vietnamese UI string, for example `the **Open one** action (UI: "Mở 1 cái")` or `the **Needs attention** home screen (UI: "Cần chú ý")`. Keep Vietnamese search examples as data examples, for example searching `dau goi` matches `"Dầu gội"`.
-- **Brand name:** keep the product name **Kho Nhà** as is, with slug `khonha`.
+- **Brand name:** keep the product name **Kho Nhà** as is, with slug `khonha` (slug superseded by [ADR 0042](./0042-english-technical-name-homestock.md)).
 - **ADR naming:** name new ADR files `NNNN-kebab-case-english.md`, numbered sequentially starting from `0001`.
 
 ## Considered options
@@ -46,3 +46,4 @@ Adopt a strict split between developer artifacts and end-user app content:
 - ADR index: [README.md](./README.md)
 - Decision log: [DECISIONS.md](../DECISIONS.md) (supersedes D-075, recorded as D-077)
 - Agent rules: [AGENTS.md](../../AGENTS.md)
+- Technical name and slug: [0042-english-technical-name-homestock.md](./0042-english-technical-name-homestock.md)
