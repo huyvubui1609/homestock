@@ -1,5 +1,113 @@
 import { z } from 'zod';
 
+export type InventoryStatusFilter =
+  | 'all'
+  | 'low_stock'
+  | 'out_of_stock'
+  | 'expiring_soon'
+  | 'opened';
+
+export interface InventoryStatusItem {
+  quantity: number;
+  min_quantity: number | null;
+  track_expiry: boolean;
+}
+
+export interface InventoryLotStatus {
+  quantity: number;
+  opened_at: string | null;
+  effective_expiry: string | null;
+}
+
+export function stripDiacritics(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
+export function matchesInventorySearch(
+  name: string,
+  search: string,
+  extraText: string[] = [],
+): boolean {
+  const normalizedSearch = stripDiacritics(search).trim();
+  if (!normalizedSearch) return true;
+  return [name, ...extraText].some((value) =>
+    stripDiacritics(value).includes(normalizedSearch),
+  );
+}
+
+export function isExpiringSoon(
+  effectiveExpiry: string | null,
+  now = new Date(),
+  withinDays = 7,
+): boolean {
+  if (!effectiveExpiry) return false;
+  const expiry = new Date(`${effectiveExpiry}T00:00:00`);
+  if (Number.isNaN(expiry.getTime())) return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(today);
+  end.setDate(end.getDate() + withinDays);
+  return expiry >= today && expiry <= end;
+}
+
+export function isExpired(
+  effectiveExpiry: string | null,
+  now = new Date(),
+): boolean {
+  if (!effectiveExpiry) return false;
+  const expiry = new Date(`${effectiveExpiry}T00:00:00`);
+  if (Number.isNaN(expiry.getTime())) return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return expiry < today;
+}
+
+export function matchesInventoryStatusFilter(
+  item: InventoryStatusItem,
+  lots: InventoryLotStatus[],
+  filter: InventoryStatusFilter,
+  now = new Date(),
+): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'out_of_stock') return item.quantity === 0;
+  if (filter === 'low_stock') {
+    return (
+      item.min_quantity !== null &&
+      item.min_quantity !== undefined &&
+      item.quantity <= item.min_quantity
+    );
+  }
+  if (filter === 'expiring_soon') {
+    return lots.some(
+      (lot) =>
+        lot.quantity > 0 &&
+        isExpiringSoon(lot.effective_expiry, now),
+    );
+  }
+  if (filter === 'opened') {
+    return lots.some((lot) => lot.quantity > 0 && lot.opened_at !== null);
+  }
+  return true;
+}
+
+export type LotStatus = 'expired' | 'expiring_soon' | 'opened';
+
+export function getLotStatuses(
+  lot: InventoryLotStatus,
+  now = new Date(),
+): LotStatus[] {
+  const statuses: LotStatus[] = [];
+  if (lot.opened_at !== null) statuses.push('opened');
+  if (isExpired(lot.effective_expiry, now)) statuses.push('expired');
+  else if (isExpiringSoon(lot.effective_expiry, now)) {
+    statuses.push('expiring_soon');
+  }
+  return statuses;
+}
+
 const uuidSchema = z.string().uuid();
 const nullableUuidSchema = uuidSchema.nullable().optional();
 const nullableStringSchema = z.string().nullable().optional();

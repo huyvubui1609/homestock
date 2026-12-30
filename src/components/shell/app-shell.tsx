@@ -226,7 +226,13 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
           </button>
           <button
             type="button"
-            onClick={() => handleDeferredAction(t('shell.fabAdd'))}
+            onClick={() => {
+              if (pathname === '/inventory') {
+                window.dispatchEvent(new Event('homestock:add-item'));
+              } else {
+                handleDeferredAction(t('shell.fabAdd'));
+              }
+            }}
             className="rounded-pill bg-accent text-on-accent shadow-fab hover:bg-accent-hover hover:shadow-fab-hover active:bg-accent-active inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-5 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98]"
           >
             <Plus className="size-5 shrink-0" aria-hidden="true" />
