@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      supabase: ${{ steps.filter.outputs.supabase }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Push diffs need commit history; PR filtering uses the GitHub API.
+          fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}
+          persist-credentials: false
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            supabase:
+              - 'supabase/**'
+              - '.github/workflows/ci.yml'
+
+  lint-and-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run format:check
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:unit
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Install Playwright OS dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
+      - run: pnpm run test:e2e
+
+  database-tests:
+    needs: changes
+    if: needs.changes.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          # shortcut: unpinned latest CLI; pin a specific version once supabase/ lands (ADR 0043)
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
+      - if: always()
+        run: supabase db stop
