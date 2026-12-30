@@ -156,4 +156,7 @@ SELECT throws_ok(
   'non-member cannot execute the statistics RPC'
 );
 
+RESET ROLE;
+
+SELECT * FROM finish();
 ROLLBACK;

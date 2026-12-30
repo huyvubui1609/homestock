@@ -69,9 +69,13 @@ SELECT set_config('request.jwt.claim.sub', '44444444-4444-4444-8444-444444444444
 SET LOCAL ROLE authenticated;
 
 SELECT is((SELECT count(*)::integer FROM public.items), 2, 'viewer can select inventory');
-SELECT throws_ok(
-  $$UPDATE public.items SET name = 'Hacked' WHERE id = '71000000-0000-4000-8000-000000000001'$$,
-  '42501', NULL, 'viewer cannot update items'
+-- RLS hides the row from a viewer UPDATE, so it matches nothing instead of raising.
+UPDATE public.items SET name = 'Hacked' WHERE id = '71000000-0000-4000-8000-000000000001';
+SELECT is(
+  (SELECT name FROM public.items
+   WHERE id = '71000000-0000-4000-8000-000000000001'),
+  'Milk',
+  'viewer cannot update items'
 );
 SELECT throws_ok(
   $$SELECT public.stock_purchase('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '71000000-0000-4000-8000-000000000001', 1, '81000000-0000-4000-8000-000000000001')$$,
@@ -93,7 +97,7 @@ SELECT throws_ok(
 );
 
 SELECT is(
-  (SELECT public.stock_purchase(
+  (public.stock_purchase(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '71000000-0000-4000-8000-000000000001',
     2,
@@ -106,7 +110,7 @@ SELECT is(
     1,
     'bottle',
     now()
-  )->>'delta')::integer,
+  )).delta,
   2,
   'stock_purchase records a purchase movement'
 );
@@ -126,13 +130,13 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT public.stock_purchase(
+  (public.stock_purchase(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '71000000-0000-4000-8000-000000000001',
     2,
     '81000000-0000-4000-8000-000000000001'
-  )->>'id'),
-  (SELECT id::text FROM public.stock_movements
+  )).id,
+  (SELECT id FROM public.stock_movements
    WHERE client_op_id = '81000000-0000-4000-8000-000000000001'),
   'duplicate client_op_id returns the existing movement'
 );
@@ -147,10 +151,11 @@ UPDATE public.items
 SET name = 'Fresh Milk'
 WHERE id = '71000000-0000-4000-8000-000000000001';
 
+-- The purchase above already bumped the version to 2: the trigger counts every UPDATE.
 SELECT is(
   (SELECT version::integer FROM public.items
    WHERE id = '71000000-0000-4000-8000-000000000001'),
-  2,
+  3,
   'valid metadata update increments item version'
 );
 SELECT is(
@@ -179,12 +184,12 @@ SELECT set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333
 SET LOCAL ROLE authenticated;
 
 SELECT is(
-  (SELECT public.stock_consume(
+  (public.stock_consume(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '72000000-0000-4000-8000-000000000001',
     3,
     '85000000-0000-4000-8000-000000000001'
-  )->>'delta')::integer,
+  )).delta,
   -3,
   'stock_consume records an exact negative delta'
 );
@@ -197,17 +202,23 @@ SELECT is(
 SELECT is(
   (SELECT quantity::integer FROM public.stock_lots
    WHERE id = '84000000-0000-4000-8000-000000000002'),
+  0,
+  'stock_consume drains the lot with the earliest effective expiry first'
+);
+SELECT is(
+  (SELECT quantity::integer FROM public.stock_lots
+   WHERE id = '83000000-0000-4000-8000-000000000001'),
   2,
-  'stock_consume follows earliest effective expiry before later lot'
+  'stock_consume leaves the later-expiring lot untouched'
 );
 
 SELECT is(
-  (SELECT public.stock_open(
+  (public.stock_open(
     p_household_id := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     p_item_id := '72000000-0000-4000-8000-000000000001',
     p_client_op_id := '86000000-0000-4000-8000-000000000001',
     p_lot_id := '83000000-0000-4000-8000-000000000001'
-  )->>'delta')::integer,
+  )).delta,
   0,
   'stock_open records a zero-delta movement'
 );
@@ -227,14 +238,14 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT public.stock_discard(
+  (public.stock_discard(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '72000000-0000-4000-8000-000000000001',
     '83000000-0000-4000-8000-000000000001',
     1,
     '87000000-0000-4000-8000-000000000001',
     'Expired'
-  )->>'delta')::integer,
+  )).delta,
   -1,
   'stock_discard records a negative delta'
 );
@@ -246,13 +257,13 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT public.stock_adjust(
+  (public.stock_adjust(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     '72000000-0000-4000-8000-000000000001',
     4,
     '88000000-0000-4000-8000-000000000001',
     'Cycle count'
-  )->>'delta')::integer,
+  )).delta,
   3,
   'stock_adjust records the exact adjustment delta'
 );
@@ -264,12 +275,12 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT public.stock_undo(
+  (public.stock_undo(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     (SELECT id FROM public.stock_movements
      WHERE client_op_id = '81000000-0000-4000-8000-000000000001'),
     '89000000-0000-4000-8000-000000000001'
-  )->>'delta')::integer,
+  )).delta,
   -2,
   'stock_undo reverses a purchase delta'
 );
@@ -294,9 +305,8 @@ SELECT ok(
   'get_household_snapshot returns a JSON object'
 );
 SELECT ok(
-  public.get_household_snapshot('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') ? 'items'
-    AND public.get_household_snapshot('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') ? 'lots'
-    AND public.get_household_snapshot('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') ? 'shopping_list',
+  public.get_household_snapshot('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')::jsonb
+    ?& ARRAY['items', 'lots', 'shopping_list'],
   'snapshot contains inventory, lots, and shopping list keys'
 );
 SELECT is(

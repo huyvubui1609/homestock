@@ -20,24 +20,20 @@ INSERT INTO public.profiles (id, display_name) VALUES
   ('70000000-0000-4000-8000-000000000002', 'Deletion Member'),
   ('70000000-0000-4000-8000-000000000003', 'Deletion Admin');
 
-SELECT has_function_privilege(
-  'authenticated',
-  'public.delete_household(uuid)',
-  'EXECUTE',
+SELECT ok(
+  has_function_privilege('authenticated', 'public.delete_household(uuid)', 'EXECUTE'),
   'authenticated can execute delete_household'
 );
 
-SELECT has_function_privilege(
-  'authenticated',
-  'public.restore_household(uuid)',
-  'EXECUTE',
+SELECT ok(
+  has_function_privilege('authenticated', 'public.restore_household(uuid)', 'EXECUTE'),
   'authenticated can execute restore_household'
 );
 
-SELECT has_function_privilege(
-  'authenticated',
-  'public.transfer_household_ownership(uuid, uuid)',
-  'EXECUTE',
+SELECT ok(
+  has_function_privilege(
+    'authenticated', 'public.transfer_household_ownership(uuid, uuid)', 'EXECUTE'
+  ),
   'authenticated can execute transfer_household_ownership'
 );
 
@@ -50,12 +46,15 @@ SELECT lives_ok(
   'owner can soft-delete household'
 );
 
+-- RLS hides a soft-deleted household from its members, so read it as the table owner.
+RESET ROLE;
 SELECT is(
   (SELECT deleted_at IS NOT NULL FROM public.households
    WHERE id = '71000000-0000-4000-8000-000000000001'),
   true,
   'soft delete sets deleted_at'
 );
+SET LOCAL role authenticated;
 
 SELECT is(
   private.has_role('71000000-0000-4000-8000-000000000001', 'owner'),

@@ -41,12 +41,7 @@ INSERT INTO public.stock_lots (
    '74000000-0000-4000-8000-000000000001', 1,
    (CURRENT_DATE + 3), '2020-01-01T00:00:00+00');
 
-INSERT INTO public.shopping_list_items (
-  id, household_id, item_id, quantity, source, status
-) VALUES
-  ('94000000-0000-4000-8000-000000000001', 'a4000000-0000-4000-8000-000000000001',
-   '75000000-0000-4000-8000-000000000001', 3, 'auto', 'open');
-
+-- The items trigger already queued auto shopping rows for the low and empty items.
 INSERT INTO public.notification_prefs (
   user_id, household_id, expiry_soon, expired, low_stock, expiry_days_before
 ) VALUES
@@ -112,4 +107,5 @@ SELECT is(
 
 RESET ROLE;
 
+SELECT * FROM finish();
 ROLLBACK;
