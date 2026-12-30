@@ -21,6 +21,7 @@ import { LoginView } from '@/components/auth/login-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
 import { AuthProvider } from '@/context/auth-context';
+import { HouseholdProvider } from '@/context/household-context';
 
 const queryClient = new QueryClient();
 
@@ -202,10 +203,12 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider
-          router={router}
-          context={{ notice, onNotice: setNotice }}
-        />
+        <HouseholdProvider>
+          <RouterProvider
+            router={router}
+            context={{ notice, onNotice: setNotice }}
+          />
+        </HouseholdProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

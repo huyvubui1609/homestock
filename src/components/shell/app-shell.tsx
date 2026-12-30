@@ -1,9 +1,8 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import {
   AlertCircle,
   BarChart3,
-  ChevronDown,
   Cloud,
   CloudOff,
   Home,
@@ -14,6 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { HouseholdSwitcher } from '@/components/household/household-switcher';
+import { HouseholdWizard } from '@/components/household/household-wizard';
+import { EmptyState } from '@/components/shell/empty-state';
+import { useAuth } from '@/hooks/use-auth';
+import { useHousehold } from '@/hooks/use-household';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -66,6 +70,10 @@ interface AppShellProps {
 
 export function AppShell({ notice, onNotice }: AppShellProps) {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const { households, isLoading: isHouseholdLoading } = useHousehold();
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -76,7 +84,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
   );
   // shortcut: fixed 0 pending operations until IndexedDB mutation queue lands in M2 (ADR 0011).
   const pendingCount = 0;
-  const showFab = FAB_ROUTES.has(pathname);
+  const showFab = FAB_ROUTES.has(pathname) && households.length > 0;
 
   const handleDeferredAction = (actionLabel: string) => {
     onNotice(t('shell.comingSoonAction', { action: actionLabel }));
@@ -89,24 +97,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
           <h1 className="text-ink min-w-0 text-xl font-semibold tracking-tight break-words">
             {t('common.appName')}
           </h1>
-          <button
-            type="button"
-            aria-label={t('shell.householdSwitcherLabel')}
-            onClick={() =>
-              handleDeferredAction(t('shell.householdSwitcherLabel'))
-            }
-            className="rounded-control border-line-strong bg-surface text-ink hover:bg-surface-subtle active:bg-line inline-flex min-h-11 min-w-11 max-w-[14rem] items-center gap-2 border px-3 text-sm font-medium transition-colors duration-150 ease-out"
-          >
-            <Home
-              className="text-ink-secondary size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="truncate">{t('shell.householdPlaceholder')}</span>
-            <ChevronDown
-              className="text-ink-secondary size-4 shrink-0"
-              aria-hidden="true"
-            />
-          </button>
+          <HouseholdSwitcher onOpenWizard={() => setIsWizardOpen(true)} />
         </div>
       </header>
 
@@ -196,10 +187,28 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
               showFab && 'pb-24 lg:pb-24',
             )}
           >
-            <Outlet />
+            {isAuthenticated &&
+            !isHouseholdLoading &&
+            households.length === 0 ? (
+              <EmptyState
+                icon={Home}
+                title={t('household.noHouseholdsTitle')}
+                description={t('household.noHouseholdsDescription')}
+                actionLabel={t('household.createFirstHouseholdAction')}
+                onAction={() => setIsWizardOpen(true)}
+              />
+            ) : (
+              <Outlet />
+            )}
           </main>
         </div>
       </div>
+
+      <HouseholdWizard
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        onSuccess={() => setIsWizardOpen(false)}
+      />
 
       {showFab ? (
         <div

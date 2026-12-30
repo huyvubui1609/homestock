@@ -95,6 +95,55 @@
     "title": "Nhà",
     "emptyTitle": "Chưa thiết lập thông tin nhà",
     "emptyDescription": "Quản lý thành viên, lời mời, người dùng đồ, danh mục, vị trí cất giữ và cửa hàng quen.",
-    "emptyAction": "Thiết lập nhà"
+    "emptyAction": "Thiết lập nhà",
+    "noHouseholdsTitle": "Bạn chưa có nhà nào",
+    "noHouseholdsDescription": "Hãy tạo không gian nhà đầu tiên để bắt đầu quản lý đồ đạc, hạn sử dụng và danh sách mua sắm cùng gia đình.",
+    "createFirstHouseholdAction": "Tạo nhà đầu tiên",
+    "roles": {
+      "owner": "Chủ nhà",
+      "admin": "Quản trị",
+      "member": "Thành viên",
+      "viewer": "Xem"
+    },
+    "switcher": {
+      "label": "Chuyển đổi nhà",
+      "title": "Danh sách nhà",
+      "noHouseholdSelected": "Chưa chọn nhà",
+      "memberCount": "{{count}} thành viên",
+      "createNew": "Tạo nhà mới",
+      "switchSuccess": "Đã chuyển sang nhà \"{{name}}\""
+    },
+    "wizard": {
+      "title": "Tạo nhà mới",
+      "description": "Thiết lập không gian quản lý đồ đạc và phân loại theo nhu cầu sinh hoạt của gia đình.",
+      "nameLabel": "Tên nhà",
+      "namePlaceholder": "Ví dụ: Nhà của tôi, Tổ ấm nhỏ...",
+      "tagsTitle": "Nhu cầu gia đình",
+      "tagsDescription": "Thực phẩm, sức khỏe, vệ sinh và chăm sóc cá nhân luôn được tạo sẵn mặc định. Bạn có thể chọn thêm các nhóm danh mục phù hợp:",
+      "tags": {
+        "baby": {
+          "title": "Mẹ & Bé",
+          "description": "Sữa bột, bỉm tã, đồ ăn dặm và chăm sóc bé"
+        },
+        "pets": {
+          "title": "Thú cưng",
+          "description": "Thức ăn, cát vệ sinh và chăm sóc thú cưng"
+        },
+        "cosmetics": {
+          "title": "Mỹ phẩm",
+          "description": "Chăm sóc da, trang điểm và đồ làm đẹp"
+        }
+      },
+      "coreIncludedNotice": "Đã bao gồm sẵn danh mục thiết yếu: Thực phẩm, Sức khỏe, Chăm sóc cá nhân và Vệ sinh nhà cửa.",
+      "createButton": "Tạo nhà",
+      "creatingButton": "Đang tạo nhà...",
+      "cancelButton": "Hủy",
+      "successMessage": "Đã tạo nhà \"{{name}}\" thành công!",
+      "errors": {
+        "nameRequired": "Vui lòng nhập tên nhà.",
+        "nameTooLong": "Tên nhà không được vượt quá 100 ký tự.",
+        "generic": "Đã xảy ra lỗi khi tạo nhà. Vui lòng thử lại."
+      }
+    }
   }
 }
