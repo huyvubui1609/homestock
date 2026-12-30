@@ -30,6 +30,8 @@ import { supabase } from '@/lib/supabase';
 import type { StockMovement } from '@/hooks/use-stock-mutations';
 import { getLotStatuses } from '@/lib/inventory-validation';
 import { cn } from '@/lib/utils';
+import { ImagePicker } from '@/components/inventory/image-picker';
+import { useUpdateItem } from '@/hooks/use-item-mutations';
 
 export interface ItemDetailDialogProps {
   isOpen: boolean;
@@ -79,6 +81,7 @@ export function ItemDetailDialog({
   const discardMutation = useStockDiscard(householdId);
   const adjustMutation = useStockAdjust(householdId);
   const archiveMutation = useArchiveItem(householdId);
+  const updateMutation = useUpdateItem(householdId);
   const [lotAction, setLotAction] = useState<LotAction>(null);
   const [actionQuantity, setActionQuantity] = useState('1');
   const [actionReason, setActionReason] = useState('expired');
@@ -237,6 +240,23 @@ export function ItemDetailDialog({
                 </div>
               )}
             </dl>
+            <div className="mt-3">
+              <ImagePicker
+                householdId={householdId}
+                itemId={item.id}
+                imagePath={item.image_path}
+                disabled={!canMutate}
+                onChange={(imagePath) => {
+                  void updateMutation.mutateAsync({
+                    item,
+                    metadata: { image_path: imagePath },
+                    person_ids: itemPersons.map(
+                      (relation) => relation.person_id,
+                    ),
+                  });
+                }}
+              />
+            </div>
           </section>
 
           <section aria-labelledby="stock-summary-title" className="mt-5">

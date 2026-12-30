@@ -5,6 +5,7 @@ import {
   PackagePlus,
   Search,
   SlidersHorizontal,
+  ScanBarcode,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shell/empty-state';
@@ -20,6 +21,7 @@ import {
   type InventoryStatusFilter,
 } from '@/lib/inventory-validation';
 import { cn } from '@/lib/utils';
+import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
 
 type InventoryGrouping = 'category' | 'location' | 'person';
 
@@ -50,6 +52,7 @@ export function InventoryView() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<HouseholdItemRow | null>(null);
   const [editingPersonIds, setEditingPersonIds] = useState<string[]>([]);
+  const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
   const canMutate = callerRole === 'owner' || callerRole === 'admin' || callerRole === 'member';
 
   useEffect(() => {
@@ -59,9 +62,17 @@ export function InventoryView() {
       setIsFormOpen(true);
     };
     window.addEventListener('homestock:add-item', openCreateForm);
-    return () =>
+    const openItemById = (event: Event) => {
+      const itemId = (event as CustomEvent<string>).detail;
+      const item = items.find((candidate) => candidate.id === itemId);
+      if (item) setSelectedItem(item);
+    };
+    window.addEventListener('homestock:open-item', openItemById);
+    return () => {
       window.removeEventListener('homestock:add-item', openCreateForm);
-  }, []);
+      window.removeEventListener('homestock:open-item', openItemById);
+    };
+  }, [items]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -248,6 +259,11 @@ export function InventoryView() {
           locations={locations}
           persons={persons}
           itemPersonIds={editingPersonIds}
+          items={activeItems}
+          onOpenItem={(item) => {
+            setIsFormOpen(false);
+            setSelectedItem(item);
+          }}
         />
       </>
     );
@@ -288,15 +304,26 @@ export function InventoryView() {
         </button>
       </div>
 
-      <div className="relative">
-        <Search className="text-ink-muted absolute left-3 top-1/2 size-5 -translate-y-1/2" aria-hidden="true" />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('inventory.searchPlaceholder')}
-          className="border-line-strong bg-surface text-ink placeholder:text-ink-muted focus:border-accent min-h-11 w-full rounded-control border py-2 pl-10 pr-3 text-base"
-        />
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="text-ink-muted absolute left-3 top-1/2 size-5 -translate-y-1/2" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('inventory.searchPlaceholder')}
+            className="border-line-strong bg-surface text-ink placeholder:text-ink-muted focus:border-accent min-h-11 w-full rounded-control border py-2 pl-10 pr-3 text-base"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsBarcodeScannerOpen(true)}
+          disabled={!canMutate}
+          aria-label={t('barcode.scanCode')}
+          className="border-line-strong text-ink inline-flex size-11 shrink-0 items-center justify-center rounded-control border"
+        >
+          <ScanBarcode className="size-5" aria-hidden="true" />
+        </button>
       </div>
 
       <div
@@ -476,6 +503,30 @@ export function InventoryView() {
         locations={locations}
         persons={persons}
         itemPersonIds={editingPersonIds}
+        items={activeItems}
+        onOpenItem={(item) => {
+          setIsFormOpen(false);
+          setSelectedItem(item);
+        }}
+      />
+      <BarcodeScannerDialog
+        isOpen={isBarcodeScannerOpen}
+        householdId={currentHouseholdId}
+        items={activeItems}
+        onClose={() => setIsBarcodeScannerOpen(false)}
+        onScan={(barcode) => {
+          setIsBarcodeScannerOpen(false);
+          setEditingItem(null);
+          setEditingPersonIds([]);
+          setIsFormOpen(true);
+          window.dispatchEvent(
+            new CustomEvent('homestock:barcode-prefill', { detail: barcode }),
+          );
+        }}
+        onOpenItem={(item) => {
+          setIsBarcodeScannerOpen(false);
+          setSelectedItem(item);
+        }}
       />
     </div>
   );

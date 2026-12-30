@@ -51,6 +51,21 @@
     "fabScan": "Quét",
     "comingSoonAction": "Tính năng \"{{action}}\" sẽ sẵn sàng ở giai đoạn tiếp theo."
   },
+  "barcode": {
+    "title": "Quét mã vạch",
+    "scanCode": "Quét mã vạch",
+    "manualLabel": "Nhập mã tay",
+    "manualPlaceholder": "Nhập mã vạch hoặc mã QR",
+    "useCode": "Sử dụng",
+    "scanAgain": "Quét lại",
+    "existingTitle": "Món đồ này đã có trong kho",
+    "viewAndPurchase": "Xem / nhập kho",
+    "torchOn": "Bật đèn pin",
+    "torchOff": "Tắt đèn pin",
+    "errors": {
+      "camera": "Không thể truy cập camera. Hãy kiểm tra quyền camera hoặc nhập mã tay."
+    }
+  },
   "navigation": {
     "ariaLabel": "Điều hướng chính",
     "needsAttention": "Cần chú ý",
@@ -84,6 +99,16 @@
     "undoCountdown": "Hoàn tác trong {{seconds}} giây",
     "loadError": "Không thể tải dữ liệu kho.",
     "searchPlaceholder": "Tìm món, thương hiệu hoặc vị trí...",
+    "image": {
+      "label": "Ảnh món",
+      "camera": "Chụp ảnh",
+      "gallery": "Thư viện",
+      "preview": "Ảnh xem trước món",
+      "remove": "Xóa ảnh",
+      "uploadError": "Không thể nén hoặc tải ảnh lên. Vui lòng thử lại.",
+      "loadError": "Không thể tải ảnh món.",
+      "removeError": "Không thể xóa ảnh món."
+    },
     "noMatchesTitle": "Không tìm thấy món phù hợp",
     "noMatchesDescription": "Thử đổi từ khóa hoặc xóa một bộ lọc.",
     "clearFilters": "Xóa bộ lọc",
