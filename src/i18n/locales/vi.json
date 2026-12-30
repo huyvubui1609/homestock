@@ -516,6 +516,51 @@
       }
     }
   },
+  "settings": {
+    "title": "Cài đặt",
+    "householdManagement": "Quản lý hộ gia đình",
+    "account": "Tài khoản"
+  },
+  "export": {
+    "title": "Xuất dữ liệu",
+    "inventory": "Xuất danh sách kho (CSV)",
+    "shoppingHistory": "Xuất lịch sử mua sắm (CSV)",
+    "shoppingError": "Không thể xuất lịch sử mua sắm."
+  },
+  "deletion": {
+    "transferOwnership": "Chuyển quyền chủ hộ",
+    "leaveHousehold": "Rời hộ gia đình",
+    "deleteHousehold": "Xóa hộ gia đình",
+    "deleteAccount": "Xóa tài khoản",
+    "ownerMustTransfer": "Vui lòng chuyển quyền chủ hộ trước khi xóa tài khoản",
+    "accountError": "Không thể xóa tài khoản. Vui lòng thử lại.",
+    "transferSuccess": "Đã chuyển quyền chủ hộ.",
+    "leaveSuccess": "Bạn đã rời khỏi hộ gia đình.",
+    "householdDeleted": "Đã xóa hộ gia đình. Có thể khôi phục trong 30 ngày.",
+    "selectNewOwner": "Chọn chủ hộ mới",
+    "confirm": {
+      "transfer": {
+        "title": "Chuyển quyền chủ hộ?",
+        "description": "Thành viên được chọn sẽ trở thành chủ hộ và bạn sẽ trở thành quản trị viên.",
+        "confirm": "Chuyển quyền"
+      },
+      "leave": {
+        "title": "Rời hộ gia đình?",
+        "description": "Bạn sẽ không còn xem hoặc chỉnh sửa dữ liệu của hộ gia đình này.",
+        "confirm": "Rời nhà"
+      },
+      "delete-household": {
+        "title": "Xóa hộ gia đình?",
+        "description": "Nhà sẽ bị ẩn khỏi tất cả thành viên. Chủ hộ có thể khôi phục trong vòng 30 ngày.",
+        "confirm": "Xóa nhà"
+      },
+      "delete-account": {
+        "title": "Xóa tài khoản?",
+        "description": "Tài khoản và dữ liệu cá nhân sẽ bị xóa vĩnh viễn. Nếu bạn là chủ hộ dùng chung, hãy chuyển quyền trước.",
+        "confirm": "Xóa tài khoản"
+      }
+    }
+  },
   "taxonomy": {
     "tabs": {
       "members": "Thành viên",

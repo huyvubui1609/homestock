@@ -1,0 +1,390 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Download,
+  Loader2,
+  LogOut,
+  Settings,
+  Trash2,
+  Transfer,
+  X,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/use-auth';
+import { useHousehold } from '@/hooks/use-household';
+import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
+import {
+  exportInventoryCsv,
+  exportShoppingHistoryCsv,
+  type CsvShoppingPurchase,
+  type CsvShoppingTrip,
+} from '@/lib/csv-export';
+import { supabase } from '@/lib/supabase';
+import type { HouseholdMember } from '@/types/database';
+
+interface SettingsDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  householdId: string | null;
+}
+
+export function HouseholdSettingsView({
+  isOpen,
+  onClose,
+  householdId,
+}: SettingsDialogProps) {
+  const { t } = useTranslation();
+  const { user, signOut } = useAuth();
+  const { currentHousehold, refreshHouseholds } = useHousehold();
+  const snapshot = useHouseholdSnapshot(householdId);
+  const [members, setMembers] = useState<HouseholdMember[]>([]);
+  const [selectedOwnerId, setSelectedOwnerId] = useState('');
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    'transfer' | 'leave' | 'delete-household' | 'delete-account' | null
+  >(null);
+
+  useEffect(() => {
+    if (!isOpen || !householdId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busyAction) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, busyAction, onClose, householdId]);
+
+  useEffect(() => {
+    if (!isOpen || !householdId) {
+      setMembers([]);
+      return;
+    }
+    void supabase
+      .from('household_members')
+      .select('*')
+      .eq('household_id', householdId)
+      .then(({ data }) => setMembers(data ?? []));
+  }, [isOpen, householdId]);
+
+  if (!isOpen) return null;
+
+  const isOwner = currentHousehold?.role === 'owner';
+  const memberChoices = members.filter((member) => member.user_id !== user?.id);
+
+  const runTransfer = async () => {
+    if (!householdId || !selectedOwnerId) return;
+    setBusyAction('transfer');
+    setError(null);
+    const { error: rpcError } = await supabase.rpc(
+      'transfer_household_ownership',
+      {
+        p_household_id: householdId,
+        p_new_owner_id: selectedOwnerId,
+      },
+    );
+    setBusyAction(null);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setConfirmAction(null);
+    setSuccess(t('deletion.transferSuccess'));
+    await refreshHouseholds();
+  };
+
+  const runLeave = async () => {
+    if (!householdId || !user) return;
+    setBusyAction('leave');
+    setError(null);
+    const { error: rpcError } = await supabase.rpc('remove_member', {
+      p_household_id: householdId,
+      p_target_user_id: user.id,
+    });
+    setBusyAction(null);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setConfirmAction(null);
+    setSuccess(t('deletion.leaveSuccess'));
+    await refreshHouseholds();
+  };
+
+  const runDeleteHousehold = async () => {
+    if (!householdId) return;
+    setBusyAction('delete-household');
+    setError(null);
+    const { error: rpcError } = await supabase.rpc('delete_household', {
+      p_household_id: householdId,
+    });
+    setBusyAction(null);
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    setConfirmAction(null);
+    setSuccess(t('deletion.householdDeleted'));
+    await refreshHouseholds();
+  };
+
+  const handleShoppingExport = async () => {
+    if (!householdId) return;
+    setError(null);
+    try {
+      const [{ data: trips }, { data: lots }] = await Promise.all([
+        supabase
+          .from('purchases')
+          .select('*')
+          .eq('household_id', householdId)
+          .order('purchased_at', { ascending: false }),
+        supabase
+          .from('stock_lots')
+          .select('*')
+          .eq('household_id', householdId)
+          .not('purchase_id', 'is', null),
+      ]);
+
+      const shoppingTrips = (trips ?? []) as CsvShoppingTrip[];
+      const lineItems = (lots ?? []).map((lot) => ({
+        purchase_id: lot.purchase_id,
+        item_id: lot.item_id,
+        store_id: lot.store_id,
+        quantity: lot.quantity,
+        unit_price: lot.unit_price,
+        purchased_at: lot.purchased_at,
+      })) as CsvShoppingPurchase[];
+      exportShoppingHistoryCsv(
+        shoppingTrips,
+        lineItems,
+        snapshot.stores,
+        snapshot.items,
+      );
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : t('export.shoppingError'),
+      );
+    }
+  };
+
+  const runDeleteAccount = async () => {
+    setBusyAction('delete-account');
+    setError(null);
+    try {
+      const { data, error: functionError } =
+        await supabase.functions.invoke('delete-account');
+      if (functionError) {
+        const context = functionError.context as Response | undefined;
+        if (context) {
+          const body = (await context.json()) as
+            | { code?: string; error?: string }
+            | undefined;
+          setError(
+            body?.code === 'OWNER_MUST_TRANSFER'
+              ? t('deletion.ownerMustTransfer')
+              : body?.error ?? t('deletion.accountError'),
+          );
+        } else {
+          setError(t('deletion.accountError'));
+        }
+        return;
+      }
+      if (data?.success) {
+        await signOut();
+        onClose();
+      }
+    } catch {
+      setError(t('deletion.accountError'));
+    } finally {
+      setBusyAction(null);
+      setConfirmAction(null);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    >
+      <button
+        type="button"
+        aria-label={t('common.dismiss')}
+        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
+        onClick={() => !busyAction && onClose()}
+      />
+      <div className="bg-surface relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line sm:max-w-lg sm:rounded-card sm:border-b">
+        <div className="border-line sticky top-0 z-10 flex min-h-14 items-center justify-between border-b bg-surface px-4">
+          <h2 id="settings-title" className="text-ink flex items-center gap-2 text-lg font-bold">
+            <Settings className="size-5" aria-hidden="true" />
+            {t('settings.title')}
+          </h2>
+          <button
+            type="button"
+            aria-label={t('common.dismiss')}
+            onClick={onClose}
+            disabled={Boolean(busyAction)}
+            className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 items-center justify-center rounded-control"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="space-y-6 p-4">
+          <section className="space-y-3">
+            <h3 className="text-ink text-sm font-bold">{t('export.title')}</h3>
+            <button
+              type="button"
+              onClick={() =>
+                exportInventoryCsv(
+                  snapshot.items,
+                  snapshot.lots,
+                  snapshot.categories,
+                  snapshot.locations,
+                )
+              }
+              className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t('export.inventory')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleShoppingExport()}
+              className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t('export.shoppingHistory')}
+            </button>
+          </section>
+
+          {householdId && (
+            <section className="space-y-3">
+              <h3 className="text-ink text-sm font-bold">{t('settings.householdManagement')}</h3>
+
+              {isOwner && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAction('transfer')}
+                    className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                  >
+                    <Transfer className="size-4" aria-hidden="true" />
+                    {t('deletion.transferOwnership')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAction('delete-household')}
+                    className="border-danger-border bg-danger-soft text-danger-text inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    {t('deletion.deleteHousehold')}
+                  </button>
+                </>
+              )}
+
+              {!isOwner && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction('leave')}
+                  className="border-line-strong bg-surface text-ink hover:bg-surface-subtle inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  {t('deletion.leaveHousehold')}
+                </button>
+              )}
+            </section>
+          )}
+
+          <section className="space-y-3">
+            <h3 className="text-ink text-sm font-bold">{t('settings.account')}</h3>
+            <button
+              type="button"
+              onClick={() => setConfirmAction('delete-account')}
+              className="border-danger-border bg-danger-soft text-danger-text inline-flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-sm font-semibold"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('deletion.deleteAccount')}
+            </button>
+          </section>
+
+          {error && <p role="alert" className="text-danger-text text-sm">{error}</p>}
+          {success && <p role="status" className="text-success-text text-sm">{success}</p>}
+        </div>
+      </div>
+
+      {confirmAction && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label={t('common.cancel')}
+            className="absolute inset-0 bg-neutral-950/50"
+            onClick={() => setConfirmAction(null)}
+          />
+          <div role="alertdialog" aria-modal="true" className="bg-surface relative z-10 w-full max-w-sm rounded-card border border-line p-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="text-danger-text size-5 shrink-0" aria-hidden="true" />
+              <div className="space-y-2">
+                <h3 className="text-ink font-bold">
+                  {t(`deletion.confirm.${confirmAction}.title`)}
+                </h3>
+                <p className="text-ink-secondary text-sm">
+                  {t(`deletion.confirm.${confirmAction}.description`)}
+                </p>
+              </div>
+            </div>
+
+            {confirmAction === 'transfer' && (
+              <label className="mt-4 block space-y-2 text-sm">
+                <span className="text-ink font-medium">{t('deletion.selectNewOwner')}</span>
+                <select
+                  value={selectedOwnerId}
+                  onChange={(event) => setSelectedOwnerId(event.target.value)}
+                  className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3"
+                >
+                  <option value="">--</option>
+                  {memberChoices.map((member) => (
+                    <option key={member.user_id} value={member.user_id}>
+                      {member.nickname || member.user_id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="border-line-strong text-ink min-h-11 rounded-control border px-4 text-sm font-semibold"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={
+                  Boolean(busyAction) ||
+                  (confirmAction === 'transfer' && !selectedOwnerId)
+                }
+                onClick={() => {
+                  if (confirmAction === 'transfer') void runTransfer();
+                  if (confirmAction === 'leave') void runLeave();
+                  if (confirmAction === 'delete-household') void runDeleteHousehold();
+                  if (confirmAction === 'delete-account') void runDeleteAccount();
+                }}
+                className="bg-danger text-on-danger min-h-11 rounded-control px-4 text-sm font-semibold disabled:opacity-50"
+              >
+                {busyAction ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  t(`deletion.confirm.${confirmAction}.confirm`)
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
