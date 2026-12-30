@@ -18,6 +18,7 @@ jobs:
   push-migrations:
     runs-on: ubuntu-latest
     environment: staging
+    if: "${{ secrets.SUPABASE_ACCESS_TOKEN != '' && (secrets.SUPABASE_PROJECT_REF != '' || vars.SUPABASE_PROJECT_REF != '') }}"
     env:
       # Use a scoped PAT (ADR 0021); DB password is not restricted by PAT scopes.
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
