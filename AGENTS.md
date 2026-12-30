@@ -97,9 +97,11 @@ Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
 
 ## Testing Expectations
 
-- **Database (pgTAP):** Add a pgTAP test for every `(role × table × operation)` whenever adding or changing tables, columns, or RLS policies.
-- **Logic (Vitest + Testing Library):** Test non-trivial business logic, branches, parsers, stock deltas, money math, validation, and offline queue behavior.
-- **End-to-end (Playwright):** Run user flows on both **Chromium** and **WebKit** at a phone viewport.
+- **Cloud-only execution (ADR 0043):** All automated tests, typechecks, and linters run exclusively in GitHub Actions CI. Never execute test runners or Supabase CLI locally.
+- **Database (pgTAP):** Add a pgTAP test for every `(role × table × operation)` whenever adding or changing tables, columns, or RLS policies. Executed in CI on runner via Supabase CLI local stack (`supabase db start` + `supabase test db`), filtered by path to run only on `supabase/**` changes to conserve CI minutes.
+- **Logic (Vitest + Testing Library):** Test non-trivial business logic, branches, parsers, stock deltas, money math, validation, and offline queue behavior. Executed in CI.
+- **End-to-end (Playwright):** Run user flows on both **Chromium** and **WebKit** at a phone viewport. Executed in CI with cached browser binaries.
+- **Real device checks (BrowserStack):** Run physical device smoke checks on mobile Safari (iOS) and Chrome (Android) via BrowserStack against Cloudflare Pages preview URLs.
 - **iOS WebKit PWA checks:** Verify PWA-specific features (install flow, 6-digit OTP login, Google OAuth redirect, Web Push, barcode scanner polyfill, offline persistence) for iOS WebKit behavior.
 
 ## Repository Layout (PLANNED)
@@ -118,8 +120,10 @@ Not created yet; final layout will be fixed in **M0**.
 
 ## Commands
 
-TBD until **M0** creates `package.json`, CI workflows, and `supabase/config.toml`.
-Do not invent or assume npm, pnpm, Vitest, Playwright, or Supabase CLI scripts before M0 defines them.
+Strictly cloud-only (see [ADR 0043](docs/adr/0043-cloud-only-development-and-verification.md)). The local workstation is restricted to Git operations and text/code editing.
+- **NEVER run locally:** `pnpm install`, `npm install`, `node_modules`, `pnpm run build`, `pnpm test`, `vitest`, `playwright`, `docker`, or `supabase`.
+- **CI commands:** All package scripts, linters, tests, and Supabase CLI operations run solely inside GitHub Actions workflows. Subagents and developers must push branches and inspect GitHub Actions logs to verify correctness and diagnose failures.
+- **Interactive fallback:** GitHub Codespaces (180 core-hours/month via GitHub Pro) serves as an optional interactive fallback if emergency terminal debugging in a containerized Linux environment is required.
 
 ## Language Conventions
 

@@ -48,6 +48,7 @@ Technical decisions for Kho Nhà are recorded following [0001-record-architectur
 | 0040 | [Roles of the 5 UI skills and v1.0 design principles](./0040-ui-skill-roles-and-design-principles.md) | Accepted | 2026-12-30 |
 | 0041 | [Use English for developer artifacts](./0041-english-for-developer-artifacts.md) | Accepted | 2026-12-30 |
 | 0042 | [Adopt English technical name `homestock`](./0042-english-technical-name-homestock.md) | Accepted | 2026-12-30 |
+| 0043 | [Cloud-only development and verification](./0043-cloud-only-development-and-verification.md) | Accepted | 2026-12-30 |
 
 ## How to add a new ADR
 
