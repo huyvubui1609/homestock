@@ -40,3 +40,9 @@ Với ước tính 1–2 MB/năm/nhà, hạn mức R2 free 10 GB dư sức lưu 
 
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 7, 9, 10)
 - Dùng Supabase làm backend: [0003-dung-supabase-lam-backend.md](./0003-dung-supabase-lam-backend.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- `supabase db dump` mặc định chỉ xuất schema (cần thêm `--data-only` và tùy chọn `--use-copy` để xuất dữ liệu), đồng thời bỏ qua `auth`/`storage`/`realtime` và không chứa file ảnh nhị phân trong Storage ([SEC-06](../reviews/2026-12-30-supabase-security-review.md#sec-06)). Khai báo định nghĩa `pg_cron` (không chứa secret) trong SQL migration.
+- Khi diễn tập khôi phục trước M5: xác minh giải mã `age` bằng khóa lưu ngoài máy dev, đối chiếu số dòng từng bảng chính và kiểm tra luồng đăng nhập sau khi restore.

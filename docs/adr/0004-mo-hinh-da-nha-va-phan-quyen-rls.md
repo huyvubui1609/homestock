@@ -52,3 +52,13 @@ Kho Nhà phục vụ gia đình mình trước nhưng kiến trúc phải sẵn 
 - Lời mời: [0013-co-che-loi-moi-bang-hash-token.md](./0013-co-che-loi-moi-bang-hash-token.md)
 - Storage ảnh: [0017-xu-ly-va-luu-tru-anh-san-pham.md](./0017-xu-ly-va-luu-tru-anh-san-pham.md)
 - Kiểm thử pgTAP: [0023-chien-luoc-kiem-thu.md](./0023-chien-luoc-kiem-thu.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md) (không thay đổi quyết định ở trên):
+- Đặt `has_role()` trong schema `private` (không expose ra PostgREST), dùng `SECURITY DEFINER`, `SET search_path = ''`, lọc `households.deleted_at IS NULL`, bọc `(SELECT auth.uid())`, `REVOKE EXECUTE ... FROM PUBLIC, anon` và cấp `USAGE`/`EXECUTE` cho `authenticated` để policy RLS gọi được ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Policy luôn dùng `TO authenticated`, bọc `(SELECT private.has_role(...))`, `UPDATE` luôn có cả `USING` và `WITH CHECK`; không dùng `auth.role()`. View (nếu có) dùng `WITH (security_invoker = true)` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Dùng composite FK `(household_id, ...)` cho mọi tham chiếu cùng nhà (đặc biệt `item_persons`, `items`, `stock_lots`, `stock_movements`, `categories.parent_id`, `persons.linked_user_id`, `notification_prefs`) ([SEC-02](../reviews/2026-12-30-supabase-security-review.md#sec-02)).
+- `profiles`: chỉ cho xem dòng của mình hoặc người chung nhà; `UPDATE` kiểm tra `last_household_id IS NULL OR private.has_role(last_household_id, 'viewer')` ([SEC-10](../reviews/2026-12-30-supabase-security-review.md#sec-10)).
+- Các cột kiểm toán (`created_by`, `added_by`, `resolved_by`, `persons.linked_user_id`) dùng `ON DELETE SET NULL` để xóa tài khoản không làm mất lịch sử kho ([DB-02](../reviews/2026-12-30-supabase-security-review.md#db-02)).
+- Đánh index cho mọi cột FK và index đảo chiều `household_members(user_id, household_id)` ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)); cân nhắc `FORCE ROW LEVEL SECURITY` làm lớp phòng vệ phụ ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).

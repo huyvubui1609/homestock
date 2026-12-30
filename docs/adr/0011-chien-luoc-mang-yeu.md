@@ -48,3 +48,8 @@ Không làm offline hoàn toàn trong v1.0 (đưa vào danh sách "Để sau v1.
 - Đột biến kho qua hàm Postgres: [0010-thay-doi-kho-qua-ham-postgres.md](./0010-thay-doi-kho-qua-ham-postgres.md)
 - Đóng gói PWA: [0015-dong-goi-pwa-inject-manifest.md](./0015-dong-goi-pwa-inject-manifest.md)
 - Yêu cầu domain riêng: [0025-yeu-cau-domain-rieng.md](./0025-yeu-cau-domain-rieng.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Trên iOS, PWA đã cài vào Home Screen được miễn luật xóa 7 ngày của Safari ITP, nhưng WebKit vẫn có thể thu hồi `IndexedDB` khi máy cạn bộ nhớ hoặc người dùng gỡ icon. Gọi `navigator.storage?.persist?.()` và không coi hàng đợi cục bộ là nguồn chân lý duy nhất ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)).

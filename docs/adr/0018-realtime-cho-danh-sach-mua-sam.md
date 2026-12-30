@@ -38,3 +38,8 @@ Khi có sự kiện thay đổi, client cập nhật hoặc invalidate query c�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 8)
 - Dùng Supabase làm backend: [0003-dung-supabase-lam-backend.md](./0003-dung-supabase-lam-backend.md)
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- `postgres_changes` không áp dụng RLS cho sự kiện `DELETE`. Thu hồi quyền `DELETE` trực tiếp từ `authenticated` trên `shopping_list_items` và chỉ chuyển trạng thái bằng `UPDATE` (`status = 'dismissed' | 'bought'`) ([SEC-08](../reviews/2026-12-30-supabase-security-review.md#sec-08)).

@@ -40,3 +40,9 @@ Xử lý và lưu trữ ảnh theo các quy tắc sau:
 
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 5, 7)
 - Multi-tenancy và RLS: [0004-mo-hinh-da-nha-va-phan-quyen-rls.md](./0004-mo-hinh-da-nha-va-phan-quyen-rls.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Cấu hình giới hạn ở `storage.buckets`: `file_size_limit` (ví dụ `524288` byte = 512 KB) và `allowed_mime_types = ARRAY['image/webp']` để client không vượt rào nén ảnh ([SEC-04](../reviews/2026-12-30-supabase-security-review.md#sec-04)).
+- Trong policy `storage.objects`, kiểm tra regex `name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.webp$'` trước khi ép `::uuid` (chặn lỗi `22P02` và path traversal). Ghi đè ảnh (`upsert: true`) bắt buộc có đủ 3 policy `SELECT`, `INSERT` và `UPDATE` (`USING` + `WITH CHECK`).

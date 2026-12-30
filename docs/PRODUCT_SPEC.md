@@ -147,7 +147,7 @@ Quy tắc:
 ## 7. Thiết kế database (PostgreSQL trên Supabase)
 
 Quy ước chung:
-- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này.
+- Khóa chính là UUID. Mọi bảng thuộc nhà đều có `household_id` và index bắt đầu bằng cột này (trừ các ràng buộc unique kỹ thuật đã ghi ở [ADR 0004](./adr/0004-mo-hinh-da-nha-va-phan-quyen-rls.md): `token_hash`, `client_op_id`, hoặc `item_id` trên mục mua sắm đang mở).
 - Tiền lưu `BIGINT` theo đơn vị nhỏ nhất của tiền tệ (VND không có phần lẻ). Không dùng float.
 - Dữ liệu người dùng tạo ra thì lưu trữ bằng `archived_at` thay vì xóa, để lịch sử không bị gãy.
 - Có `created_at`, `updated_at` và `created_by` ở các bảng chính.
@@ -210,6 +210,7 @@ shopping_list_items  id, household_id, item_id NULL, text NULL, quantity INT,
 push_subscriptions   id, user_id, endpoint UNIQUE, p256dh, auth, user_agent, last_used_at
 notification_prefs   user_id, household_id, expiry_soon BOOL, expired BOOL, low_stock BOOL,
                      expiry_days_before INT default 7
+                     PK (user_id, household_id)
 notification_log     id, household_id, user_id, kind, ref_id, sent_on   -- unique để không gửi trùng
 ```
 
@@ -270,7 +271,7 @@ GitHub Pages miễn phí và host được PWA này, vì app là web tĩnh còn 
 ### Supabase
 - 2 project free: `staging` và `production`.
 - Project free bị tạm dừng sau 1 tuần không hoạt động ([Supabase pricing](https://supabase.com/pricing)). Production có người nhà dùng hằng ngày nên không bị. Staging bị dừng cũng không sao, cần thì bật lại.
-- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: `supabase db dump`, mã hóa bằng `age`, lưu vào Cloudflare R2 (free 10 GB) hoặc artifact.
+- Gói free **không có backup**. Thêm một GitHub Actions chạy mỗi đêm: `supabase db dump`, mã hóa bằng `age`, lưu vào Cloudflare R2 (free 10 GB) hoặc artifact. Lưu ý: mặc định `supabase db dump` chỉ xuất schema (cần `--data-only` để xuất dữ liệu), bỏ qua các schema Supabase quản lý (`auth`, `storage`, `realtime`) và không chứa file ảnh nhị phân trong Storage (xem [SEC-06](./reviews/2026-12-30-supabase-security-review.md#sec-06) và [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md)).
 
 ### Domain
 - GitHub Student Pack cho một domain `.me` miễn phí **năm đầu** qua Namecheap. Từ năm thứ hai trả giá thường, nên xem giá gia hạn trước khi chọn.

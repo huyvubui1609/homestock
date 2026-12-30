@@ -46,3 +46,9 @@ Thiết kế cơ chế đăng nhập như sau:
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 8, 9)
 - PWA và giới hạn iOS: [0002-xay-dung-dang-pwa.md](./0002-xay-dung-dang-pwa.md)
 - Yêu cầu domain riêng: [0025-yeu-cau-domain-rieng.md](./0025-yeu-cau-domain-rieng.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Khai báo `Site URL` chính xác (không wildcard) và `Redirect URLs` allow-list hẹp cho Google OAuth; tránh wildcard rộng kiểu `https://*.pages.dev/**` ([SEC-09](../reviews/2026-12-30-supabase-security-review.md#sec-09)).
+- UI gửi lại OTP cần đếm ngược 60 giây (mặc định Supabase Auth giới hạn 1 yêu cầu/60s mỗi user và 30 yêu cầu/5 phút mỗi IP). Khi xóa user, cần thu hồi session/JWT trước vì xóa user không tự vô hiệu hóa access token còn hạn ([SEC-09](../reviews/2026-12-30-supabase-security-review.md#sec-09), [DB-02](../reviews/2026-12-30-supabase-security-review.md#db-02)).

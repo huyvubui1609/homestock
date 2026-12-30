@@ -42,3 +42,10 @@ Gửi thông báo dạng **bản tin tổng hợp (digest) mỗi ngày một l�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 4, 5, 7)
 - PWA và giới hạn iOS: [0002-xay-dung-dang-pwa.md](./0002-xay-dung-dang-pwa.md)
 - Đóng gói PWA (`injectManifest`): [0015-dong-goi-pwa-inject-manifest.md](./0015-dong-goi-pwa-inject-manifest.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Gọi Edge Function từ `pg_cron` qua `pg_net` (`net.http_post`), đọc `project_url` và khóa bí mật từ **Supabase Vault** (`vault.decrypted_secrets`), không gắn cứng khóa trong SQL ([SEC-07](../reviews/2026-12-30-supabase-security-review.md#sec-07)).
+- Chạy cron mỗi giờ (`0 * * * *`, UTC) và lọc nhà theo `EXTRACT(HOUR FROM (now() AT TIME ZONE h.timezone)) = h.digest_hour`; xác thực caller ở đầu Edge Function; dọn `cron.job_run_details` định kỳ; kiểm tra lại thành viên còn trong `household_members` trước khi gửi.
+- Thêm index đảo chiều `notification_prefs(household_id, user_id)` cho truy vấn digest ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)).

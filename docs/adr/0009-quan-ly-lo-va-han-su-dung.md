@@ -46,3 +46,9 @@ Nhiều đồ dùng gia đình (sữa công thức, mỹ phẩm, thuốc) có c�
 - Đặc tả sản phẩm: [PRODUCT_SPEC.md](../PRODUCT_SPEC.md) (mục 1, 2, 5, 7)
 - Đột biến kho qua hàm Postgres: [0010-thay-doi-kho-qua-ham-postgres.md](./0010-thay-doi-kho-qua-ham-postgres.md)
 - Thông báo web push: [0019-thong-bao-web-push-hang-ngay.md](./0019-thong-bao-web-push-hang-ngay.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Khi tính `effective_expiry`, chuyển `opened_at` (`timestamptz`) sang múi giờ của nhà (`(opened_at AT TIME ZONE h.timezone)::date + pao_days`) trước khi lấy `LEAST` với `expiry_date`, tránh lệch 1 ngày do server UTC ([DB-03](../reviews/2026-12-30-supabase-security-review.md#db-03)).
+- Partial index nhắc hạn có thể thu gọn thành `(household_id, effective_expiry) WHERE quantity > 0 AND effective_expiry IS NOT NULL` ([PERF-01](../reviews/2026-12-30-supabase-security-review.md#perf-01)).

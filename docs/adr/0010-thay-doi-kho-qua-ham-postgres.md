@@ -54,3 +54,11 @@ Các quy tắc dữ liệu liên quan:
 - Multi-tenancy và RLS: [0004-mo-hinh-da-nha-va-phan-quyen-rls.md](./0004-mo-hinh-da-nha-va-phan-quyen-rls.md)
 - Quản lý lô và hạn sử dụng: [0009-quan-ly-lo-va-han-su-dung.md](./0009-quan-ly-lo-va-han-su-dung.md)
 - Chiến lược mạng yếu: [0011-chien-luoc-mang-yeu.md](./0011-chien-luoc-mang-yeu.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Thu hồi `EXECUTE` trên mọi hàm `stock_*` khỏi `PUBLIC, anon`; chỉ cấp cho `authenticated` và luôn gọi `private.has_role()` trước khi tra `client_op_id` ([SEC-03](../reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- Thêm partial unique index `UNIQUE (household_id, reverts_id) WHERE reverts_id IS NOT NULL` và chặn hoàn tác dòng `undo` hoặc lô không đủ số lượng ([DB-01](../reviews/2026-12-30-supabase-security-review.md#db-01)).
+- Với RPC thao tác nhiều món (ví dụ lưu hóa đơn đi chợ), luôn khóa `items` theo `ORDER BY id FOR UPDATE` và giữ transaction ngắn ([DB-04](../reviews/2026-12-30-supabase-security-review.md#db-04)).
+- Thêm `CHECK` dấu cho `stock_movements.delta` theo `type` và `>= 0` cho giá/ngưỡng ([DB-06](../reviews/2026-12-30-supabase-security-review.md#db-06)).

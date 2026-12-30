@@ -44,6 +44,31 @@ Never edit an `Accepted` ADR's decision. Write a new ADR and mark the old one `S
 - **Documentation upkeep:** Record durable decisions and cross-boundary constraints, not file catalogs or code walkthroughs. Rewrite or remove stale text instead of appending conflicting notes. Do not commit scratch plans or PR-only screenshots.
 - **Verify and report honestly:** Run relevant checks before claiming a task is done. End every reply with 1–2 plain sentences stating what was skipped or unverified and any technical risk the user must know.
 
+## Skills
+
+Load these skills by name when the trigger applies. Do not reference machine-specific paths.
+If a skill is unavailable in your environment, say so in your reply and follow the matching rules and invariants in this file instead.
+
+### Supabase and Postgres
+- **`supabase`**: Load before any Supabase task (Database, Auth, Storage, Realtime, Edge Functions, `pg_cron`, CLI/MCP, schema changes, or debugging errors). Check current docs and changelog first, and run `supabase db advisors` before committing migrations.
+- **`supabase-postgres-best-practices`**: Load before writing or changing anything in Postgres (migrations, tables, columns, indexes, RLS policies and tests, triggers, functions, `pg_cron`, slow queries, or locking).
+- **`supabase-security-audit`**: Run before merging changes touching database trust boundaries (RLS policies, grants, `SECURITY DEFINER` functions, views, Storage buckets/policies, multi-household DB isolation, migrations, and `anon` vs `service_role` key separation). Pair with `security-audit` for app and HTTP boundaries.
+
+### Quality and Security
+- **`ponytail`**: Apply to all coding work (writing, fixing, refactoring, reviewing, or choosing dependencies). Make the smallest complete change and tag deliberate tradeoffs with `// shortcut: <limit>, <when to upgrade>`.
+- **`ponytail-review`**: Run on diffs, commits, or PRs before merging (correctness, safety, scale, missing tests, speed, and bloat).
+- **`ponytail-audit`**: Run at milestone ends (M0–M5) for a whole-repo quality audit.
+- **`ponytail-debt`**: Run at milestone ends (M0–M5) to list `shortcut:` comments and flag entries missing a trigger.
+- **`security-audit`**: Run in guidance mode on changes touching non-database trust boundaries (auth/OTP/OAuth flows, invite tokens, rate limits, CSP/`_headers`, service worker and Web Push, Edge Function HTTP handlers and webhooks, client bundle secret exposure, and new dependencies). Run the full 6-phase audit with report artifacts once before family rollout at the end of M5, and whenever explicitly requested. Do not duplicate DB/RLS checks owned by `supabase-security-audit`.
+
+### UI and Design
+- **`hallmark`**: Use for new pages, app screens, or standalone components built from scratch (initial visual direction, hard Floor, and `sloplint --render` sweep). Never use it on an existing design unless the user names Hallmark (`redesign <path>`, `audit <path>`). If `DESIGN.md` exists, defer to it instead of dealing a new theme.
+- **`impeccable`**: Own product and design records (`init` -> `PRODUCT.md`, `document` -> `DESIGN.md`), task shaping (`shape`), and all evaluation or refinement of existing UI (`critique`, `audit`, `polish`, `harden`, `clarify`, `adapt`, `animate`, `bolder`, `quieter`, `distill`, `optimize`). Skip its `new-work` visual-world selection when `hallmark` sets direction.
+- **`ui-ux-pro-max`**: Query domain UX outcomes (accessibility, touch, responsive, forms, navigation, icons) and stack guidance (`react`, `html-tailwind`, `shadcn`). Do not run `--design-system` to overwrite a locked `DESIGN.md` or `hallmark` theme.
+- **`design-system`**: Use only in M0 (or when changing token architecture) to structure three-layer CSS tokens (primitive -> semantic -> component), component state matrices, and hardcoded-value checks. Skip its slide-generation features.
+- **`ui-styling`**: Use when implementing or refactoring React UI with shadcn/ui (Radix), Tailwind CSS utilities, mobile-first layouts, dark mode, or ARIA wiring.
+- **Typical new screen order:** `impeccable` `shape` (when scope is unclear) -> `ui-ux-pro-max` (targeted `--domain ux` / `--stack` rules) -> `hallmark` (greenfield direction and `sloplint --render`, or follow existing `DESIGN.md`) -> `ui-styling` (React/Tailwind/shadcn implementation) -> `impeccable` (`harden`, `polish`, `critique`, `audit`; then `document` to update `DESIGN.md` if tokens changed).
+
 ## Project Invariants
 
 Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
@@ -62,7 +87,7 @@ Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
 - **i18n required:** Pass every user-facing string through i18next (Vietnamese default).
 - **Strict TypeScript:** Keep `strict` enabled. No `any` without a short written justification.
 - **Shared validation:** Define and share Zod schemas for forms and client/server boundaries.
-- **UI baseline:** Minimum 44×44px touch targets, WCAG 2.1 AA contrast (≥ 4.5:1), and explicit handling for loading, empty, error, truncation, and offline-queue states.
+- **UI baseline:** Touch targets ≥ 44×44 CSS px with ≥ 8px gap (stricter than the WCAG 2.2 AA SC 2.5.8 floor of 24×24 CSS px); contrast ≥ 4.5:1 for normal/placeholder text and ≥ 3:1 for large text, meaningful icons, and control boundaries (WCAG 2.2 AA); color never conveys status alone; mobile body and input text ≥ 16px (prevents iOS auto-zoom); visible focus rings and `prefers-reduced-motion` support; explicit loading, empty, error (with recovery), disabled, truncation/overflow, and offline-queue states.
 
 ## Testing Expectations
 

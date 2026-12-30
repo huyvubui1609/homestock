@@ -43,3 +43,10 @@ Thiết kế bảng `household_invites` và luồng tham gia như sau:
 - Mô hình đa nhà và phân quyền: [0004-mo-hinh-da-nha-va-phan-quyen-rls.md](./0004-mo-hinh-da-nha-va-phan-quyen-rls.md)
 - Hosting và security headers: [0020-hosting-cloudflare-pages.md](./0020-hosting-cloudflare-pages.md)
 - Giám sát lỗi Sentry: [0024-giam-sat-loi-voi-sentry.md](./0024-giam-sat-loi-voi-sentry.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Mã hóa token 32 byte bằng base64url (không padding); thêm `CHECK (role IN ('admin', 'member', 'viewer'))` và không trả `token_hash` về client ([SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)).
+- Dùng một lệnh atomic `UPDATE ... WHERE revoked_at IS NULL AND expires_at > now() AND (max_uses IS NULL OR use_count < max_uses) RETURNING ...` để tránh vượt `max_uses` khi join đồng thời; không tăng `use_count` nếu người gọi đã là thành viên.
+- Đặt rate limit ngay tại điểm vào công khai duy nhất (nếu expose RPC trực tiếp thì đếm trong Postgres; nếu đặt ở Edge Function thì `REVOKE` RPC nội bộ khỏi `authenticated`) ([SEC-05](../reviews/2026-12-30-supabase-security-review.md#sec-05)).

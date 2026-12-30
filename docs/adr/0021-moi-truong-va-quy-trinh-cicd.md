@@ -46,3 +46,8 @@ Duy trì **2 project Supabase free riêng biệt**: `staging` và `production`, 
 - Dùng Supabase làm backend: [0003-dung-supabase-lam-backend.md](./0003-dung-supabase-lam-backend.md)
 - Hosting Cloudflare Pages: [0020-hosting-cloudflare-pages.md](./0020-hosting-cloudflare-pages.md)
 - Chiến lược kiểm thử: [0023-chien-luoc-kiem-thu.md](./0023-chien-luoc-kiem-thu.md)
+
+## Ghi chú triển khai
+
+Bổ sung từ [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
+- Dùng **scoped Personal Access Token** cho `SUPABASE_ACCESS_TOKEN` trong CI thay vì classic token. Lưu ý `SUPABASE_DB_PASSWORD` không bị giới hạn bởi scope của PAT nên phải tách riêng GitHub Environments `staging` và `production` (prod bắt buộc duyệt tay) ([SEC-09](../reviews/2026-12-30-supabase-security-review.md#sec-09)).
