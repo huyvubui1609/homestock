@@ -42,13 +42,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
-        with:
-          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
-          node-version: 26
+          node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
@@ -61,13 +57,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
-        with:
-          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
-          node-version: 26
+          node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
@@ -79,13 +71,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
-        with:
-          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
-          node-version: 26
+          node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test:unit
@@ -97,13 +85,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
-        with:
-          # shortcut: pinned until package.json defines packageManager; drop version once set to avoid conflict
-          version: 10
       - uses: actions/setup-node@v4
         with:
-          # shortcut: hardcoded until .nvmrc exists; switch to node-version-file: .nvmrc (ADR 0029)
-          node-version: 26
+          node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Cache Playwright browsers

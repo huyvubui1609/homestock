@@ -104,17 +104,35 @@ Every change must preserve these invariants from `docs/PRODUCT_SPEC.md`:
 - **Real device checks (BrowserStack):** Run physical device smoke checks on mobile Safari (iOS) and Chrome (Android) via BrowserStack against Cloudflare Pages preview URLs.
 - **iOS WebKit PWA checks:** Verify PWA-specific features (install flow, 6-digit OTP login, Google OAuth redirect, Web Push, barcode scanner polyfill, offline persistence) for iOS WebKit behavior.
 
-## Repository Layout (PLANNED)
+## Repository Layout
 
-Not created yet; final layout will be fixed in **M0**.
+Established in **M0 (Foundation)**:
 
 ```text
 .
-├── docs/          # Product spec, architecture, glossary, open questions, ADRs (English)
-├── src/           # Planned: React/Vite PWA source (features, shared, i18n, sw)
-├── supabase/      # Planned: CLI config, migrations, seed, Edge Functions, pgTAP tests
-├── tests/         # Planned: Playwright E2E specs (Chromium + WebKit)
+├── .github/
+│   └── workflows/   # CI (lint, typecheck, vitest, playwright, pgtap) & staging deploy
+├── docs/            # Product spec, architecture, glossary, ADRs, design research, reviews
+├── public/          # Favicon, PWA icons, and Cloudflare Pages _headers (CSP & caching)
+├── src/
+│   ├── components/  # Responsive 5-tab AppShell, empty states
+│   ├── i18n/        # i18next config & Vietnamese locale (single source of UI copy)
+│   ├── lib/         # Utility helpers (clsx, tailwind-merge)
+│   ├── styles/      # 3-layer CSS design tokens (tokens.css) & Tailwind v4 theme
+│   ├── sw/          # Service Worker (Workbox precache, Web Push, notificationclick)
+│   ├── test/        # Vitest test setup
+│   ├── App.tsx      # App router & shell integration
+│   ├── index.css    # Tailwind entry point
+│   └── main.tsx     # React DOM mount point
+├── supabase/
+│   ├── migrations/  # Postgres migrations (private schema, has_role, tables, RLS)
+│   ├── tests/       # pgTAP authorization test suites
+│   └── config.toml  # Supabase CLI project configuration
+├── tests/
+│   └── e2e/         # Playwright Chromium/WebKit smoke & BrowserStack suites
 ├── AGENTS.md
+├── DESIGN.md
+├── PRODUCT.md
 └── README.md
 ```
 
@@ -122,7 +140,17 @@ Not created yet; final layout will be fixed in **M0**.
 
 Strictly cloud-only (see [ADR 0043](docs/adr/0043-cloud-only-development-and-verification.md)). The local workstation is restricted to Git operations and text/code editing.
 - **NEVER run locally:** `pnpm install`, `npm install`, `node_modules`, `pnpm run build`, `pnpm test`, `vitest`, `playwright`, `docker`, or `supabase`.
-- **CI commands:** All package scripts, linters, tests, and Supabase CLI operations run solely inside GitHub Actions workflows. Subagents and developers must push branches and inspect GitHub Actions logs to verify correctness and diagnose failures.
+- **CI package scripts (run in GitHub Actions runners only):**
+  - `pnpm run lint`: Lint with ESLint flat config.
+  - `pnpm run format:check`: Format check with Prettier.
+  - `pnpm run typecheck`: Type check via `tsc -b --noEmit`.
+  - `pnpm run test:unit`: Run unit tests with Vitest.
+  - `pnpm run test:e2e`: Run Playwright E2E tests (Chromium & WebKit mobile viewports).
+  - `pnpm run build`: Production build via `tsc -b && vite build`.
+- **CI Supabase CLI commands (run in GitHub Actions runners only):**
+  - `supabase db start`: Boot local stack in Linux CI.
+  - `supabase test db`: Execute pgTAP test suites.
+  - `supabase db push`: Apply migrations to Supabase staging project upon merge to `main`.
 - **Interactive fallback:** GitHub Codespaces (180 core-hours/month via GitHub Pro) serves as an optional interactive fallback if emergency terminal debugging in a containerized Linux environment is required.
 
 ## Language Conventions
