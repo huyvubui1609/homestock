@@ -5,8 +5,8 @@
 
 ## Status
 
-Documentation only. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). No application code, `package.json`, or Supabase project exists yet.
-Next milestone: **M0 (Foundation)** per `docs/PRODUCT_SPEC.md` section 10.
+Active development. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (local only, no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). Milestones **M0 (Foundation)** and **M1 (Accounts and households)** are fully implemented and verified locally.
+Next milestone: **M2 (Inventory)** per `docs/PRODUCT_SPEC.md` section 10.
 
 ## Sources of Truth & Reading Order
 
