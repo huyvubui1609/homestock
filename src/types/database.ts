@@ -645,6 +645,88 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      push_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent: string | null;
+          created_at: string;
+          last_used_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent?: string | null;
+          created_at?: string;
+          last_used_at?: string;
+        };
+        Update: {
+          endpoint?: string;
+          p256dh?: string;
+          auth?: string;
+          user_agent?: string | null;
+          last_used_at?: string;
+        };
+        Relationships: [];
+      };
+      notification_prefs: {
+        Row: {
+          user_id: string;
+          household_id: string;
+          expiry_soon: boolean;
+          expired: boolean;
+          low_stock: boolean;
+          expiry_days_before: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          household_id: string;
+          expiry_soon?: boolean;
+          expired?: boolean;
+          low_stock?: boolean;
+          expiry_days_before?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          expiry_soon?: boolean;
+          expired?: boolean;
+          low_stock?: boolean;
+          expiry_days_before?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      notification_log: {
+        Row: {
+          id: string;
+          household_id: string;
+          user_id: string;
+          kind: 'expired' | 'expiry_soon' | 'low_stock';
+          ref_id: string;
+          sent_on: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          user_id: string;
+          kind: 'expired' | 'expiry_soon' | 'low_stock';
+          ref_id: string;
+          sent_on?: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -785,6 +867,12 @@ export interface Database {
         Returns: Json;
       };
       get_household_snapshot: {
+        Args: {
+          p_household_id: string;
+        };
+        Returns: Json;
+      };
+      get_needs_attention: {
         Args: {
           p_household_id: string;
         };

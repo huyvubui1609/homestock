@@ -8,6 +8,7 @@ import {
   Plus,
   ScanBarcode,
   ShoppingCart,
+  Bell,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ import { cn } from '@/lib/utils';
 import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
 import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
 import { SyncStatusBar } from '@/components/shell/sync-status-bar';
+import { NotificationSettingsDialog } from '@/components/notifications/notification-settings-dialog';
 
 const navItems = [
   {
@@ -67,6 +69,8 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
   const { items } = useHouseholdSnapshot(currentHouseholdId);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
+  const [isNotificationSettingsOpen, setIsNotificationSettingsOpen] =
+    useState(false);
   const navigate = useNavigate();
 
   const pathname = useRouterState({
@@ -88,6 +92,13 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
       window.removeEventListener('homestock:notice', handleOfflineNotice);
   }, [onNotice, t]);
 
+  useEffect(() => {
+    const openScanner = () => setIsBarcodeScannerOpen(true);
+    window.addEventListener('homestock:open-scanner', openScanner);
+    return () =>
+      window.removeEventListener('homestock:open-scanner', openScanner);
+  }, []);
+
   const handleDeferredAction = (actionLabel: string) => {
     onNotice(t('shell.comingSoonAction', { action: actionLabel }));
   };
@@ -99,7 +110,17 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
           <h1 className="text-ink min-w-0 text-xl font-semibold tracking-tight break-words">
             {t('common.appName')}
           </h1>
-          <HouseholdSwitcher onOpenWizard={() => setIsWizardOpen(true)} />
+          <div className="flex min-w-0 items-center gap-1">
+            <button
+              type="button"
+              aria-label={t('notifications.title')}
+              onClick={() => setIsNotificationSettingsOpen(true)}
+              className="text-ink-muted hover:bg-surface-subtle inline-flex size-11 shrink-0 items-center justify-center rounded-control"
+            >
+              <Bell className="size-5" aria-hidden="true" />
+            </button>
+            <HouseholdSwitcher onOpenWizard={() => setIsWizardOpen(true)} />
+          </div>
         </div>
       </header>
 
@@ -188,6 +209,12 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
         isOpen={isWizardOpen}
         onClose={() => setIsWizardOpen(false)}
         onSuccess={() => setIsWizardOpen(false)}
+      />
+
+      <NotificationSettingsDialog
+        isOpen={isNotificationSettingsOpen}
+        onClose={() => setIsNotificationSettingsOpen(false)}
+        householdId={currentHouseholdId}
       />
 
       {showFab ? (
