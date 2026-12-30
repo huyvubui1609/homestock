@@ -67,9 +67,10 @@ SELECT is(
 SELECT set_config('request.jwt.claims', '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated"}', true);
 SELECT set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
 SET LOCAL ROLE authenticated;
+-- Oil starts at zero stock, so the items trigger has already queued one auto row.
 SELECT is(
   (SELECT count(*)::integer FROM public.shopping_list_items),
-  0,
+  1,
   'viewer can select shopping list items'
 );
 SELECT throws_ok(
@@ -108,12 +109,12 @@ SELECT throws_ok(
 );
 
 SELECT is(
-  (SELECT public.stock_consume(
+  (public.stock_consume(
     'a1000000-0000-4000-8000-000000000001',
     '72000000-0000-4000-8000-000000000002',
     2,
     '85000000-0000-4000-8000-000000000002'
-  )->>'delta')::integer,
+  )).delta,
   -2,
   'stock_consume creates a stock movement below minimum'
 );
@@ -130,12 +131,12 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT public.stock_purchase(
+  (public.stock_purchase(
     'a1000000-0000-4000-8000-000000000001',
     '72000000-0000-4000-8000-000000000002',
     2,
     '86000000-0000-4000-8000-000000000002'
-  )->>'delta')::integer,
+  )).delta,
   2,
   'stock_purchase replenishes the item'
 );
@@ -167,14 +168,7 @@ SELECT is(
   'replenished stock does not dismiss a manual shopping row'
 );
 
-INSERT INTO public.shopping_list_items (
-  household_id, item_id, quantity, source, status
-) VALUES (
-  'a1000000-0000-4000-8000-000000000001',
-  '73000000-0000-4000-8000-000000000002',
-  1, 'manual', 'open'
-);
-
+-- The trip buys the auto row queued for Oil; it must end as bought, not dismissed.
 SELECT is(
   ((public.complete_shopping_trip(
     'a1000000-0000-4000-8000-000000000001',

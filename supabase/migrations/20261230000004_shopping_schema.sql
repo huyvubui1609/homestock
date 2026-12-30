@@ -307,6 +307,18 @@ BEGIN
     END IF;
     v_client_op_id := (v_elem->>'client_op_id')::uuid;
 
+    -- Resolve the row before the purchase: restocking fires the items trigger,
+    -- which would otherwise dismiss an open auto row before it is marked bought.
+    IF v_shopping_item_id IS NOT NULL THEN
+      UPDATE public.shopping_list_items
+      SET status = 'bought',
+          resolved_at = v_purchased_at,
+          resolved_by = v_uid
+      WHERE household_id = p_household_id
+        AND id = v_shopping_item_id
+        AND status = 'open';
+    END IF;
+
     PERFORM public.stock_purchase(
       p_household_id,
       v_item_id,
@@ -330,16 +342,6 @@ BEGIN
       v_elem->>'size_unit',
       v_purchased_at
     );
-
-    IF v_shopping_item_id IS NOT NULL THEN
-      UPDATE public.shopping_list_items
-      SET status = 'bought',
-          resolved_at = v_purchased_at,
-          resolved_by = v_uid
-      WHERE household_id = p_household_id
-        AND id = v_shopping_item_id
-        AND status = 'open';
-    END IF;
   END LOOP;
 
   RETURN json_build_object(
