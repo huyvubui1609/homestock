@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Link, Outlet, useRouterState } from '@tanstack/react-router';
+import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   AlertCircle,
   BarChart3,
@@ -19,6 +19,8 @@ import { EmptyState } from '@/components/shell/empty-state';
 import { useAuth } from '@/hooks/use-auth';
 import { useHousehold } from '@/hooks/use-household';
 import { cn } from '@/lib/utils';
+import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
+import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
 
 const navItems = [
   {
@@ -71,8 +73,15 @@ interface AppShellProps {
 export function AppShell({ notice, onNotice }: AppShellProps) {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { households, isLoading: isHouseholdLoading } = useHousehold();
+  const {
+    households,
+    currentHouseholdId,
+    isLoading: isHouseholdLoading,
+  } = useHousehold();
+  const { items } = useHouseholdSnapshot(currentHouseholdId);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
+  const navigate = useNavigate();
 
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -218,7 +227,7 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
         >
           <button
             type="button"
-            onClick={() => handleDeferredAction(t('shell.fabScan'))}
+            onClick={() => setIsBarcodeScannerOpen(true)}
             className="rounded-pill border-line-strong bg-surface text-ink shadow-fab hover:bg-surface-subtle hover:shadow-fab-hover active:bg-line inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98]"
           >
             <ScanBarcode className="size-5 shrink-0" aria-hidden="true" />
@@ -240,6 +249,28 @@ export function AppShell({ notice, onNotice }: AppShellProps) {
           </button>
         </div>
       ) : null}
+      {currentHouseholdId && (
+        <BarcodeScannerDialog
+          isOpen={isBarcodeScannerOpen}
+          householdId={currentHouseholdId}
+          items={items}
+          onClose={() => setIsBarcodeScannerOpen(false)}
+          onScan={(barcode) => {
+            setIsBarcodeScannerOpen(false);
+            void navigate({ to: '/inventory' });
+            window.dispatchEvent(
+              new CustomEvent('homestock:barcode-prefill', { detail: barcode }),
+            );
+          }}
+          onOpenItem={(item) => {
+            setIsBarcodeScannerOpen(false);
+            void navigate({ to: '/inventory' });
+            window.dispatchEvent(
+              new CustomEvent('homestock:open-item', { detail: item.id }),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

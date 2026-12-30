@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, X } from 'lucide-react';
+import { AlertCircle, Loader2, ScanBarcode, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   ConcurrencyConflictError,
@@ -16,6 +16,8 @@ import type {
 } from '@/hooks/use-household-snapshot';
 import { itemFormSchema } from '@/lib/inventory-validation';
 import { z } from 'zod';
+import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
+import { ImagePicker } from '@/components/inventory/image-picker';
 
 type ItemFormValues = z.infer<typeof itemFormSchema>;
 
@@ -28,6 +30,8 @@ export interface ItemFormDialogProps {
   locations: LocationRow[];
   persons: PersonRow[];
   itemPersonIds?: string[];
+  items?: ItemRow[];
+  onOpenItem?: (item: ItemRow) => void;
 }
 
 export function ItemFormDialog({
@@ -39,11 +43,16 @@ export function ItemFormDialog({
   locations,
   persons,
   itemPersonIds = [],
+  items = [],
+  onOpenItem,
 }: ItemFormDialogProps) {
   const { t } = useTranslation();
   const createMutation = useCreateItem(householdId);
   const updateMutation = useUpdateItem(householdId);
   const [conflictWarning, setConflictWarning] = useState(false);
+  const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
+  const [draftItemId] = useState(() => crypto.randomUUID());
+  const itemId = item?.id ?? draftItemId;
 
   const defaultValues = useMemo<ItemFormValues>(
     () => ({
@@ -84,6 +93,21 @@ export function ItemFormDialog({
     setConflictWarning(false);
     reset(defaultValues);
   }, [isOpen, item, reset, defaultValues]);
+
+  useEffect(() => {
+    const handleBarcodePrefill = (event: Event) => {
+      const barcode = (event as CustomEvent<string>).detail;
+      if (typeof barcode === 'string') {
+        setValue('barcode', barcode, { shouldDirty: true });
+      }
+    };
+    window.addEventListener('homestock:barcode-prefill', handleBarcodePrefill);
+    return () =>
+      window.removeEventListener(
+        'homestock:barcode-prefill',
+        handleBarcodePrefill,
+      );
+  }, [setValue]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -132,6 +156,7 @@ export function ItemFormDialog({
         });
       } else {
         await createMutation.mutateAsync({
+          itemId,
           name: values.name,
           category_id: values.category_id,
           location_id: values.location_id ?? null,
@@ -354,14 +379,33 @@ export function ItemFormDialog({
               )}
             </label>
 
+            <ImagePicker
+              householdId={householdId}
+              itemId={itemId}
+              imagePath={watch('image_path') ?? null}
+              onChange={(imagePath) =>
+                setValue('image_path', imagePath, { shouldDirty: true })
+              }
+            />
+
             <label className="block">
               <span className="text-ink mb-1 block text-sm font-medium">
                 {t('inventory.form.barcode')}
               </span>
-              <input
-                {...register('barcode')}
-                className="border-line-strong bg-surface text-ink min-h-11 w-full rounded-control border px-3 text-base"
-              />
+              <div className="flex gap-2">
+                <input
+                  {...register('barcode')}
+                  className="border-line-strong bg-surface text-ink min-h-11 min-w-0 flex-1 rounded-control border px-3 text-base"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsBarcodeScannerOpen(true)}
+                  aria-label={t('barcode.scanCode')}
+                  className="border-line-strong text-ink inline-flex size-11 shrink-0 items-center justify-center rounded-control border"
+                >
+                  <ScanBarcode className="size-5" aria-hidden="true" />
+                </button>
+              </div>
             </label>
 
             <label className="block">
@@ -478,6 +522,20 @@ export function ItemFormDialog({
           </div>
         </form>
       </div>
+      <BarcodeScannerDialog
+        isOpen={isBarcodeScannerOpen}
+        householdId={householdId}
+        items={items}
+        onClose={() => setIsBarcodeScannerOpen(false)}
+        onScan={(barcode) => {
+          setValue('barcode', barcode, { shouldDirty: true });
+          setIsBarcodeScannerOpen(false);
+        }}
+        onOpenItem={(existingItem) => {
+          setIsBarcodeScannerOpen(false);
+          onOpenItem?.(existingItem);
+        }}
+      />
     </div>
   );
 }

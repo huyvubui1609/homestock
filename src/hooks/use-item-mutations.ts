@@ -7,6 +7,7 @@ type ItemInsert = Database['public']['Tables']['items']['Insert'];
 type ItemUpdate = Database['public']['Tables']['items']['Update'];
 
 export interface CreateItemInput {
+  itemId?: string;
   name: string;
   category_id: string;
   location_id?: string | null;
@@ -63,7 +64,7 @@ export function useCreateItem(householdId: string | null) {
       if (authError) throw authError;
       if (!authData.user) throw new Error('Authentication required');
 
-      const itemId = crypto.randomUUID();
+      const itemId = input.itemId ?? crypto.randomUUID();
       const insert: ItemInsert = {
         id: itemId,
         household_id: householdId,
