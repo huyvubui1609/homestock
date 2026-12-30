@@ -110,7 +110,7 @@ Established in **M0 (Foundation)**:
 ```text
 .
 ├── .github/
-│   └── workflows/   # CI (lint, typecheck, vitest, playwright, pgtap) & staging deploy
+│   └── workflows/   # CI (lint, typecheck, build, vitest, playwright, pgtap), staging deploy, cloud format patch
 ├── docs/            # Product spec, architecture, glossary, ADRs, design research, reviews
 ├── public/          # Favicon, PWA icons, and Cloudflare Pages _headers (CSP & caching)
 ├── src/
@@ -146,6 +146,7 @@ Strictly cloud-only (see [ADR 0043](docs/adr/0043-cloud-only-development-and-ver
   - `pnpm run test:unit`: Run unit tests with Vitest.
   - `pnpm run test:e2e`: Run Playwright E2E tests (Chromium & WebKit mobile viewports).
   - `pnpm run build`: Production build via `tsc -b && vite build`.
+- **Formatting:** dispatch the `Format` workflow, download its `format-patch` artifact, and apply it with `git apply` instead of running Prettier locally.
 - **CI Supabase CLI commands (run in GitHub Actions runners only):**
   - `supabase db start`: Boot local stack in Linux CI.
   - `supabase test db`: Execute pgTAP test suites.

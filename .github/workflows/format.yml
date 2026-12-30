@@ -1,0 +1,31 @@
+name: Format
+
+# Prettier cannot run on the workstation (ADR 0043). Dispatch this workflow,
+# download the `format-patch` artifact, then apply it with `git apply`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format
+      - name: Write patch
+        run: git diff --binary > format.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: format-patch
+          path: format.patch
+          retention-days: 1
