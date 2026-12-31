@@ -118,6 +118,7 @@ Detailed rationale, considered options, and consequences live in the [ADR index]
 |---|---|---|---|---|
 | D-070 | Run 3 automated test layers in CI on every PR: Vitest + Testing Library, Playwright (Chromium and WebKit at phone viewport), and pgTAP on local Supabase for every `(role × table × operation)`; manual tests on real iPhone and Android devices in M5. | Lock down RLS and catch WebKit/iOS issues early | [ADR 0023](./adr/0023-testing-strategy.md) | Accepted |
 | D-071 | Monitor frontend runtime errors with Sentry free tier; scrub `/join/<token>` paths and never send sensitive data. | Visibility into real family devices at zero cost | [ADR 0024](./adr/0024-sentry-error-monitoring.md) | Accepted |
+| D-086 | Upgrade the unit-test runner from Vitest 3 to Vitest 5.1.2 while retaining the existing Vite 6, plugin-react 4, TypeScript 5, and Node types 22 compatibility lines unless CI proves a source-level migration is needed. | Resolve the 2027 audit finding without speculative toolchain churn | [ADR 0045](./adr/0045-upgrade-vitest.md) | Accepted |
 
 ## 9. Workflow (skills, subagents, language, git)
 
