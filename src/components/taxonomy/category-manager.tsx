@@ -481,7 +481,10 @@ export function CategoryManager({
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 id="category-modal-title" className="text-lg font-bold text-ink">
+              <h3
+                id="category-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {modalState.mode === 'create_root' &&
                   t('taxonomy.categories.addRootTitle')}
                 {modalState.mode === 'create_child' &&
@@ -578,7 +581,10 @@ export function CategoryManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 id="category-archive-title" className="text-base font-bold text-ink">
+                <h3
+                  id="category-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.categories.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">

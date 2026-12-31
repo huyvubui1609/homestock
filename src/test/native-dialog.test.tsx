@@ -8,9 +8,7 @@ beforeEach(() => {
   ) {
     this.setAttribute('open', '');
   });
-  HTMLDialogElement.prototype.close = vi.fn(function (
-    this: HTMLDialogElement,
-  ) {
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
     this.removeAttribute('open');
   });
 });
@@ -18,11 +16,7 @@ beforeEach(() => {
 describe('NativeDialog', () => {
   it('uses native modal semantics and focuses the first available control', () => {
     render(
-      <NativeDialog
-        open
-        onOpenChange={vi.fn()}
-        ariaLabelledby="dialog-title"
-      >
+      <NativeDialog open onOpenChange={vi.fn()} ariaLabelledby="dialog-title">
         <h2 id="dialog-title">Dialog title</h2>
         <button type="button">Save</button>
       </NativeDialog>,

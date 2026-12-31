@@ -328,7 +328,10 @@ export function LocationManager({
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 id="location-modal-title" className="text-lg font-bold text-ink">
+              <h3
+                id="location-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {editingLocation
                   ? t('taxonomy.locations.editTitle')
                   : t('taxonomy.locations.addTitle')}
@@ -420,7 +423,10 @@ export function LocationManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 id="location-archive-title" className="text-base font-bold text-ink">
+                <h3
+                  id="location-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.locations.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">

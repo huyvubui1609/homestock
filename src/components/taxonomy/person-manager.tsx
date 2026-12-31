@@ -459,7 +459,10 @@ export function PersonManager({
         >
           <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 id="person-modal-title" className="text-lg font-bold text-ink">
+              <h3
+                id="person-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {editingPerson
                   ? t('taxonomy.persons.editTitle')
                   : t('taxonomy.persons.addTitle')}
@@ -663,7 +666,10 @@ export function PersonManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 id="person-archive-title" className="text-base font-bold text-ink">
+                <h3
+                  id="person-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.persons.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">
