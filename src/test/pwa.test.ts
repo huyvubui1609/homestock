@@ -20,7 +20,10 @@ describe('PWA detection', () => {
     const matchMediaValue = vi.fn(() => ({ matches: false }) as MediaQueryList);
 
     expect(
-      isStandalonePwa({ standalone: true } as unknown as Navigator, matchMediaValue),
+      isStandalonePwa(
+        { standalone: true } as unknown as Navigator,
+        matchMediaValue,
+      ),
     ).toBe(true);
     expect(isStandalonePwa({} as Navigator, matchMediaValue)).toBe(false);
   });
