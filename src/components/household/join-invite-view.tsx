@@ -143,7 +143,9 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
 
   // 1. Loading authentication state
   if (isAuthLoading) {
-    return <LoadingSkeleton className="min-h-screen justify-center p-4" />;
+    return (
+      <LoadingSkeleton className="flex min-h-screen flex-col justify-center p-4" />
+    );
   }
 
   // 2. Unauthenticated state: prompt to login/sign up

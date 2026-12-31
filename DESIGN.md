@@ -27,7 +27,7 @@
 
 ```css
 /* Hallmark · v2.0.0 · genre: modern-minimal · scope: app · mode: operate · theme: custom (calm botanical pantry) · font: Be Vietnam Pro / Inter */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, self-hosted woff2 files not yet bundled (shortcut logged until asset step) */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · self-hosted woff2 typography assets bundled */
 ```
 
 ---

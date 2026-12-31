@@ -1,4 +1,4 @@
-# 0045. Self-hosted typography and layout-matched loading skeletons
+# 0046. Self-hosted typography and layout-matched loading skeletons
 
 - **Status:** Accepted
 - **Date:** 2027-01-01
@@ -10,6 +10,8 @@ The Kho Nhà UI already declares Be Vietnam Pro and Inter in the design token st
 ## Decision
 
 Self-host Be Vietnam Pro and Inter under `public/fonts/`, serve them with local `@font-face` declarations, and use `font-display: swap`. Keep Be Vietnam Pro as the primary family and Inter as an alternate family in the existing fallback stack.
+
+Be Vietnam Pro ships as static files per weight (400, 500, 600, 700) and subset (Latin, Vietnamese). Inter ships as one variable file per subset. The service worker precaches the Be Vietnam Pro files so an offline session keeps the primary typeface; Inter is fetched on demand because it is only a fallback.
 
 Use shared layout-matched skeleton components for uncached page and list loading states. Preserve spinner feedback only for submitting or retrying actions. Skeleton states must remain inside the existing layout and use `aria-busy="true"` with a polite loading status.
 
