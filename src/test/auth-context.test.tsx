@@ -10,6 +10,7 @@ import {
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   onAuthStateChange: vi.fn(),
+  signInWithOAuth: vi.fn(),
   signOut: vi.fn(),
   from: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock('@/lib/supabase', () => ({
     auth: {
       getSession: mocks.getSession,
       onAuthStateChange: mocks.onAuthStateChange,
+      signInWithOAuth: mocks.signInWithOAuth,
       signOut: mocks.signOut,
     },
     from: mocks.from,
@@ -71,8 +73,31 @@ beforeEach(() => {
       return { data: { subscription: { unsubscribe: vi.fn() } } };
     });
   mocks.signOut.mockReset();
+  mocks.signInWithOAuth.mockReset();
   mocks.from.mockReset();
   clearQueue.mockReset().mockResolvedValue(undefined);
+});
+
+describe('AuthProvider OAuth', () => {
+  it('uses an explicit Google callback marker', async () => {
+    mocks.signInWithOAuth.mockResolvedValue({ error: null });
+    const { view } = await renderAuth();
+
+    let result: { error: Error | null } | undefined;
+    await act(async () => {
+      result = await view.result.current?.signInWithGoogle();
+    });
+
+    expect(mocks.signInWithOAuth).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'google',
+        options: expect.objectContaining({
+          redirectTo: expect.stringContaining('?oauth_callback=google'),
+        }),
+      }),
+    );
+    expect(result).toEqual({ error: null });
+  });
 });
 
 describe('AuthProvider sign-out', () => {
