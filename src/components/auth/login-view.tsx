@@ -68,8 +68,9 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [showResendSuccess, setShowResendSuccess] = useState(false);
-  const [installPrompt, setInstallPrompt] =
-    useState<InstallPromptEvent | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
+    null,
+  );
   const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
@@ -236,8 +237,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
           <p className="mt-1 text-sm text-ink-secondary">{t('auth.tagline')}</p>
         </div>
 
-        {!isStandalone &&
-        isIosDevice(window.navigator.userAgent) ? (
+        {!isStandalone && isIosDevice(window.navigator.userAgent) ? (
           <div
             role="note"
             className="mb-5 rounded-control border border-accent/30 bg-accent-soft p-3 text-sm leading-relaxed text-accent-text"

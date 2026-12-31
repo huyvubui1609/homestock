@@ -25,8 +25,8 @@ describe('PWA detection', () => {
   });
 
   it('adds an explicit Google OAuth callback marker', () => {
-    expect(
-      getGoogleOAuthRedirectUrl('https://staging.homestock.app'),
-    ).toBe('https://staging.homestock.app/?oauth_callback=google');
+    expect(getGoogleOAuthRedirectUrl('https://staging.homestock.app')).toBe(
+      'https://staging.homestock.app/?oauth_callback=google',
+    );
   });
 });

@@ -81,10 +81,7 @@ test.describe('BrowserStack mobile smoke suite', () => {
 
   test('includes safe-area viewport coverage metadata', async ({ page }) => {
     const viewport = page.locator('meta[name="viewport"]');
-    await expect(viewport).toHaveAttribute(
-      'content',
-      /viewport-fit=cover/,
-    );
+    await expect(viewport).toHaveAttribute('content', /viewport-fit=cover/);
   });
 
   test('renders sticky header and pending-sync status bar below it', async ({

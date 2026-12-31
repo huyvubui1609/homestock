@@ -92,9 +92,7 @@ describe('AuthProvider OAuth', () => {
       expect.objectContaining({
         provider: 'google',
         options: expect.objectContaining({
-          redirectTo: expect.stringContaining(
-            '?oauth_callback=google',
-          ),
+          redirectTo: expect.stringContaining('?oauth_callback=google'),
         }),
       }),
     );
