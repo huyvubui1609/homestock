@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ItemRow, StoreRow } from '@/hooks/use-household-snapshot';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface ShoppingPurchaseEntry {
   quantity: number;
@@ -62,18 +63,14 @@ export function ShoppingItemPurchaseDialog({
     parsedPrice === null || (Number.isInteger(parsedPrice) && parsedPrice >= 0);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="shopping-purchase-title"
-      className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      ariaLabelledby="shopping-purchase-title"
+      className="z-[80] flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={onClose}
-      />
       <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-card border border-line bg-surface p-5 sm:rounded-card">
         <div className="flex items-center justify-between gap-3">
           <h2
@@ -179,6 +176,6 @@ export function ShoppingItemPurchaseDialog({
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }
