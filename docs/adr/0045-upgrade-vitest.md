@@ -1,4 +1,4 @@
-# Upgrade Vitest to 5.1.2 for secure unit testing
+# 0045. Upgrade Vitest to 5.1.2 for secure unit testing
 
 - **Status:** Accepted
 - **Date:** 2027-01-01
