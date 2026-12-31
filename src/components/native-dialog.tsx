@@ -1,10 +1,10 @@
 import {
   useEffect,
   useRef,
-  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 interface NativeDialogProps {
@@ -32,6 +32,7 @@ export function NativeDialog({
   closeOnBackdrop = true,
   initialFocusSelector,
 }: NativeDialogProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -76,12 +77,6 @@ export function NativeDialog({
     if (closeOnEscape) onOpenChange(false);
   };
 
-  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (closeOnBackdrop && event.target === event.currentTarget) {
-      onOpenChange(false);
-    }
-  };
-
   return (
     <dialog
       ref={dialogRef}
@@ -94,11 +89,16 @@ export function NativeDialog({
       )}
       onCancel={handleCancel}
       onClose={() => onOpenChange(false)}
-      // Native dialog cancellation provides the keyboard equivalent; the pointer
-      // handler closes only when the backdrop itself receives the click.
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-      onClick={handleBackdropClick}
     >
+      {closeOnBackdrop && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={t('common.dismiss')}
+          className="fixed inset-0 cursor-default"
+          onClick={() => onOpenChange(false)}
+        />
+      )}
       {children}
     </dialog>
   );

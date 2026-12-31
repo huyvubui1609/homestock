@@ -70,6 +70,18 @@ describe('NativeDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('closes when the backdrop is clicked', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <NativeDialog open onOpenChange={onOpenChange}>
+        <div>Dialog content</div>
+      </NativeDialog>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it('restores focus to the trigger after closing', () => {
     const onOpenChange = vi.fn();
     const trigger = document.createElement('button');
