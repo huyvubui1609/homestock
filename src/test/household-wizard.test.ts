@@ -39,7 +39,7 @@ describe('household wizard validation and helpers', () => {
             'household.wizard.errors.nameRequired',
           );
           expect(i18n.t(result.error.issues[0].message)).toBe(
-            'Vui lòng nhập tên nhà.',
+            'Bạn chưa nhập tên nhà.',
           );
         }
       }

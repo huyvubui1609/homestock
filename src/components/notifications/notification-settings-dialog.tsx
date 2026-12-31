@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bell, BellOff, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNotifications } from '@/hooks/use-notifications';
+import { getErrorMessageKey } from '@/lib/error-messages';
 
 interface NotificationSettingsDialogProps {
   isOpen: boolean;
@@ -37,11 +38,7 @@ export function NotificationSettingsDialog({
         ...patch,
       });
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : t('notifications.errors.save'),
-      );
+      setError(t(getErrorMessageKey(caught, 'notifications.errors.save')));
     }
   };
 
@@ -116,9 +113,9 @@ export function NotificationSettingsDialog({
                       : notifications.enablePush()
                   ).catch((caught) =>
                     setError(
-                      caught instanceof Error
-                        ? caught.message
-                        : t('notifications.errors.push'),
+                      t(
+                        getErrorMessageKey(caught, 'notifications.errors.push'),
+                      ),
                     ),
                   );
                 }}

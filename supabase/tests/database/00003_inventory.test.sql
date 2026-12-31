@@ -326,5 +326,69 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
+SELECT set_config('request.jwt.claims', '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
+SET LOCAL ROLE authenticated;
+
+SELECT lives_ok(
+  $$INSERT INTO public.items (
+    id, household_id, category_id, name, unit_label, created_by
+  ) VALUES (
+    '73000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'c1000000-0000-4000-8000-000000000001', 'Eggs', 'box',
+    '33333333-3333-4333-8333-333333333333'
+  )$$,
+  'member can insert an item with granted columns only'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.items (
+    id, household_id, category_id, name, unit_label, created_by, quantity
+  ) VALUES (
+    '74000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'c1000000-0000-4000-8000-000000000001', 'Salt', 'bag',
+    '33333333-3333-4333-8333-333333333333', 0
+  )$$,
+  '42501', NULL, 'item insert with quantity is denied'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.items (
+    id, household_id, category_id, name, unit_label, created_by, created_at
+  ) VALUES (
+    '75000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'c1000000-0000-4000-8000-000000000001', 'Sugar', 'bag',
+    '33333333-3333-4333-8333-333333333333', now()
+  )$$,
+  '42501', NULL, 'item insert with created_at is denied'
+);
+
+-- Queue replay relies on both results below when it re-sends an item_create.
+SELECT throws_matching(
+  $$INSERT INTO public.items (
+    id, household_id, category_id, name, unit_label, created_by
+  ) VALUES (
+    '73000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'c1000000-0000-4000-8000-000000000001', 'Eggs', 'box',
+    '33333333-3333-4333-8333-333333333333'
+  )$$,
+  '"items_(pkey|household_id_key)"',
+  'repeated item insert fails on the item key'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.item_persons (item_id, person_id, household_id) VALUES
+    ('71000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001',
+     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    ('73000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001',
+     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+  ON CONFLICT (item_id, person_id) DO NOTHING$$,
+  'member can re-send person links with duplicates ignored'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.item_persons
+   WHERE household_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  2,
+  're-sent person links keep the existing link and add the new one'
+);
+RESET ROLE;
+
 SELECT * FROM finish();
 ROLLBACK;

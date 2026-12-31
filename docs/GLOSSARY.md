@@ -9,7 +9,7 @@ Convention: developer docs, code, SQL, and APIs use the English identifiers belo
 | `person` (`persons`) | Người dùng đồ | Who an item is for (adult, child, baby, pet). May optionally link to a user account via `linked_user_id`. |
 | `item` (`items`) | Món | A product the household tracks (e.g., Dad's shampoo / "Dầu gội của Ba"). Stores defaults, minimum quantity, and expiry-tracking settings. |
 | `lot` (`stock_lots`) | Lô | A group of packages sharing the same expiry date and open state. At least one lot exists while in stock, even when expiry tracking is off. |
-| `stock movement` (`stock_movements`) | Biến động kho | Ledger row recording each `purchase`, `consume`, `open`, `discard`, `adjust`, or `undo`. |
+| `stock movement` (`stock_movements`) | Lịch sử đồ | Ledger row recording each `purchase`, `consume`, `open`, `discard`, `adjust`, or `undo`. |
 | `category` (`categories`) | Danh mục | "What kind" classification as a 2-level tree (`parent_id`), copied from `category_templates` on household creation. |
 | `location` (`locations`) | Vị trí | "Where stored" classification (e.g., Kitchen / "Bếp", Main bathroom / "Phòng tắm chính", Medicine cabinet / "Tủ thuốc"), copied from `location_templates`. |
 | `store` (`stores`) | Cửa hàng | Where items are bought, linked to lots (`stock_lots.store_id`) and purchases (`purchases.store_id`) for spending statistics. |
@@ -21,7 +21,7 @@ Convention: developer docs, code, SQL, and APIs use the English identifiers belo
 | `restock_to` | Mức mua bù | Target quantity when restocking (`restock_to IS NULL OR restock_to > min_quantity`). Defaults to `min_quantity + 1` when null. |
 | `client_op_id` | Mã thao tác phía máy khách | Client-generated UUID sent with every stock operation; `UNIQUE (household_id, client_op_id)` on `stock_movements` prevents duplicate execution on retry. |
 | `snapshot` (`get_household_snapshot`) | Bản chụp dữ liệu nhà | Single RPC fetching a household's active working set (items, lots, categories, locations, persons, shopping list) on launch (~100–200 KB). |
-| `unit_label` | Đơn vị bao bì | Whole-unit counting label for an item (e.g., bottle / "chai", pack / "gói", box / "hộp", tube / "tuýp"). |
+| `unit_label` | Đóng gói / Hộp / Chai | Whole-unit counting label for an item (e.g., bottle / "chai", pack / "gói", box / "hộp", tube / "tuýp"). |
 | `size_value`, `size_unit` | Dung tích / Quy cách | Volume or weight of one package (e.g., `650`, `'ml'`), used for display and unit-price calculations, not fractional stock deduction. |
 | `version` | Phiên bản món | Optimistic concurrency counter checked when two members edit an item simultaneously. |
 | `archived_at` (or `deleted_at` for households) | Lưu trữ mềm | Soft-delete timestamp used instead of hard deletes to preserve movement history and statistics. |

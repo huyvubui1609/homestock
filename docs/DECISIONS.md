@@ -1,6 +1,6 @@
 # Kho Nhà Project Decision Log
 
-This document collects every product, architecture, technical, and workflow decision finalized for **Kho Nhà** as of `2026-12-30`.
+This document collects every product, architecture, technical, and workflow decision finalized for **Kho Nhà** as of `2026-12-31`.
 
 Detailed rationale, considered options, and consequences live in the [ADR index](./adr/README.md). This log is a quick-reference summary and **must be updated in the same change** whenever a decision is added or superseded.
 
@@ -82,6 +82,8 @@ Detailed rationale, considered options, and consequences live in the [ADR index]
 | D-052 | Precache app shell with Workbox, persist TanStack Query cache to IndexedDB, prefetch in one round-trip via `get_household_snapshot`, apply optimistic updates, and queue mutations sequentially in IndexedDB. | Open immediately offline and avoid losing actions | [ADR 0011](./adr/0011-weak-network-strategy.md) | Accepted |
 | D-053 | Send stock changes as deltas with `client_op_id` for idempotency; clamp over-consumption to 0 with a note; create items with client-generated UUIDs. | Safe under concurrent taps and network retries | [ADR 0011](./adr/0011-weak-network-strategy.md), [ADR 0005](./adr/0005-database-conventions.md) | Accepted |
 | D-054 | Call `navigator.storage.persist()` after sign-in in the installed app, always display the pending-sync count, and show a clear warning if items wait over 24 hours; accept the residual risk of iOS evicting storage after long inactivity. | Reduce queue-loss risk on iOS WebKit | [ADR 0039](./adr/0039-persistent-browser-storage.md), [SEC-11](./reviews/2026-12-30-supabase-security-review.md#sec-11) | Accepted |
+| D-084 | Queue replay removes a queued mutation only on a final server rejection (SQLSTATE `42501`, class `22`, class `23`, class `P0`, or an item `version` conflict) or when its 5th replay attempt fails on an API or schema mismatch (PostgREST `PGRST1xx`/`PGRST2xx`, SQLSTATE class `42` other than `42501`); it then shows a notice, reloads server data, and continues with the next mutation. Network, timeout, session, and server-side errors keep the mutation queued. Removed mutations are deleted, not kept in a separate dead-letter store. | One rejected change must not block the queue, and a wrong "permanent" verdict deletes the user's work | [ADR 0044](./adr/0044-offline-queue-drop-rules-and-local-sign-out.md), [ADR 0011](./adr/0011-weak-network-strategy.md) | Accepted |
+| D-085 | Sign-out uses `supabase.auth.signOut({ scope: 'local' })` and ends the session on the current device only. The mutation queue is cleared only by a user-initiated sign-out that succeeded (the settings sign-out, which asks for confirmation when unsent changes exist, and the sign-out after account deletion). The `SIGNED_OUT` event alone clears the cached household data but keeps the queue. | Supabase also emits `SIGNED_OUT` when a token refresh fails on a weak network, and a global sign-out would end sessions on the user's other devices | [ADR 0044](./adr/0044-offline-queue-drop-rules-and-local-sign-out.md) | Accepted |
 
 ## 6. Frontend and UI
 

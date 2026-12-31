@@ -3,12 +3,19 @@
     "appName": "Kho Nhà",
     "loading": "Đang tải...",
     "empty": "Chưa có dữ liệu",
-    "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "error": "Có lỗi xảy ra. Bạn thử lại nhé.",
     "retry": "Thử lại",
     "offline": "Đang ngoại tuyến",
     "tagline": "Quản lý đồ dùng gia đình",
     "dismiss": "Đóng",
     "cancel": "Hủy"
+  },
+  "errors": {
+    "network": "Mạng đang chập chờn nên chưa làm được. Bạn kiểm tra Wi-Fi hoặc 4G rồi thử lại nhé.",
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại để tiếp tục nhé.",
+    "noPermission": "Bạn chưa có quyền làm việc này trong nhà. Hãy nhờ chủ nhà hoặc người quản trị giúp nhé.",
+    "ownerMustTransfer": "Chủ nhà chưa rời nhà được. Hãy chuyển quyền chủ nhà cho người khác hoặc xóa nhà trước nhé.",
+    "ownerOnly": "Việc này chỉ chủ nhà mới làm được. Nếu cần, bạn nhờ chủ nhà giúp nhé."
   },
   "auth": {
     "title": "Đăng nhập",
@@ -33,13 +40,13 @@
     "changeEmail": "Đổi email khác",
     "otpSentSuccess": "Đã gửi mã xác nhận mới đến email của bạn.",
     "errors": {
-      "emailRequired": "Vui lòng nhập địa chỉ email.",
+      "emailRequired": "Bạn chưa nhập địa chỉ email.",
       "emailInvalid": "Địa chỉ email không hợp lệ.",
-      "otpRequired": "Vui lòng nhập mã xác nhận.",
+      "otpRequired": "Bạn chưa nhập mã xác nhận.",
       "otpInvalid": "Mã xác nhận phải gồm đúng 6 chữ số.",
-      "generic": "Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại.",
-      "otpExpiredOrInvalid": "Mã xác nhận không đúng hoặc đã hết hạn.",
-      "rateLimited": "Quá nhiều yêu cầu gửi mã. Vui lòng đợi 60 giây rồi thử lại."
+      "generic": "Chưa đăng nhập được. Bạn thử lại nhé.",
+      "otpExpiredOrInvalid": "Mã xác nhận không đúng hoặc đã hết hạn. Bạn bấm \"Gửi lại mã\" để nhận mã mới nhé.",
+      "rateLimited": "Bạn vừa yêu cầu gửi mã quá nhiều lần. Hãy đợi 60 giây rồi thử lại."
     }
   },
   "shell": {
@@ -61,7 +68,8 @@
       "stalePending": "Thay đổi đã chờ quá 24 giờ. Hãy kết nối để đồng bộ.",
       "offlinePendingStale": "Đang ngoại tuyến · {{count}} thay đổi chờ gửi · đã chờ quá 24 giờ"
     },
-    "queueSaved": "Đã lưu thay đổi vào hàng đợi ngoại tuyến"
+    "queueSaved": "Đã lưu thay đổi vào hàng đợi ngoại tuyến",
+    "changesDropped": "Có vài thay đổi không gửi được nên đã bỏ qua. Bạn xem lại và làm lại nếu cần nhé."
   },
   "barcode": {
     "title": "Quét mã vạch",
@@ -71,7 +79,7 @@
     "useCode": "Sử dụng",
     "scanAgain": "Quét lại",
     "existingTitle": "Món đồ này đã có trong kho",
-    "viewAndPurchase": "Xem / nhập kho",
+    "viewAndPurchase": "Xem / thêm đồ",
     "torchOn": "Bật đèn pin",
     "torchOff": "Tắt đèn pin",
     "errors": {
@@ -135,21 +143,21 @@
   "inventory": {
     "title": "Kho",
     "emptyTitle": "Kho chưa có món nào",
-    "emptyDescription": "Theo dõi số lượng theo đơn vị bao bì, vị trí cất giữ, người dùng và hạn sử dụng theo từng lô.",
+    "emptyDescription": "Theo dõi số lượng theo từng hộp, chai, gói, cùng vị trí cất giữ, người dùng và hạn sử dụng theo từng lô.",
     "emptyAction": "Thêm món mới",
     "undo": "Hoàn tác",
-    "purchaseUndone": "Đã hoàn tác thao tác nhập kho.",
+    "purchaseUndone": "Đã hoàn tác thao tác thêm đồ.",
     "consumeUndone": "Đã hoàn tác thao tác dùng.",
     "undoCountdown": "Hoàn tác trong {{seconds}} giây",
     "loadError": "Không thể tải dữ liệu kho.",
-    "searchPlaceholder": "Tìm món, thương hiệu hoặc vị trí...",
+    "searchPlaceholder": "Tìm món, hãng, vị trí...",
     "image": {
       "label": "Ảnh món",
       "camera": "Chụp ảnh",
       "gallery": "Thư viện",
       "preview": "Ảnh xem trước món",
       "remove": "Xóa ảnh",
-      "uploadError": "Không thể nén hoặc tải ảnh lên. Vui lòng thử lại.",
+      "uploadError": "Không thể nén hoặc tải ảnh lên. Bạn thử lại nhé.",
       "loadError": "Không thể tải ảnh món.",
       "removeError": "Không thể xóa ảnh món."
     },
@@ -174,6 +182,7 @@
     },
     "filters": {
       "label": "Bộ lọc",
+      "activeLabel": "Bộ lọc, {{count}} đang bật",
       "all": "Tất cả",
       "category": "Lọc theo danh mục",
       "location": "Lọc theo vị trí",
@@ -185,7 +194,7 @@
     "row": {
       "openItem": "Mở chi tiết {{name}}",
       "consumeOne": "Dùng 1 {{name}}",
-      "purchaseOne": "Nhập 1 {{name}}"
+      "purchaseOne": "Thêm 1 {{name}}"
     },
     "detail": {
       "information": "Thông tin món",
@@ -201,14 +210,14 @@
       "notSet": "Chưa đặt",
       "openOne": "Mở 1 cái",
       "discard": "Bỏ",
-      "adjust": "Kiểm kê",
-      "history": "Biến động kho",
-      "historyError": "Không thể tải lịch sử kho.",
-      "noHistory": "Chưa có biến động kho.",
+      "adjust": "Đếm lại",
+      "history": "Lịch sử đồ",
+      "historyError": "Không thể tải lịch sử đồ.",
+      "noHistory": "Chưa có lịch sử đồ.",
       "edit": "Sửa món",
       "archive": "Lưu trữ món",
       "discardTitle": "Bỏ món khỏi kho",
-      "adjustTitle": "Kiểm kê số lượng",
+      "adjustTitle": "Đếm lại và sửa số lượng",
       "actualCount": "Số lượng thực tế",
       "reason": "Lý do",
       "reasons": {
@@ -216,29 +225,29 @@
         "damaged": "Hỏng",
         "other": "Khác"
       },
-      "actionError": "Không thể cập nhật kho. Vui lòng thử lại.",
+      "actionError": "Không thể cập nhật kho. Bạn thử lại nhé.",
       "confirm": "Xác nhận",
       "archiveTitle": "Lưu trữ món này?",
-      "archiveDescription": "Món {{name}} sẽ không còn xuất hiện trong kho. Lịch sử kho vẫn được giữ lại.",
+      "archiveDescription": "Món {{name}} sẽ không còn xuất hiện trong kho. Lịch sử đồ vẫn được giữ lại.",
       "archiveConfirm": "Lưu trữ",
-      "archiveError": "Không thể lưu trữ món. Vui lòng thử lại."
+      "archiveError": "Không thể lưu trữ món. Bạn thử lại nhé."
     },
     "movements": {
-      "purchase": "Nhập kho",
+      "purchase": "Thêm đồ",
       "consume": "Sử dụng",
       "open": "Mở",
       "discard": "Bỏ",
-      "adjust": "Kiểm kê",
+      "adjust": "Đếm lại",
       "undo": "Hoàn tác"
     },
     "form": {
       "createTitle": "Thêm món mới",
       "editTitle": "Sửa món",
       "name": "Tên món",
-      "nameRequired": "Vui lòng nhập tên món.",
+      "nameRequired": "Bạn chưa nhập tên món.",
       "category": "Danh mục",
       "selectCategory": "Chọn danh mục",
-      "categoryRequired": "Vui lòng chọn danh mục.",
+      "categoryRequired": "Bạn chưa chọn danh mục.",
       "location": "Vị trí",
       "noLocation": "Không gắn vị trí",
       "persons": "Người dùng đồ",
@@ -246,8 +255,8 @@
       "size": "Quy cách",
       "sizeValue": "Dung tích / trọng lượng",
       "sizeUnit": "Đơn vị quy cách",
-      "unitLabel": "Đơn vị bao bì",
-      "unitRequired": "Vui lòng nhập đơn vị bao bì.",
+      "unitLabel": "Đóng gói / Hộp / Chai",
+      "unitRequired": "Bạn chưa nhập kiểu đóng gói (hộp, chai, gói...).",
       "minimum": "Ngưỡng tối thiểu",
       "restockTo": "Mức mua bù",
       "restockValidation": "Mức mua bù phải lớn hơn ngưỡng tối thiểu.",
@@ -259,7 +268,7 @@
       "create": "Thêm món",
       "save": "Lưu thay đổi",
       "conflictWarning": "Có người vừa sửa món này. Dữ liệu mới nhất đã được làm mới.",
-      "saveError": "Không thể lưu món. Vui lòng thử lại."
+      "saveError": "Không thể lưu món. Bạn thử lại nhé."
     }
   },
   "shopping": {
@@ -303,7 +312,7 @@
       "quantityValue": "{{name}}: số lượng {{quantity}}"
     },
     "purchase": {
-      "title": "Nhập món {{name}}",
+      "title": "Thêm {{name}} vào kho",
       "quantity": "Số lượng mua",
       "unitPrice": "Giá mỗi gói (VND)",
       "expiryDate": "Ngày hết hạn",
@@ -324,10 +333,10 @@
       "totalPaid": "Tổng tiền trên hóa đơn (VND)",
       "confirmFinish": "Hoàn tất",
       "success": "Đã hoàn tất chuyến đi chợ.",
-      "error": "Không thể hoàn tất chuyến đi chợ. Vui lòng thử lại."
+      "error": "Không thể hoàn tất chuyến đi chợ. Bạn thử lại nhé."
     },
     "tripSuccess": "Đã hoàn tất chuyến đi chợ.",
-    "tripError": "Không thể hoàn tất chuyến đi chợ. Vui lòng thử lại."
+    "tripError": "Không thể hoàn tất chuyến đi chợ. Bạn thử lại nhé."
   },
   "stats": {
     "title": "Thống kê",
@@ -335,7 +344,7 @@
     "emptyDescription": "Chi tiêu theo tháng, danh mục và cửa hàng sẽ hiển thị khi có hóa đơn ghi nhận giá tiền.",
     "emptyAction": "Xem kho đồ",
     "emptyPurchaseTitle": "Chưa có chi tiêu ghi nhận",
-    "emptyPurchaseDescription": "Thêm giá tiền khi nhập kho để xem chi tiêu, danh mục và cửa hàng.",
+    "emptyPurchaseDescription": "Ghi giá tiền khi thêm đồ để xem chi tiêu, danh mục và cửa hàng.",
     "loadError": "Không thể tải dữ liệu thống kê.",
     "timeRangeLabel": "Khoảng thời gian thống kê",
     "timeRanges": {
@@ -404,9 +413,9 @@
       "cancelButton": "Hủy",
       "successMessage": "Đã tạo nhà \"{{name}}\" thành công!",
       "errors": {
-        "nameRequired": "Vui lòng nhập tên nhà.",
+        "nameRequired": "Bạn chưa nhập tên nhà.",
         "nameTooLong": "Tên nhà không được vượt quá 100 ký tự.",
-        "generic": "Đã xảy ra lỗi khi tạo nhà. Vui lòng thử lại."
+        "generic": "Chưa tạo được nhà. Bạn thử lại nhé."
       }
     },
     "members": {
@@ -434,10 +443,7 @@
       "removeSuccess": "Đã xóa {{name}} khỏi nhà.",
       "leaveSuccess": "Bạn đã rời khỏi nhà thành công.",
       "errors": {
-        "cannotManageAdmin": "Chỉ chủ nhà mới có thể quản lý thành viên có vai trò Quản trị.",
-        "ownerCannotLeave": "Chủ nhà cần chuyển quyền sở hữu hoặc xóa nhà trước khi rời đi.",
-        "insufficientPrivileges": "Bạn không có quyền thực hiện thao tác này.",
-        "generic": "Đã xảy ra lỗi khi cập nhật thành viên. Vui lòng thử lại."
+        "generic": "Chưa cập nhật được thành viên. Bạn thử lại nhé."
       }
     },
     "invites": {
@@ -450,7 +456,7 @@
       "roleLabel": "Vai trò được gán",
       "roleHelper": "Chỉ chủ nhà mới có thể tạo lời mời vai trò Quản trị.",
       "roleDescriptions": {
-        "member": "Thành viên: thêm, dùng, kiểm kho và mua sắm",
+        "member": "Thành viên: thêm, dùng, đếm lại đồ và mua sắm",
         "viewer": "Xem: chỉ xem danh sách và thống kê",
         "admin": "Quản trị: toàn quyền quản lý kho, thành viên và lời mời"
       },
@@ -473,7 +479,7 @@
       "readyDescription": "Gửi liên kết này cho người bạn muốn mời. Vì lý do bảo mật, liên kết chỉ hiển thị một lần duy nhất này.",
       "copyLink": "Sao chép liên kết",
       "copied": "Đã sao chép liên kết",
-      "copyFailed": "Không thể sao chép tự động. Vui lòng sao chép thủ công.",
+      "copyFailed": "Không thể sao chép tự động. Bạn hãy sao chép thủ công nhé.",
       "linkDetails": "Hết hạn: {{expiry}} · Số lượt: {{uses}}",
       "unlimitedUses": "Không giới hạn",
       "singleUse": "1 lượt",
@@ -489,15 +495,15 @@
       "expiresIn": "Hết hạn {{time}}",
       "expired": "Đã hết hạn",
       "errors": {
-        "genericCreate": "Đã xảy ra lỗi khi tạo liên kết mời. Vui lòng thử lại.",
-        "genericRevoke": "Đã xảy ra lỗi khi thu hồi lời mời. Vui lòng thử lại."
+        "genericCreate": "Chưa tạo được liên kết mời. Bạn thử lại nhé.",
+        "genericRevoke": "Chưa thu hồi được lời mời. Bạn thử lại nhé."
       }
     },
     "join": {
       "pageTitle": "Tham gia Kho Nhà",
       "checking": "Đang kiểm tra lời mời...",
       "signInPromptTitle": "Bạn nhận được lời mời tham gia nhà",
-      "signInPromptDescription": "Vui lòng đăng nhập hoặc tạo tài khoản để chấp nhận lời mời và bắt đầu quản lý đồ đạc cùng gia đình.",
+      "signInPromptDescription": "Hãy đăng nhập hoặc tạo tài khoản để chấp nhận lời mời và bắt đầu quản lý đồ đạc cùng gia đình.",
       "signInAction": "Đăng nhập để tham gia",
       "successTitle": "Gia nhập thành công!",
       "successDescription": "Bạn đã gia nhập nhà \"{{name}}\" với vai trò {{role}}.",
@@ -507,19 +513,21 @@
       "retry": "Thử lại",
       "backHome": "Về trang chủ",
       "errors": {
-        "rateLimited": "Bạn đã thử quá 10 lần. Vui lòng thử lại sau 1 giờ.",
+        "rateLimited": "Bạn đã thử quá 10 lần. Hãy thử lại sau 1 giờ.",
         "invalidToken": "Lời mời không hợp lệ hoặc đã hết hạn.",
         "revoked": "Lời mời này đã bị thu hồi bởi người quản trị.",
         "expired": "Lời mời này đã hết hạn sử dụng.",
         "maxUsesReached": "Lời mời này đã đạt số lượt tham gia tối đa.",
-        "generic": "Đã xảy ra lỗi khi tham gia nhà. Vui lòng thử lại."
+        "generic": "Chưa tham gia được nhà. Bạn thử lại nhé."
       }
     }
   },
   "settings": {
     "title": "Cài đặt",
-    "householdManagement": "Quản lý hộ gia đình",
-    "account": "Tài khoản"
+    "householdManagement": "Quản lý nhà",
+    "account": "Tài khoản",
+    "signOut": "Đăng xuất",
+    "signOutError": "Chưa đăng xuất được. Bạn kiểm tra kết nối mạng rồi thử lại nhé."
   },
   "export": {
     "title": "Xuất dữ liệu",
@@ -528,36 +536,42 @@
     "shoppingError": "Không thể xuất lịch sử mua sắm."
   },
   "deletion": {
-    "transferOwnership": "Chuyển quyền chủ hộ",
-    "leaveHousehold": "Rời hộ gia đình",
-    "deleteHousehold": "Xóa hộ gia đình",
+    "transferOwnership": "Chuyển quyền chủ nhà",
+    "leaveHousehold": "Rời khỏi nhà",
+    "deleteHousehold": "Xóa nhà",
     "deleteAccount": "Xóa tài khoản",
-    "ownerMustTransfer": "Vui lòng chuyển quyền chủ hộ trước khi xóa tài khoản",
-    "accountError": "Không thể xóa tài khoản. Vui lòng thử lại.",
-    "transferSuccess": "Đã chuyển quyền chủ hộ.",
-    "leaveSuccess": "Bạn đã rời khỏi hộ gia đình.",
-    "householdDeleted": "Đã xóa hộ gia đình. Có thể khôi phục trong 30 ngày.",
-    "selectNewOwner": "Chọn chủ hộ mới",
+    "ownerMustTransfer": "Hãy chuyển quyền chủ nhà trước khi xóa tài khoản.",
+    "accountError": "Không thể xóa tài khoản. Bạn thử lại nhé.",
+    "signOutAfterDeleteError": "Tài khoản đã được xóa, nhưng máy này chưa đăng xuất được. Bạn kiểm tra kết nối mạng rồi bấm \"Đăng xuất\" nhé.",
+    "transferSuccess": "Đã chuyển quyền chủ nhà.",
+    "leaveSuccess": "Bạn đã rời khỏi nhà.",
+    "householdDeleted": "Đã xóa nhà. Có thể khôi phục trong 30 ngày.",
+    "selectNewOwner": "Chọn chủ nhà mới",
     "confirm": {
       "transfer": {
-        "title": "Chuyển quyền chủ hộ?",
-        "description": "Thành viên được chọn sẽ trở thành chủ hộ và bạn sẽ trở thành quản trị viên.",
+        "title": "Chuyển quyền chủ nhà?",
+        "description": "Thành viên được chọn sẽ trở thành chủ nhà và bạn sẽ trở thành quản trị viên.",
         "confirm": "Chuyển quyền"
       },
       "leave": {
-        "title": "Rời hộ gia đình?",
-        "description": "Bạn sẽ không còn xem hoặc chỉnh sửa dữ liệu của hộ gia đình này.",
+        "title": "Rời khỏi nhà?",
+        "description": "Bạn sẽ không còn xem hoặc chỉnh sửa dữ liệu của nhà này.",
         "confirm": "Rời nhà"
       },
       "delete-household": {
-        "title": "Xóa hộ gia đình?",
-        "description": "Nhà sẽ bị ẩn khỏi tất cả thành viên. Chủ hộ có thể khôi phục trong vòng 30 ngày.",
+        "title": "Xóa nhà?",
+        "description": "Nhà sẽ bị ẩn khỏi tất cả thành viên. Chủ nhà có thể khôi phục trong vòng 30 ngày.",
         "confirm": "Xóa nhà"
       },
       "delete-account": {
         "title": "Xóa tài khoản?",
-        "description": "Tài khoản và dữ liệu cá nhân sẽ bị xóa vĩnh viễn. Nếu bạn là chủ hộ dùng chung, hãy chuyển quyền trước.",
+        "description": "Tài khoản và dữ liệu cá nhân sẽ bị xóa vĩnh viễn. Nếu bạn là chủ của một nhà dùng chung, hãy chuyển quyền chủ nhà trước.",
         "confirm": "Xóa tài khoản"
+      },
+      "sign-out": {
+        "title": "Đăng xuất?",
+        "description": "Còn {{count}} thay đổi chưa gửi đi. Nếu đăng xuất bây giờ, các thay đổi này sẽ bị mất.",
+        "confirm": "Đăng xuất"
       }
     }
   },
@@ -636,10 +650,10 @@
       "expand": "Mở rộng danh mục",
       "collapse": "Thu gọn danh mục",
       "errors": {
-        "nameRequired": "Vui lòng nhập tên danh mục.",
+        "nameRequired": "Bạn chưa nhập tên danh mục.",
         "nameTooLong": "Tên danh mục không được vượt quá 100 ký tự.",
-        "iconRequired": "Vui lòng chọn biểu tượng cho danh mục.",
-        "generic": "Đã xảy ra lỗi khi lưu danh mục. Vui lòng thử lại."
+        "iconRequired": "Bạn chưa chọn biểu tượng cho danh mục.",
+        "generic": "Chưa lưu được danh mục. Bạn thử lại nhé."
       }
     },
     "locations": {
@@ -666,10 +680,10 @@
       "archiveConfirmDescription": "Vị trí \"{{name}}\" sẽ được ẩn khỏi danh sách khi thêm hoặc chuyển vị trí món đồ.",
       "confirmArchive": "Lưu trữ",
       "errors": {
-        "nameRequired": "Vui lòng nhập tên vị trí.",
+        "nameRequired": "Bạn chưa nhập tên vị trí.",
         "nameTooLong": "Tên vị trí không được vượt quá 100 ký tự.",
-        "iconRequired": "Vui lòng chọn biểu tượng cho vị trí.",
-        "generic": "Đã xảy ra lỗi khi lưu vị trí. Vui lòng thử lại."
+        "iconRequired": "Bạn chưa chọn biểu tượng cho vị trí.",
+        "generic": "Chưa lưu được vị trí. Bạn thử lại nhé."
       }
     },
     "persons": {
@@ -717,11 +731,11 @@
       "archiveConfirmDescription": "Hồ sơ của \"{{name}}\" sẽ không còn xuất hiện khi thêm món mới. Các món đồ đã gán cho người này vẫn được giữ nguyên.",
       "confirmArchive": "Lưu trữ",
       "errors": {
-        "nameRequired": "Vui lòng nhập tên người dùng.",
+        "nameRequired": "Bạn chưa nhập tên người dùng.",
         "nameTooLong": "Tên không được vượt quá 100 ký tự.",
-        "kindInvalid": "Vui lòng chọn loại đối tượng hợp lệ.",
+        "kindInvalid": "Bạn hãy chọn một loại đối tượng hợp lệ.",
         "colorInvalid": "Mã màu đại diện không hợp lệ (cần định dạng #RRGGBB).",
-        "generic": "Đã xảy ra lỗi khi lưu thông tin người dùng. Vui lòng thử lại."
+        "generic": "Chưa lưu được thông tin người dùng. Bạn thử lại nhé."
       }
     }
   },
@@ -762,7 +776,7 @@
       },
       "contact": {
         "title": "Thông tin liên hệ và phản hồi",
-        "body": "Nếu bạn có câu hỏi, yêu cầu quyền riêng tư hoặc muốn gửi phản hồi, vui lòng liên hệ chúng tôi qua email bên dưới."
+        "body": "Nếu bạn có câu hỏi, yêu cầu quyền riêng tư hoặc muốn gửi phản hồi, hãy liên hệ chúng tôi qua email bên dưới."
       }
     }
   }

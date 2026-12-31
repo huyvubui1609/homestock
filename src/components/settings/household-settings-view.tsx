@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import {
   AlertTriangle,
   Download,
@@ -13,12 +14,14 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { useHousehold } from '@/hooks/use-household';
 import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
+import { useOfflineSync } from '@/hooks/use-offline-sync';
 import {
   exportInventoryCsv,
   exportShoppingHistoryCsv,
   type CsvShoppingPurchase,
   type CsvShoppingTrip,
 } from '@/lib/csv-export';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import type { HouseholdMember } from '@/types/database';
 
@@ -34,8 +37,10 @@ export function HouseholdSettingsView({
   householdId,
 }: SettingsDialogProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { currentHousehold, refreshHouseholds } = useHousehold();
+  const { pendingCount } = useOfflineSync();
   const snapshot = useHouseholdSnapshot(householdId);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [selectedOwnerId, setSelectedOwnerId] = useState('');
@@ -43,7 +48,12 @@ export function HouseholdSettingsView({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<
-    'transfer' | 'leave' | 'delete-household' | 'delete-account' | null
+    | 'transfer'
+    | 'leave'
+    | 'delete-household'
+    | 'delete-account'
+    | 'sign-out'
+    | null
   >(null);
 
   useEffect(() => {
@@ -85,7 +95,7 @@ export function HouseholdSettingsView({
     );
     setBusyAction(null);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(t(getErrorMessageKey(rpcError, 'common.error')));
       return;
     }
     setConfirmAction(null);
@@ -103,7 +113,7 @@ export function HouseholdSettingsView({
     });
     setBusyAction(null);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(t(getErrorMessageKey(rpcError, 'common.error')));
       return;
     }
     setConfirmAction(null);
@@ -120,7 +130,7 @@ export function HouseholdSettingsView({
     });
     setBusyAction(null);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(t(getErrorMessageKey(rpcError, 'common.error')));
       return;
     }
     setConfirmAction(null);
@@ -161,10 +171,22 @@ export function HouseholdSettingsView({
         snapshot.items,
       );
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : t('export.shoppingError'),
-      );
+      setError(t(getErrorMessageKey(caught, 'export.shoppingError')));
     }
+  };
+
+  const runSignOut = async () => {
+    setBusyAction('sign-out');
+    setError(null);
+    const { error: signOutError } = await signOut();
+    setBusyAction(null);
+    setConfirmAction(null);
+    if (signOutError) {
+      setError(t(getErrorMessageKey(signOutError, 'settings.signOutError')));
+      return;
+    }
+    onClose();
+    void navigate({ to: '/login' });
   };
 
   const runDeleteAccount = async () => {
@@ -176,12 +198,13 @@ export function HouseholdSettingsView({
       if (functionError) {
         const context = functionError.context as Response | undefined;
         if (context) {
-          const body = (await context.json()) as
-            { code?: string; error?: string } | undefined;
+          const body = (await context.json()) as { code?: string } | undefined;
           setError(
-            body?.code === 'OWNER_MUST_TRANSFER'
-              ? t('deletion.ownerMustTransfer')
-              : (body?.error ?? t('deletion.accountError')),
+            t(
+              body?.code === 'OWNER_MUST_TRANSFER'
+                ? 'deletion.ownerMustTransfer'
+                : 'deletion.accountError',
+            ),
           );
         } else {
           setError(t('deletion.accountError'));
@@ -189,7 +212,11 @@ export function HouseholdSettingsView({
         return;
       }
       if (data?.success) {
-        await signOut();
+        const { error: signOutError } = await signOut();
+        if (signOutError) {
+          setError(t('deletion.signOutAfterDeleteError'));
+          return;
+        }
         onClose();
       }
     } catch {
@@ -307,6 +334,22 @@ export function HouseholdSettingsView({
             </h3>
             <button
               type="button"
+              disabled={Boolean(busyAction)}
+              onClick={() => {
+                if (pendingCount > 0) setConfirmAction('sign-out');
+                else void runSignOut();
+              }}
+              className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-line-strong bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50"
+            >
+              {busyAction === 'sign-out' ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut className="size-4" aria-hidden="true" />
+              )}
+              {t('settings.signOut')}
+            </button>
+            <button
+              type="button"
               onClick={() => setConfirmAction('delete-account')}
               className="inline-flex min-h-11 w-full items-center gap-3 rounded-control border border-danger-border bg-danger-soft px-3 text-sm font-semibold text-danger-text"
             >
@@ -351,7 +394,9 @@ export function HouseholdSettingsView({
                   {t(`deletion.confirm.${confirmAction}.title`)}
                 </h3>
                 <p className="text-sm text-ink-secondary">
-                  {t(`deletion.confirm.${confirmAction}.description`)}
+                  {t(`deletion.confirm.${confirmAction}.description`, {
+                    count: pendingCount,
+                  })}
                 </p>
               </div>
             </div>
@@ -397,8 +442,9 @@ export function HouseholdSettingsView({
                     void runDeleteHousehold();
                   if (confirmAction === 'delete-account')
                     void runDeleteAccount();
+                  if (confirmAction === 'sign-out') void runSignOut();
                 }}
-                className="text-on-danger min-h-11 rounded-control bg-danger px-4 text-sm font-semibold disabled:opacity-50"
+                className="min-h-11 rounded-control bg-danger px-4 text-sm font-semibold text-on-danger disabled:opacity-50"
               >
                 {busyAction ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -63,6 +63,7 @@ Components consume semantic or component tokens (via Tailwind `@theme` utilities
 | `--color-accent-active` | `#074230` | Primary action pressed fill | `> 10:1` with `--color-on-accent` |
 | `--color-accent-soft` | `#E6F2EC` | Active nav pill / subtle accent fill | `8.46:1` with `--color-accent-text` |
 | `--color-on-accent` | `#FCFDFB` | Text/icons on `--color-accent` | `6.37:1` |
+| `--text-on-danger` | `#FFFFFF` | Text/icons on `--color-danger` (`#B4233B`), Tailwind class `text-on-danger` | `6.47:1` |
 | `--color-focus-ring` | `#0D6B4F` | Instant `:focus-visible` outline (`2 px`, offset `2 px`) | `6.03:1` on bg |
 
 #### Semantic Status Tokens (Always Color + Icon + Text)

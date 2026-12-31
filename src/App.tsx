@@ -43,7 +43,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { requestPersistentStorage } from '@/lib/offline-queue';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { mutations: { networkMode: 'always', retry: 0 } },
+});
 
 interface RouterContext {
   notice: string | null;

@@ -14,6 +14,7 @@ import {
   initialAuthState,
   otpSchema,
 } from '@/lib/auth-validation';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import { cn } from '@/lib/utils';
 
 function GoogleIcon(props: SVGProps<SVGSVGElement>) {
@@ -93,14 +94,9 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
     setIsSubmitting(false);
 
     if (error) {
-      const isRateLimited =
-        error.message.toLowerCase().includes('rate') ||
-        error.message.includes('429');
       dispatch({
         type: 'SET_ERROR',
-        error: isRateLimited
-          ? t('auth.errors.rateLimited')
-          : error.message || t('auth.errors.generic'),
+        error: t(getErrorMessageKey(error, 'auth.errors.generic')),
       });
       return;
     }
@@ -130,7 +126,9 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
     if (error) {
       dispatch({
         type: 'SET_ERROR',
-        error: t('auth.errors.otpExpiredOrInvalid'),
+        error: t(
+          getErrorMessageKey(error, 'auth.errors.otpExpiredOrInvalid'),
+        ),
       });
       return;
     }
@@ -149,14 +147,9 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
     setIsResending(false);
 
     if (error) {
-      const isRateLimited =
-        error.message.toLowerCase().includes('rate') ||
-        error.message.includes('429');
       dispatch({
         type: 'SET_ERROR',
-        error: isRateLimited
-          ? t('auth.errors.rateLimited')
-          : error.message || t('auth.errors.generic'),
+        error: t(getErrorMessageKey(error, 'auth.errors.generic')),
       });
       return;
     }
@@ -182,7 +175,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
     if (error) {
       dispatch({
         type: 'SET_ERROR',
-        error: error.message || t('auth.errors.generic'),
+        error: t(getErrorMessageKey(error, 'auth.errors.generic')),
       });
     }
   };

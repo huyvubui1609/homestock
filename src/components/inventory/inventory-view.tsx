@@ -54,6 +54,7 @@ export function InventoryView() {
   const [editingItem, setEditingItem] = useState<HouseholdItemRow | null>(null);
   const [editingPersonIds, setEditingPersonIds] = useState<string[]>([]);
   const [isBarcodeScannerOpen, setIsBarcodeScannerOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const canMutate =
     callerRole === 'owner' || callerRole === 'admin' || callerRole === 'member';
 
@@ -298,8 +299,12 @@ export function InventoryView() {
     { id: 'opened', label: t('inventory.status.open') },
   ];
 
+  const activeFilterCount = [categoryId, locationId, personId].filter(
+    (value) => value !== 'all',
+  ).length;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-ink">{t('inventory.title')}</h1>
         <button
@@ -329,6 +334,28 @@ export function InventoryView() {
         </div>
         <button
           type="button"
+          onClick={() => setIsFilterOpen((open) => !open)}
+          aria-expanded={isFilterOpen}
+          aria-controls="inventory-filter-panel"
+          aria-label={
+            activeFilterCount > 0
+              ? t('inventory.filters.activeLabel', { count: activeFilterCount })
+              : t('inventory.filters.label')
+          }
+          className={cn(
+            'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control border px-2 text-sm font-semibold sm:hidden',
+            activeFilterCount > 0
+              ? 'border-accent/40 bg-accent-soft text-accent-text'
+              : 'border-line-strong text-ink',
+          )}
+        >
+          <SlidersHorizontal className="size-5" aria-hidden="true" />
+          {activeFilterCount > 0 && (
+            <span className="tabular-nums">{activeFilterCount}</span>
+          )}
+        </button>
+        <button
+          type="button"
           onClick={() => setIsBarcodeScannerOpen(true)}
           disabled={!canMutate}
           aria-label={t('barcode.scanCode')}
@@ -341,7 +368,7 @@ export function InventoryView() {
       <div
         role="tablist"
         aria-label={t('inventory.group.label')}
-        className="flex gap-1.5 overflow-x-auto"
+        className="flex gap-2 overflow-x-auto"
       >
         {groupingOptions.map((option) => (
           <button
@@ -362,81 +389,81 @@ export function InventoryView() {
         ))}
       </div>
 
-      <div className="rounded-card border border-line bg-surface p-3">
-        <div className="mb-2 flex items-center gap-2">
-          <SlidersHorizontal
-            className="size-4 text-ink-muted"
-            aria-hidden="true"
-          />
-          <span className="text-sm font-semibold text-ink">
-            {t('inventory.filters.label')}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <select
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            aria-label={t('inventory.filters.category')}
-            className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
+      <div
+        id="inventory-filter-panel"
+        className={cn(
+          'grid-cols-1 gap-2 sm:grid sm:grid-cols-3',
+          isFilterOpen ? 'grid' : 'hidden',
+        )}
+      >
+        <select
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          aria-label={t('inventory.filters.category')}
+          className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
+        >
+          <option value="all">{t('inventory.filters.allCategories')}</option>
+          {categories
+            .filter((category) => category.archived_at === null)
+            .map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+        </select>
+        <select
+          value={locationId}
+          onChange={(event) => setLocationId(event.target.value)}
+          aria-label={t('inventory.filters.location')}
+          className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
+        >
+          <option value="all">{t('inventory.filters.allLocations')}</option>
+          {locations
+            .filter((location) => location.archived_at === null)
+            .map((location) => (
+              <option key={location.id} value={location.id}>
+                {location.name}
+              </option>
+            ))}
+        </select>
+        <select
+          value={personId}
+          onChange={(event) => setPersonId(event.target.value)}
+          aria-label={t('inventory.filters.person')}
+          className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
+        >
+          <option value="all">{t('inventory.filters.allPersons')}</option>
+          {persons
+            .filter((person) => person.archived_at === null)
+            .map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
+            ))}
+        </select>
+      </div>
+
+      <div
+        role="group"
+        aria-label={t('inventory.filters.label')}
+        className="flex gap-2 overflow-x-auto"
+      >
+        {statusOptions.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => setStatusFilter(option.id)}
+            aria-pressed={statusFilter === option.id}
+            className={cn(
+              'inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-sm font-semibold',
+              statusFilter === option.id
+                ? 'bg-accent text-on-accent'
+                : 'border border-line-strong text-ink-secondary hover:bg-surface-subtle',
+            )}
           >
-            <option value="all">{t('inventory.filters.allCategories')}</option>
-            {categories
-              .filter((category) => category.archived_at === null)
-              .map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-          </select>
-          <select
-            value={locationId}
-            onChange={(event) => setLocationId(event.target.value)}
-            aria-label={t('inventory.filters.location')}
-            className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
-          >
-            <option value="all">{t('inventory.filters.allLocations')}</option>
-            {locations
-              .filter((location) => location.archived_at === null)
-              .map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-          </select>
-          <select
-            value={personId}
-            onChange={(event) => setPersonId(event.target.value)}
-            aria-label={t('inventory.filters.person')}
-            className="min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-ink"
-          >
-            <option value="all">{t('inventory.filters.allPersons')}</option>
-            {persons
-              .filter((person) => person.archived_at === null)
-              .map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-          </select>
-        </div>
-        <div className="mt-2 flex gap-1.5 overflow-x-auto">
-          {statusOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setStatusFilter(option.id)}
-              aria-pressed={statusFilter === option.id}
-              className={cn(
-                'inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-sm font-semibold',
-                statusFilter === option.id
-                  ? 'bg-accent text-on-accent'
-                  : 'border border-line-strong text-ink-secondary hover:bg-surface-subtle',
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+            {option.label}
+          </button>
+        ))}
       </div>
 
       {filteredItems.length === 0 ? (

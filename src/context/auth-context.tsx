@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import { useOfflineSync } from '@/hooks/use-offline-sync';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/types/database';
 
@@ -30,6 +31,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const { clearQueue } = useOfflineSync();
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -160,15 +162,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signOut = useCallback(async () => {
     try {
-      const { error } = await supabase.auth.signOut();
-      setSession(null);
-      setUser(null);
-      setProfile(null);
+      // Local scope keeps the user's other devices signed in. This
+      // user-initiated path is the only place that clears unsent changes, and
+      // only after Supabase reports success (ADR 0044).
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (!error) {
+        await clearQueue();
+        setSession(null);
+        setUser(null);
+        setProfile(null);
+      }
       return { error };
     } catch (err) {
       return { error: err instanceof Error ? err : new Error(String(err)) };
     }
-  }, []);
+  }, [clearQueue]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

@@ -88,7 +88,6 @@ export function useCreateItem(householdId: string | null) {
     mutationFn: async (input: CreateItemInput): Promise<ItemRow | null> => {
       if (!householdId) throw new Error('Household ID is required');
       const itemId = input.itemId ?? crypto.randomUUID();
-      const now = new Date().toISOString();
       let createdBy: string | null = null;
       if (!navigator.onLine) {
         const { data: sessionData } = await supabase.auth.getSession();
@@ -104,7 +103,6 @@ export function useCreateItem(householdId: string | null) {
           size_value: input.size_value ?? null,
           size_unit: input.size_unit ?? null,
           unit_label: input.unit_label.trim(),
-          quantity: 0,
           min_quantity: input.min_quantity ?? null,
           restock_to: input.restock_to ?? null,
           track_expiry: input.track_expiry,
@@ -113,8 +111,6 @@ export function useCreateItem(householdId: string | null) {
           image_path: input.image_path ?? null,
           note: input.note?.trim() || null,
           created_by: createdBy,
-          created_at: now,
-          updated_at: now,
         };
         await enqueue({
           id: crypto.randomUUID(),
@@ -165,7 +161,6 @@ export function useCreateItem(householdId: string | null) {
         size_value: input.size_value ?? null,
         size_unit: input.size_unit ?? null,
         unit_label: input.unit_label.trim(),
-        quantity: 0,
         min_quantity: input.min_quantity ?? null,
         restock_to: input.restock_to ?? null,
         track_expiry: input.track_expiry,
@@ -183,28 +178,6 @@ export function useCreateItem(householdId: string | null) {
         .single();
       if (error) {
         if (isTransientNetworkError(error)) {
-          const insert: ItemInsert = {
-            id: itemId,
-            household_id: householdId,
-            category_id: input.category_id,
-            location_id: input.location_id ?? null,
-            name: input.name.trim(),
-            brand: input.brand ?? null,
-            size_value: input.size_value ?? null,
-            size_unit: input.size_unit ?? null,
-            unit_label: input.unit_label.trim(),
-            quantity: 0,
-            min_quantity: input.min_quantity ?? null,
-            restock_to: input.restock_to ?? null,
-            track_expiry: input.track_expiry,
-            pao_days: input.pao_days ?? null,
-            barcode: input.barcode?.trim() || null,
-            image_path: input.image_path ?? null,
-            note: input.note?.trim() || null,
-            created_by: authData.user.id,
-            created_at: now,
-            updated_at: now,
-          };
           await enqueue({
             id: crypto.randomUUID(),
             household_id: householdId,

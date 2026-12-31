@@ -66,10 +66,12 @@ flowchart LR
 3. Inside a single transaction, the function checks `has_role()`, locks the item row (`FOR UPDATE`), deduplicates via household-scoped `client_op_id` ([ADR 0032](./adr/0032-household-scoped-unique-constraints.md)), updates `stock_lots`, inserts `stock_movements`, updates cached `items.quantity`, and syncs auto `shopping_list_items` ([ADR 0009](./adr/0009-lots-and-expiry.md), [ADR 0010](./adr/0010-stock-changes-via-postgres-functions.md)).
 4. The client receives the result and updates the TanStack Query cache; other devices viewing the shopping list receive changes via Realtime ([ADR 0018](./adr/0018-realtime-shopping-list.md)).
 
+Error text: Postgres functions and PostgREST return English messages. The client does not show them. `src/lib/error-messages.ts` maps the SQLSTATE code and known message fragments to i18n keys (`errors.*`), and unrecognized errors fall back to the calling screen's own message. Renaming a matched `RAISE EXCEPTION` message requires updating that helper and its test.
+
 ### 3.2. App launch and queue replay on weak networks
 1. Launching offline: the Service Worker serves the app shell; TanStack Query renders cached data from IndexedDB.
 2. While offline: new operations (including item creation with client-generated UUIDs and delta stock mutations) are written to the IndexedDB queue.
-3. Back online: the app replays queued operations sequentially with their original `client_op_id`. Duplicate operations receive the prior result; over-consumption is clamped to `0` and reported to the user; item edit `version` mismatches report a conflict so the client reloads the latest version.
+3. Back online: the app replays queued operations sequentially with their original `client_op_id`. Duplicate operations receive the prior result; over-consumption is clamped to `0` and reported to the user; item edit `version` mismatches report a conflict so the client reloads the latest version. A queued operation that the server rejects for good is dropped with a notice so the operations behind it still replay; network, session, and server-side errors keep it queued, and replay waits for a session before it sends anything.
 4. The client then calls `get_household_snapshot` to refresh data in the background ([ADR 0011](./adr/0011-weak-network-strategy.md)).
 
 ### 3.3. Daily web push digest

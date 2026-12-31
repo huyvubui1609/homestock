@@ -91,7 +91,7 @@ The home screen (UI: "Cần chú ý") surfaces:
 - Fields: name, category, location, persons, brand, size, package unit label, photo, barcode, note.
 - Minimum quantity (when to flag low stock) and restock target (how much to buy up to).
 - Expiry tracking: toggle on/off and PAO days after opening (e.g., baby formula 21 days, mascara 90 days).
-- Lot list: quantity, expiry date, opened state. Actions: **Open one** (UI: "Mở 1 cái"), **Discard** (UI: "Bỏ") (expired, damaged), **Adjust** (UI: "Kiểm kê") (set actual count).
+- Lot list: quantity, expiry date, opened state. Actions: **Open one** (UI: "Mở 1 cái"), **Discard** (UI: "Bỏ") (expired, damaged), **Adjust** (UI: "Đếm lại") (set actual count).
 - Stock movement history and price history (price per package, and price per size unit when size is set).
 
 ### Add item
@@ -140,6 +140,9 @@ The home screen (UI: "Cần chú ý") surfaces:
 | View cached data | TanStack Query cache persisted to IndexedDB; renders immediately, refreshes in background |
 | Prefetch | On app launch, one `get_household_snapshot` RPC fetches the household's working set (items, lots, categories, locations, persons, shopping list). A few hundred items is about 100–200 KB |
 | Actions while offline | Optimistic UI update; mutations are persisted to IndexedDB and replayed sequentially when online |
+| Permanently rejected queued change | When the server rejects a queued change for good (permission denied, constraint or validation failure, item `version` conflict), the client removes it from the queue, shows a notice (UI: "Có vài thay đổi không gửi được nên đã bỏ qua. Bạn xem lại và làm lại nếu cần nhé."), reloads server data, and continues replaying the rest. Network, timeout, expired-session, and server-side errors keep the change queued and stop the replay until the next attempt. A change the deployed API cannot process (PostgREST request or schema-cache error, SQLSTATE class `42`) is retried on 5 replay attempts and then removed the same way. Replay does not start without a session, because a request sent without one is rejected as `anon` and would be removed |
+| Repeated queued changes | A replayed item creation that fails on the item's own key was already applied by an earlier attempt, so the client treats it as done and still links its persons (duplicates ignored). Edits to one item made offline on top of each other are sent with the `version` the previous edit returned, within one replay. An edit queued behind another change to the same item (stock movement, or an edit applied in an earlier replay) is still removed as a `version` conflict |
+| Sign-out | The sign-out button ends the session on the current device only. When unsent changes exist it asks for confirmation first, and after a successful sign-out the client clears the mutation queue. A sign-out the user did not start (for example a failed token refresh on a weak network) clears the cached household data but keeps the queue, which replays after the next sign-in ([ADR 0044](./adr/0044-offline-queue-drop-rules-and-local-sign-out.md)) |
 | Prevent double deduction | Every operation carries a client-generated UUID `client_op_id`. Server enforces a unique constraint and returns the prior result on retry |
 | Concurrent taps | Stock mutations are sent as deltas ("consume 1", "purchase 2") rather than absolute sets ("set quantity = 3"), so both apply |
 | Concurrent item edits | Check `version`. On mismatch, show "Someone just updated this item" (UI: "Có người vừa sửa món này") and reload the latest version |

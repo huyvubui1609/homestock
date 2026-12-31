@@ -11,14 +11,27 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 import {
+  clearPendingMutations,
   enqueueMutation,
   getPendingMutations,
   incrementRetryCount,
+  isItemAlreadyCreatedError,
+  PermanentMutationError,
   removeMutation,
+  shouldDropMutation,
   type QueuedMutation,
 } from '@/lib/offline-queue';
 
 type EnqueueMutationInput = Omit<QueuedMutation, 'created_at' | 'retry_count'>;
+type ItemInsert = Database['public']['Tables']['items']['Insert'];
+
+// Edits made offline on top of each other are all queued with the version the
+// client last saw. Once one applies, later edits queued with that same version
+// are sent with the version the server returned.
+type AppliedItemVersions = Map<
+  string,
+  { queuedVersion: number; serverVersion: number }
+>;
 
 export interface OfflineSyncContextValue {
   isOnline: boolean;
@@ -28,6 +41,7 @@ export interface OfflineSyncContextValue {
   failedSync: boolean;
   syncNow: () => Promise<void>;
   enqueue: (mutation: EnqueueMutationInput) => Promise<void>;
+  clearQueue: () => Promise<void>;
 }
 
 export const OfflineSyncContext = createContext<OfflineSyncContextValue | null>(
@@ -54,7 +68,21 @@ function isTransientError(error: unknown): boolean {
   );
 }
 
-async function executeMutation(mutation: QueuedMutation): Promise<void> {
+// Older builds queued these columns in item_create payloads that can still
+// sit in IndexedDB. The items INSERT grant does not cover them, so the server
+// rejects an insert that names any of them.
+const LEGACY_ITEM_KEYS = new Set(['quantity', 'created_at', 'updated_at']);
+
+function stripLegacyItemKeys(insert: ItemInsert): ItemInsert {
+  return Object.fromEntries(
+    Object.entries(insert).filter(([key]) => !LEGACY_ITEM_KEYS.has(key)),
+  ) as ItemInsert;
+}
+
+async function executeMutation(
+  mutation: QueuedMutation,
+  appliedItemVersions: AppliedItemVersions,
+): Promise<void> {
   const payload = mutation.payload;
   switch (mutation.type) {
     case 'stock_purchase': {
@@ -162,16 +190,17 @@ async function executeMutation(mutation: QueuedMutation): Promise<void> {
       return;
     }
     case 'item_create': {
-      const { insert, person_ids } = payload as {
-        insert: Database['public']['Tables']['items']['Insert'];
+      const { insert: queuedInsert, person_ids } = payload as {
+        insert: ItemInsert;
         person_ids?: string[];
       };
-      const { data, error } = await supabase
+      const insert = stripLegacyItemKeys(queuedInsert);
+      const { error } = await supabase
         .from('items')
         .insert(insert)
         .select('*')
         .single();
-      if (error) throw error;
+      if (error && !isItemAlreadyCreatedError(error)) throw error;
       if (person_ids?.length) {
         const relations = person_ids.map((personId) => ({
           item_id: insert.id as string,
@@ -180,10 +209,13 @@ async function executeMutation(mutation: QueuedMutation): Promise<void> {
         }));
         const { error: relationError } = await supabase
           .from('item_persons')
-          .insert(relations);
+          .upsert(relations, {
+            onConflict: 'item_id,person_id',
+            ignoreDuplicates: true,
+          });
         if (relationError) throw relationError;
       }
-      return data ? undefined : undefined;
+      return;
     }
     case 'item_update': {
       const { item_id, version, metadata, person_ids } = payload as {
@@ -192,18 +224,29 @@ async function executeMutation(mutation: QueuedMutation): Promise<void> {
         metadata: Database['public']['Tables']['items']['Update'];
         person_ids?: string[];
       };
+      const applied = appliedItemVersions.get(item_id);
+      const expectedVersion =
+        applied && applied.queuedVersion === version
+          ? applied.serverVersion
+          : version;
       let updateQuery = supabase
         .from('items')
         .update(metadata)
         .eq('id', item_id)
         .eq('household_id', mutation.household_id);
-      if (typeof version === 'number') {
-        updateQuery = updateQuery.eq('version', version);
+      if (typeof expectedVersion === 'number') {
+        updateQuery = updateQuery.eq('version', expectedVersion);
       }
       const { data, error } = await updateQuery.select('*');
       if (error) throw error;
       if (!data || data.length === 0) {
-        throw new Error('Someone just edited this item');
+        throw new PermanentMutationError('Someone just edited this item');
+      }
+      if (typeof version === 'number') {
+        appliedItemVersions.set(item_id, {
+          queuedVersion: version,
+          serverVersion: data[0].version,
+        });
       }
       if (person_ids !== undefined) {
         const { error: deleteError } = await supabase
@@ -262,11 +305,23 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
     setFailedSync(false);
     try {
       const mutations = await getPendingMutations();
+      const appliedItemVersions: AppliedItemVersions = new Map();
+      let droppedCount = 0;
       for (const mutation of mutations) {
+        // Without a session the request runs as anon and comes back as 42501,
+        // which would drop the mutation. Keep the queue until sign-in.
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) break;
         try {
-          await executeMutation(mutation);
+          await executeMutation(mutation, appliedItemVersions);
           await removeMutation(mutation.id);
         } catch (error) {
+          if (shouldDropMutation(error, mutation.retry_count)) {
+            console.error('Dropped rejected mutation', mutation.type, error);
+            await removeMutation(mutation.id);
+            droppedCount += 1;
+            continue;
+          }
           await incrementRetryCount(mutation.id);
           if (!isTransientError(error)) {
             console.error('Pending mutation requires attention', error);
@@ -278,7 +333,14 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
         }
       }
       await refreshPendingCount();
-      if ((await getPendingMutations()).length === 0) {
+      if (droppedCount > 0) {
+        window.dispatchEvent(
+          new CustomEvent('homestock:notice', {
+            detail: 'sync.changesDropped',
+          }),
+        );
+      }
+      if (droppedCount > 0 || (await getPendingMutations()).length === 0) {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['household_snapshot'] }),
           queryClient.invalidateQueries({ queryKey: ['inventory'] }),
@@ -324,6 +386,34 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
     };
   }, [refreshPendingCount, syncNow]);
 
+  const clearQueue = useCallback(async () => {
+    try {
+      await clearPendingMutations();
+    } catch (error) {
+      console.error('Could not clear pending mutations', error);
+    }
+    await refreshPendingCount();
+  }, [refreshPendingCount]);
+
+  useEffect(() => {
+    // Supabase also emits SIGNED_OUT when a token refresh fails or the session
+    // is revoked, so only AuthProvider.signOut may delete unsent changes.
+    // shortcut: the queue has no owner id, tag mutations with the user id if
+    // shared devices become common (ADR 0044)
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN') {
+        void syncNow();
+        return;
+      }
+      if (event !== 'SIGNED_OUT') return;
+      setFailedSync(false);
+      queryClient.clear();
+    });
+    return () => subscription.unsubscribe();
+  }, [queryClient, syncNow]);
+
   const value = useMemo(
     () => ({
       isOnline,
@@ -333,6 +423,7 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
       failedSync,
       syncNow,
       enqueue,
+      clearQueue,
     }),
     [
       isOnline,
@@ -342,6 +433,7 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
       failedSync,
       syncNow,
       enqueue,
+      clearQueue,
     ],
   );
 

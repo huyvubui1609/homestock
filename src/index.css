@@ -37,6 +37,7 @@
   --color-danger-soft: var(--color-danger-soft);
   --color-danger-text: var(--color-danger-text);
   --color-danger-border: var(--color-danger-border);
+  --color-on-danger: var(--text-on-danger);
 
   --color-info: var(--color-info);
   --color-info-soft: var(--color-info-soft);

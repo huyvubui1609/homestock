@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { LoginView } from '@/components/auth/login-view';
 import { useAuth } from '@/hooks/use-auth';
 import { useHousehold } from '@/hooks/use-household';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import { hashInviteToken } from '@/lib/invite-crypto';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -67,7 +68,9 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
         setState({
           status: 'error',
           code: 'generic',
-          message: error.message || t('household.join.errors.generic'),
+          message: t(
+            getErrorMessageKey(error, 'household.join.errors.generic'),
+          ),
         });
         return;
       }
@@ -115,10 +118,7 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
       setState({
         status: 'error',
         code: 'generic',
-        message:
-          err instanceof Error
-            ? err.message
-            : t('household.join.errors.generic'),
+        message: t(getErrorMessageKey(err, 'household.join.errors.generic')),
       });
     }
   }, [token, isAuthenticated, switchHousehold, refreshHouseholds, t]);

@@ -57,6 +57,77 @@ export function incrementQueuedMutationRetry(
   return { ...mutation, retry_count: mutation.retry_count + 1 };
 }
 
+export class PermanentMutationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PermanentMutationError';
+  }
+}
+
+export const MAX_SCHEMA_MISMATCH_ATTEMPTS = 5;
+
+function readErrorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('code' in error)) {
+    return null;
+  }
+  return typeof error.code === 'string' ? error.code : null;
+}
+
+// A permanent error removes the queued mutation, so only SQLSTATE values the
+// server raises for a final rejection count: 42501 (grant or RLS), class 22
+// (bad data), class 23 (constraint), class P0 (raised by SQL functions).
+// Everything else, including network failures, keeps the mutation queued.
+export function isPermanentMutationError(error: unknown): boolean {
+  if (error instanceof PermanentMutationError) return true;
+  const code = readErrorCode(error);
+  if (code === null) return false;
+  return (
+    code === '42501' ||
+    code.startsWith('22') ||
+    code.startsWith('23') ||
+    code.startsWith('P0')
+  );
+}
+
+// PostgREST request and schema-cache errors (PGRST1xx, PGRST2xx) and SQLSTATE
+// class 42 mean the queued payload does not match the deployed API. A deploy
+// or a schema-cache reload can clear them, so they get a few attempts first.
+function isSchemaMismatchError(error: unknown): boolean {
+  const code = readErrorCode(error);
+  if (code === null || code === '42501') return false;
+  return (
+    code.startsWith('PGRST1') ||
+    code.startsWith('PGRST2') ||
+    code.startsWith('42')
+  );
+}
+
+export function shouldDropMutation(
+  error: unknown,
+  retryCount: number,
+): boolean {
+  return (
+    isPermanentMutationError(error) ||
+    (isSchemaMismatchError(error) &&
+      retryCount + 1 >= MAX_SCHEMA_MISMATCH_ATTEMPTS)
+  );
+}
+
+// Item ids are client-generated UUIDs, so a duplicate on the item's own key
+// means an earlier attempt of the same insert already reached the server.
+export function isItemAlreadyCreatedError(error: unknown): boolean {
+  if (readErrorCode(error) !== '23505') return false;
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? error.message
+      : null;
+  return (
+    typeof message === 'string' &&
+    (message.includes('"items_pkey"') ||
+      message.includes('"items_household_id_key"'))
+  );
+}
+
 export function openOfflineDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof window === 'undefined' || !window.indexedDB) {

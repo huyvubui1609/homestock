@@ -48,9 +48,19 @@ Do not build full offline mode in v1.0 (put it on the "Deferred past v1.0" list)
 - Stock changes via Postgres functions: [0010-stock-changes-via-postgres-functions.md](./0010-stock-changes-via-postgres-functions.md)
 - PWA bundling: [0015-pwa-inject-manifest.md](./0015-pwa-inject-manifest.md)
 - Own domain requirement: [0025-own-domain-required.md](./0025-own-domain-required.md)
-- Supplemented by: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0039](./0039-persistent-browser-storage.md), [ADR 0040](./0040-ui-skill-roles-and-design-principles.md)
+- Supplemented by: [ADR 0032](./0032-household-scoped-unique-constraints.md), [ADR 0034](./0034-items-column-grants.md), [ADR 0039](./0039-persistent-browser-storage.md), [ADR 0040](./0040-ui-skill-roles-and-design-principles.md), [ADR 0044](./0044-offline-queue-drop-rules-and-local-sign-out.md)
 
 ## Implementation notes
 
 Added from [review 2026-12-30](../reviews/2026-12-30-supabase-security-review.md):
 - On iOS, a PWA installed to the Home Screen is exempt from Safari ITP's 7-day eviction rule, but WebKit can still evict `IndexedDB` under storage pressure or if the user removes the icon. Call `navigator.storage?.persist?.()` and never treat the local queue as the sole source of truth ([SEC-11](../reviews/2026-12-30-supabase-security-review.md#sec-11)).
+
+Added with the queue replay and sign-out cleanup fix:
+- Replay drops a queued mutation only on positive evidence of a final server rejection: SQLSTATE `42501`, class `22`, class `23`, class `P0`, or an item `version` conflict. It then shows a notice, reloads server data, and continues with the next mutation. Network, timeout, expired-JWT, and server-side errors keep the mutation queued and stop the replay, because a wrong "permanent" verdict deletes the user's work.
+- A mutation the deployed API cannot process (PostgREST `PGRST1xx` or `PGRST2xx`, SQLSTATE class `42` other than `42501`) is retried on 5 replay attempts and then dropped the same way. The attempts cover a client build that is briefly ahead of the database or a stale PostgREST schema cache.
+- Replay checks for a session before each mutation and stops when there is none. A request without a session reaches the server as `anon` and returns `42501`, which would otherwise drop the whole queue after a failed token refresh.
+- `item_create` has no `client_op_id` on the server. A replayed insert that fails with `23505` on the item's own key (`items_pkey` or `items_household_id_key`) is treated as already applied, and its person links are sent with duplicates ignored. A `23505` on the active-barcode index stays a rejection.
+- Edits to one item made offline on top of each other are all queued with the `version` the client last saw. Within one replay, a later edit queued with that same `version` is sent with the `version` the earlier edit returned.
+- Known limits of the `version` check on replay, all of which end in a dropped edit and the notice: an edit queued behind a stock movement on the same item (the `items` trigger raises `version` on every update, including quantity changes); an edit whose earlier sibling was applied in a previous replay; and an edit that was applied but whose response was lost. Closing them needs a server-side change (for example an idempotent edit function, or raising `version` only on metadata changes) and its own ADR.
+- The Supabase `SIGNED_OUT` event clears the TanStack Query cache and the failed-sync flag, not the mutation queue, because Supabase also emits it when a token refresh fails for good or the session is revoked. `AuthProvider.signOut` clears the queue after a successful user-initiated sign-out. The sign-out button uses the `local` scope, so it does not revoke the user's sessions on other devices ([ADR 0044](./0044-offline-queue-drop-rules-and-local-sign-out.md)).
+- Replay strips `quantity`, `created_at`, and `updated_at` from `item_create` payloads queued by older client builds. Clients have no `INSERT` privilege on those columns, so the insert would otherwise be rejected with `42501` and dropped.

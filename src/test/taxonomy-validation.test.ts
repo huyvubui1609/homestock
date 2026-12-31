@@ -47,7 +47,7 @@ describe('taxonomy validation and tree helpers', () => {
         if (!result.success) {
           const key = result.error.issues[0].message;
           expect(key).toBe('taxonomy.categories.errors.nameRequired');
-          expect(i18n.t(key)).toBe('Vui lòng nhập tên danh mục.');
+          expect(i18n.t(key)).toBe('Bạn chưa nhập tên danh mục.');
         }
       }
     });
@@ -128,7 +128,7 @@ describe('taxonomy validation and tree helpers', () => {
       if (!result.success) {
         const key = result.error.issues[0].message;
         expect(key).toBe('taxonomy.locations.errors.nameRequired');
-        expect(i18n.t(key)).toBe('Vui lòng nhập tên vị trí.');
+        expect(i18n.t(key)).toBe('Bạn chưa nhập tên vị trí.');
       }
     });
 
@@ -171,7 +171,7 @@ describe('taxonomy validation and tree helpers', () => {
       if (!result.success) {
         const key = result.error.issues[0].message;
         expect(key).toBe('taxonomy.persons.errors.nameRequired');
-        expect(i18n.t(key)).toBe('Vui lòng nhập tên người dùng.');
+        expect(i18n.t(key)).toBe('Bạn chưa nhập tên người dùng.');
       }
     });
 

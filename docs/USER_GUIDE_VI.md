@@ -18,6 +18,14 @@ flowchart TD
 
 ---
 
+## 🖼️ Tóm Tắt Nhanh (Infographic A4 Cho Cả Gia Đình)
+
+![Hướng dẫn bắt đầu Kho Nhà A4](user-journey-a4.png)
+
+*(File ảnh chất lượng cao để in ấn dán tủ lạnh hoặc gửi Zalo: [docs/user-journey-a4.png](user-journey-a4.png) hoặc tải từ [homestock-7gx.pages.dev/user-journey-a4.png](https://homestock-7gx.pages.dev/user-journey-a4.png)).*
+
+---
+
 ## 1. Cài đặt ứng dụng lên màn hình chính (Dùng như Zalo, Facebook)
 
 Bạn không cần lên App Store hay CH Play tìm kiếm, chỉ cần mở đường link trên trình duyệt và làm theo 2 bước sau:

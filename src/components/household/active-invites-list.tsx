@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useHousehold } from '@/hooks/use-household';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import type { HouseholdInvite, HouseholdRole } from '@/types/database';
@@ -59,17 +60,13 @@ export function ActiveInvitesList({
         .order('created_at', { ascending: false });
 
       if (queryError) {
-        setError(queryError.message);
+        setError(t(getErrorMessageKey(queryError, 'common.error')));
         setInvites([]);
       } else {
         setInvites(data ?? []);
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t('household.invites.errors.genericRevoke'),
-      );
+      setError(t(getErrorMessageKey(err, 'common.error')));
     } finally {
       setIsLoading(false);
     }
@@ -94,7 +91,12 @@ export function ActiveInvitesList({
 
       if (rpcError) {
         setError(
-          rpcError.message ?? t('household.invites.errors.genericRevoke'),
+          t(
+            getErrorMessageKey(
+              rpcError,
+              'household.invites.errors.genericRevoke',
+            ),
+          ),
         );
       } else {
         setConfirmRevokeInvite(null);
@@ -102,9 +104,7 @@ export function ActiveInvitesList({
       }
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : t('household.invites.errors.genericRevoke'),
+        t(getErrorMessageKey(err, 'household.invites.errors.genericRevoke')),
       );
     } finally {
       setRevokingId(null);

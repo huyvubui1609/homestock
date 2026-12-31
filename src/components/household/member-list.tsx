@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { useHousehold } from '@/hooks/use-household';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import type {
@@ -75,7 +76,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
         .order('joined_at', { ascending: true });
 
       if (membersErr) {
-        setError(membersErr.message);
+        setError(
+          t(getErrorMessageKey(membersErr, 'household.members.errors.generic')),
+        );
         setIsLoading(false);
         return;
       }
@@ -107,11 +110,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
 
       setMembers(joinedList);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t('household.members.errors.generic'),
-      );
+      setError(t(getErrorMessageKey(err, 'household.members.errors.generic')));
     } finally {
       setIsLoading(false);
     }
@@ -167,7 +166,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
       });
 
       if (rpcError) {
-        setError(rpcError.message ?? t('household.members.errors.generic'));
+        setError(
+          t(getErrorMessageKey(rpcError, 'household.members.errors.generic')),
+        );
       } else {
         setActionSuccess(
           t('household.members.updateSuccess', {
@@ -179,11 +180,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
         await refreshHouseholds();
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t('household.members.errors.generic'),
-      );
+      setError(t(getErrorMessageKey(err, 'household.members.errors.generic')));
     } finally {
       setIsUpdatingRole(false);
     }
@@ -203,7 +200,9 @@ export function MemberList({ householdId, className }: MemberListProps) {
       });
 
       if (rpcError) {
-        setError(rpcError.message ?? t('household.members.errors.generic'));
+        setError(
+          t(getErrorMessageKey(rpcError, 'household.members.errors.generic')),
+        );
       } else {
         setActionSuccess(
           isSelf
@@ -217,11 +216,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
         await refreshHouseholds();
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t('household.members.errors.generic'),
-      );
+      setError(t(getErrorMessageKey(err, 'household.members.errors.generic')));
     } finally {
       setIsRemoving(false);
     }

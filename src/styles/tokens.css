@@ -147,6 +147,7 @@
   --color-danger-soft: var(--primitive-rose-50);
   --color-danger-text: var(--primitive-rose-900);
   --color-danger-border: var(--primitive-rose-300);
+  --text-on-danger: #ffffff;
 
   /* Status: info (open lot) */
   --color-info: var(--primitive-sky-700);

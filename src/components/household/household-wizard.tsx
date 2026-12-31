@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useHousehold } from '@/hooks/use-household';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   PRESET_GROUP_TAGS,
   householdNameSchema,
@@ -102,7 +103,9 @@ export function HouseholdWizard({
     setIsSubmitting(false);
 
     if (error || !data) {
-      setGeneralError(error?.message ?? t('household.wizard.errors.generic'));
+      setGeneralError(
+        t(getErrorMessageKey(error, 'household.wizard.errors.generic')),
+      );
       return;
     }
 

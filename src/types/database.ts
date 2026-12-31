@@ -439,7 +439,7 @@ export interface Database {
           archived_at: string | null;
           created_at: string;
           updated_at: string;
-          created_by: string;
+          created_by: string | null;
         };
         Insert: {
           id?: string;
@@ -451,7 +451,6 @@ export interface Database {
           size_value?: number | null;
           size_unit?: string | null;
           unit_label: string;
-          quantity?: number;
           min_quantity?: number | null;
           restock_to?: number | null;
           track_expiry?: boolean;
@@ -459,10 +458,7 @@ export interface Database {
           barcode?: string | null;
           image_path?: string | null;
           note?: string | null;
-          version?: number;
           archived_at?: string | null;
-          created_at?: string;
-          updated_at?: string;
           created_by: string;
         };
         Update: {
@@ -521,7 +517,7 @@ export interface Database {
           total_paid: number | null;
           purchased_at: string;
           created_at: string;
-          created_by: string;
+          created_by: string | null;
         };
         Insert: {
           id?: string;
@@ -629,7 +625,7 @@ export interface Database {
           reverts_id: string | null;
           client_op_id: string;
           occurred_at: string;
-          created_by: string;
+          created_by: string | null;
           created_at: string;
         };
         Insert: never;

@@ -22,6 +22,7 @@ import {
   useRestoreLocation,
   useUpdateLocation,
 } from '@/hooks/use-taxonomy';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   locationFormSchema,
   type LocationRow,
@@ -120,11 +121,9 @@ export function LocationManager({
       }
       closeModal();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('taxonomy.locations.errors.generic');
-      setValidationError(message);
+      setValidationError(
+        t(getErrorMessageKey(err, 'taxonomy.locations.errors.generic')),
+      );
     }
   };
 

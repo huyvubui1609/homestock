@@ -25,6 +25,7 @@ import {
   useRestoreCategory,
   useUpdateCategory,
 } from '@/hooks/use-taxonomy';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   buildCategoryTree,
   categoryFormSchema,
@@ -155,11 +156,9 @@ export function CategoryManager({
       }
       setModalState(null);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('taxonomy.categories.errors.generic');
-      setValidationError(message);
+      setValidationError(
+        t(getErrorMessageKey(err, 'taxonomy.categories.errors.generic')),
+      );
     }
   };
 

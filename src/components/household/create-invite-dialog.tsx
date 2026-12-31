@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useHousehold } from '@/hooks/use-household';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   buildInviteUrl,
   generateInviteToken,
@@ -147,7 +148,12 @@ export function CreateInviteDialog({
 
       if (rpcError) {
         setError(
-          rpcError.message ?? t('household.invites.errors.genericCreate'),
+          t(
+            getErrorMessageKey(
+              rpcError,
+              'household.invites.errors.genericCreate',
+            ),
+          ),
         );
         setIsSubmitting(false);
         return;
@@ -159,9 +165,7 @@ export function CreateInviteDialog({
       onCreated?.();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : t('household.invites.errors.genericCreate'),
+        t(getErrorMessageKey(err, 'household.invites.errors.genericCreate')),
       );
       setIsSubmitting(false);
     }

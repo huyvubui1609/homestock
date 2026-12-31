@@ -23,6 +23,7 @@ import {
   useRestorePerson,
   useUpdatePerson,
 } from '@/hooks/use-taxonomy';
+import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   PERSON_KIND_I18N_KEYS,
   PERSON_KINDS,
@@ -204,11 +205,9 @@ export function PersonManager({
       }
       closeModal();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('taxonomy.persons.errors.generic');
-      setValidationError(message);
+      setValidationError(
+        t(getErrorMessageKey(err, 'taxonomy.persons.errors.generic')),
+      );
     }
   };
 
