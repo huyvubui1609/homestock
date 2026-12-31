@@ -34,6 +34,7 @@ import {
 } from '@/lib/taxonomy-validation';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import type { PersonKind } from '@/types/database';
 
 export interface PersonManagerProps {
@@ -251,11 +252,7 @@ export function PersonManager({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center py-12 text-ink-muted">
-        <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={5} />;
   }
 
   // Find linked members map

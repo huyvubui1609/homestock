@@ -12,7 +12,6 @@ import {
 import {
   FolderTree,
   Home,
-  Loader2,
   MapPin,
   UserCheck,
   UserPlus,
@@ -34,6 +33,7 @@ import { NeedsAttentionView } from '@/components/dashboard/needs-attention-view'
 import { StatisticsView } from '@/components/statistics/statistics-view';
 import { AppShell } from '@/components/shell/app-shell';
 import { EmptyState } from '@/components/shell/empty-state';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import { AuthProvider } from '@/context/auth-context';
 import { HouseholdProvider } from '@/context/household-context';
 import { UndoProvider } from '@/context/undo-context';
@@ -108,11 +108,7 @@ function HouseholdScreen() {
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center py-12 text-ink-muted">
-        <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={4} />;
   }
 
   if (!currentHouseholdId || households.length === 0) {

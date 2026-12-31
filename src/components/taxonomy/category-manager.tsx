@@ -34,6 +34,7 @@ import {
   type CategoryTreeNode,
 } from '@/lib/taxonomy-validation';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 
 export interface CategoryManagerProps {
   householdId: string;
@@ -189,11 +190,7 @@ export function CategoryManager({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center py-12 text-ink-muted">
-        <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={5} />;
   }
 
   return (

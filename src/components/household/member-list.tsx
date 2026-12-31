@@ -15,6 +15,7 @@ import { useHousehold } from '@/hooks/use-household';
 import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import type {
   HouseholdMember,
   HouseholdRole,
@@ -278,10 +279,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
       )}
 
       {isLoading ? (
-        <div className="flex min-h-24 items-center justify-center py-6 text-ink-muted">
-          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          <span className="ml-2 text-sm">{t('common.loading')}</span>
-        </div>
+        <LoadingSkeleton variant="list" rows={3} className="py-2" />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-control border border-dashed border-line bg-surface-subtle/50 py-8 text-center">
           <User className="mb-2 size-8 text-ink-muted" aria-hidden="true" />

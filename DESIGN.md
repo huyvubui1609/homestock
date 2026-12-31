@@ -17,7 +17,7 @@
   - Zero eyebrow/kicker labels above headings and zero tracked all-caps small labels.
   - Zero middle-dot-joined meta strings or arrows glued onto link text.
   - Zero `transition: all` or animated width/height/top/left properties.
-- **Typography:** Single sans family—**Be Vietnam Pro** primary (tuned for Vietnamese diacritic stacking and small-size legibility) with **Inter** and platform system sans fallbacks. Self-hosted only (no Google Fonts CDN requests). Enable `tabular-nums` for quantities, VND prices, dates, and sync counts. Body and form inputs stay strictly ≥ 16 px (`1rem`) on mobile to prevent iOS auto-zoom.
+- **Typography:** Single sans family—**Be Vietnam Pro** primary (tuned for Vietnamese diacritic stacking and small-size legibility) with **Inter** and platform system sans fallbacks. Be Vietnam Pro and Inter are bundled as local WOFF2 assets under `public/fonts/` with Vietnamese and Latin subsets (no Google Fonts CDN requests). Enable `tabular-nums` for quantities, VND prices, dates, and sync counts. Body and form inputs stay strictly ≥ 16 px (`1rem`) on mobile to prevent iOS auto-zoom.
 - **Layout Rhythm:**
   - Mobile (`< 1024 px`): single-column flow, sticky top header (`Kho Nhà` + household switcher), inline pending-sync banner directly beneath header, sticky 5-tab bottom navigation honoring safe-area insets, and floating `Add` / `Scan` actions on Needs attention and Inventory screens.
   - Desktop (`>= 1024 px`): single semantic `<nav>` shifts to a fixed-width (`240 px`) left sidebar while the main column stays capped at `1024 px` (`max-w-5xl`) with balanced horizontal gutters.
