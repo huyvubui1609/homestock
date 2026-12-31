@@ -205,6 +205,7 @@ export function ShoppingModeView({
         if (!open) onClose();
       }}
       ariaLabelledby="shopping-mode-title"
+      closeOnBackdrop={false}
       className="z-[70] flex flex-col bg-canvas"
     >
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4">

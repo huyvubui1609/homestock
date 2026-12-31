@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NativeDialog } from '@/components/native-dialog';
 
@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe('NativeDialog', () => {
-  it('uses native modal semantics and focuses the first available control', () => {
+  it('uses native modal semantics and focuses the first control, not the backdrop', async () => {
     render(
       <NativeDialog open onOpenChange={vi.fn()} ariaLabelledby="dialog-title">
         <h2 id="dialog-title">Dialog title</h2>
@@ -25,6 +25,9 @@ describe('NativeDialog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Dialog title' });
     expect(dialog).toHaveAttribute('open');
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus(),
+    );
   });
 
   it('closes through Escape and invokes the state callback', () => {
@@ -39,6 +42,23 @@ describe('NativeDialog', () => {
       screen.getByRole('dialog'),
       new Event('cancel', { bubbles: false, cancelable: true }),
     );
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('ignores a stale close event that arrives after a reopen', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <NativeDialog open onOpenChange={onOpenChange}>
+        <button type="button">Save</button>
+      </NativeDialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent(dialog, new Event('close'));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    dialog.removeAttribute('open');
+    fireEvent(dialog, new Event('close'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 

@@ -12,8 +12,11 @@ interface NativeDialogProps {
   className?: string;
   closeOnEscape?: boolean;
   closeOnBackdrop?: boolean;
-  initialFocusSelector?: string;
 }
+
+// The backdrop button is the first button in the dialog, so it must never take initial focus.
+const FIRST_CONTROL_SELECTOR =
+  'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([data-dialog-backdrop])';
 
 export function NativeDialog({
   open,
@@ -25,7 +28,6 @@ export function NativeDialog({
   className,
   closeOnEscape = true,
   closeOnBackdrop = true,
-  initialFocusSelector,
 }: NativeDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -49,12 +51,7 @@ export function NativeDialog({
       }
 
       const frame = window.requestAnimationFrame(() => {
-        const target = initialFocusSelector
-          ? dialog.querySelector<HTMLElement>(initialFocusSelector)
-          : dialog.querySelector<HTMLElement>(
-              '[data-autofocus], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])',
-            );
-        target?.focus();
+        dialog.querySelector<HTMLElement>(FIRST_CONTROL_SELECTOR)?.focus();
       });
 
       return () => {
@@ -65,11 +62,16 @@ export function NativeDialog({
     }
 
     if (dialog.open) dialog.close();
-  }, [open, initialFocusSelector]);
+  }, [open]);
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();
     if (closeOnEscape) onOpenChange(false);
+  };
+
+  // The close event is queued, so one from an earlier close can arrive after a reopen.
+  const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!event.currentTarget.open) onOpenChange(false);
   };
 
   return (
@@ -83,14 +85,15 @@ export function NativeDialog({
         className,
       )}
       onCancel={handleCancel}
-      onClose={() => onOpenChange(false)}
+      onClose={handleClose}
     >
       {closeOnBackdrop && (
         <button
           type="button"
           tabIndex={-1}
+          data-dialog-backdrop=""
           aria-label={t('common.dismiss')}
-          className="fixed inset-0 cursor-default"
+          className="fixed inset-0 -z-10 cursor-default"
           onClick={() => onOpenChange(false)}
         />
       )}

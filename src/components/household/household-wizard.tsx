@@ -121,6 +121,7 @@ export function HouseholdWizard({
         if (!open) onClose?.();
       }}
       ariaLabelledby="household-wizard-title"
+      closeOnBackdrop={false}
       className={cn('z-50 flex items-center justify-center p-4', className)}
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7">

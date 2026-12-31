@@ -320,7 +320,7 @@ export function LocationManager({
           }}
           ariaLabelledby="location-modal-title"
           closeOnEscape={!isMutating}
-          closeOnBackdrop={!isMutating}
+          closeOnBackdrop={false}
           className="z-50 flex items-center justify-center p-4"
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
@@ -411,7 +411,7 @@ export function LocationManager({
           role="alertdialog"
           ariaLabelledby="location-archive-title"
           closeOnEscape={!isMutating}
-          closeOnBackdrop={!isMutating}
+          closeOnBackdrop={false}
           className="z-50 flex items-center justify-center p-4"
         >
           <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
