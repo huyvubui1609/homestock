@@ -1,4 +1,4 @@
-import { CloudOff, Loader2, RotateCw } from 'lucide-react';
+import { CloudOff, CloudUpload, RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useOfflineSync } from '@/hooks/use-offline-sync';
 
@@ -23,10 +23,7 @@ export function SyncStatusBar() {
         className="border-b border-info-border bg-info-soft px-4 py-2 text-sm text-info-text"
       >
         <div className="mx-auto flex max-w-5xl items-center gap-2 lg:px-4">
-          <Loader2
-            className="size-4 shrink-0 animate-spin"
-            aria-hidden="true"
-          />
+          <CloudUpload className="size-4 shrink-0" aria-hidden="true" />
           <span className="tabular-nums">
             {t('sync.status.syncing', { count: pendingCount })}
           </span>

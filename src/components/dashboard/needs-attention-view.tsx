@@ -20,6 +20,7 @@ import {
 import { useStockConsume } from '@/hooks/use-stock-mutations';
 import { useHouseholdSnapshot } from '@/hooks/use-household-snapshot';
 import { ItemDetailDialog } from '@/components/inventory/item-detail-dialog';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 
 export function NeedsAttentionView() {
   const { t } = useTranslation();
@@ -40,11 +41,7 @@ export function NeedsAttentionView() {
   }, [t]);
 
   if (attention.isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center text-ink-muted">
-        {t('common.loading')}
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={4} />;
   }
 
   if (attention.error) {

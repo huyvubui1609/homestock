@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Loader2, Plus, ShoppingCart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shell/empty-state';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import { ShoppingItemRow } from '@/components/shopping/shopping-item-row';
 import { ShoppingModeView } from '@/components/shopping/shopping-mode-view';
 import { useHousehold } from '@/hooks/use-household';
@@ -77,14 +78,7 @@ export function ShoppingView() {
   }
 
   if (isLoading && items.length === 0) {
-    return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Loader2
-          className="size-6 animate-spin text-accent"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={5} />;
   }
 
   if (error) {

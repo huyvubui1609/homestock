@@ -137,6 +137,7 @@ Detailed rationale, considered options, and consequences live in the [ADR index]
 | D-083 | Mandatory codebase intelligence via CodeGraph (`.codegraph/`) for symbol-level navigation and Graphify (`graphify-out/`) for macro-architecture. Blind file reads and unstructured grep prohibited; grep restricted to raw string literals, i18n keys, and non-code assets. | Maximize token efficiency and accuracy across agent interactions | [AGENTS.md](../AGENTS.md) | Accepted |
 | D-084 | Drop permanent mutation errors (SQLSTATE 23xxx, 42xxx, 22xxx) from offline queue without separate dead-letter queue; retain transient/network errors for automatic replay. | Prevent poison-pill mutations from blocking offline queue | [ADR 0044](./adr/0044-offline-poison-pill-handling.md) | Accepted |
 | D-085 | User sign-out uses Supabase Auth `scope: 'local'` and clears offline queue only after local logout succeeds; background token expiry retains offline queue. | Guard offline mutations from unexpected token expiration data loss | [ADR 0044](./adr/0044-offline-poison-pill-handling.md) | Accepted |
+| D-086 | Self-host Be Vietnam Pro and Inter as local WOFF2 assets and use layout-matched skeleton states for uncached page/list loads; retain spinners only in submitting action controls. | Close the documented 2027 typography and perceived-loading gaps without third-party font requests or cache regressions | [ADR 0045](./adr/0045-self-hosted-typography-and-layout-skeletons.md) | Accepted |
 
 ## Actions the user must take
 

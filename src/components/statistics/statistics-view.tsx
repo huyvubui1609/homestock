@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   BarChart3,
-  Loader2,
   ReceiptText,
   Store,
   Tags,
@@ -18,6 +17,7 @@ import {
   formatVnd,
 } from '@/lib/statistics';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 
 type StatisticsRange = 3 | 6 | 12;
 
@@ -32,14 +32,7 @@ export function StatisticsView() {
   const statistics = useStatistics(currentHouseholdId, monthsBack);
 
   if (householdLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Loader2
-          className="size-6 animate-spin text-accent"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <LoadingSkeleton variant="statistics" />;
   }
 
   if (!currentHouseholdId || households.length === 0) {
@@ -59,14 +52,7 @@ export function StatisticsView() {
   }
 
   if (statistics.isLoading && !statistics.data) {
-    return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Loader2
-          className="size-6 animate-spin text-accent"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <LoadingSkeleton variant="statistics" />;
   }
 
   if (statistics.error) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import { useNotifications } from '@/hooks/use-notifications';
 import { getErrorMessageKey } from '@/lib/error-messages';
 
@@ -133,9 +134,7 @@ export function NotificationSettingsDialog({
           </section>
 
           {notifications.isLoadingPrefs ? (
-            <div className="flex min-h-24 items-center justify-center text-ink-muted">
-              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-            </div>
+            <LoadingSkeleton variant="list" rows={3} />
           ) : (
             <div className="space-y-3">
               <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-2">
