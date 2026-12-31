@@ -71,20 +71,18 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
     null,
   );
-  const [isStandalone, setIsStandalone] = useState(false);
-
-  useEffect(() => {
-    setIsStandalone(
-      isStandalonePwa(
+  const [showIosInstallGuide] = useState(
+    () =>
+      isIosDevice(window.navigator.userAgent) &&
+      !isStandalonePwa(
         window.navigator,
         typeof window.matchMedia === 'function'
           ? window.matchMedia.bind(window)
           : undefined,
       ),
-    );
+  );
 
-    if (isIosDevice(window.navigator.userAgent)) return;
-
+  useEffect(() => {
     const handleInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
@@ -237,7 +235,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
           <p className="mt-1 text-sm text-ink-secondary">{t('auth.tagline')}</p>
         </div>
 
-        {!isStandalone && isIosDevice(window.navigator.userAgent) ? (
+        {showIosInstallGuide ? (
           <div
             role="note"
             className="mb-5 rounded-control border border-accent/30 bg-accent-soft p-3 text-sm leading-relaxed text-accent-text"

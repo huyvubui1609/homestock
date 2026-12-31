@@ -1,13 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  getGoogleOAuthRedirectUrl,
-  isIosDevice,
-  isStandalonePwa,
-} from '@/lib/pwa';
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+import { describe, expect, it, vi } from 'vitest';
+import { isIosDevice, isStandalonePwa } from '@/lib/pwa';
 
 describe('PWA detection', () => {
   it('detects iOS devices', () => {
@@ -24,9 +16,12 @@ describe('PWA detection', () => {
     expect(isStandalonePwa(navigatorValue, matchMediaValue)).toBe(true);
   });
 
-  it('adds an explicit Google OAuth callback marker', () => {
-    expect(getGoogleOAuthRedirectUrl('https://staging.homestock.app')).toBe(
-      'https://staging.homestock.app/?oauth_callback=google',
-    );
+  it('detects the iOS standalone flag and reports a browser tab as not installed', () => {
+    const matchMediaValue = vi.fn(() => ({ matches: false }) as MediaQueryList);
+
+    expect(
+      isStandalonePwa({ standalone: true } as unknown as Navigator, matchMediaValue),
+    ).toBe(true);
+    expect(isStandalonePwa({} as Navigator, matchMediaValue)).toBe(false);
   });
 });
