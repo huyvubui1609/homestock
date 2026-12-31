@@ -15,9 +15,10 @@ test('exposes install metadata and safe-area viewport coverage', async ({
 }) => {
   await page.goto('/');
 
-  await expect(
-    page.locator('meta[name="viewport"]'),
-  ).toHaveAttribute('content', /viewport-fit=cover/);
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    /viewport-fit=cover/,
+  );
 
   const manifestLink = page.locator('link[rel="manifest"]');
   await expect(manifestLink).toHaveCount(1);
