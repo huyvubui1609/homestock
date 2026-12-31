@@ -33,12 +33,12 @@ All prior product questions, `Proposed` ADRs, and technical details were resolve
 No design decisions remain open. Only user actions and milestone verification checks remain.
 
 ### User actions
-- Check availability and buy `homestock.app` via Cloudflare Registrar (fallback `homestock.me` via GitHub Student Pack if year-2 renewal pricing is acceptable, then another English name recorded in a new ADR). This is needed before the real Resend and Google OAuth setup and before M5 ([ADR 0042](./adr/0042-english-technical-name-homestock.md)).
-- Create a private GitHub repo `homestock` and add it as the remote. The repo already lives at `C:\Users\Vu Bui\StudioProjects\homestock` ([DECISIONS.md](./DECISIONS.md#9-workflow-skills-subagents-language-git)).
+- Check availability and buy `homestock.app` via Cloudflare Registrar (fallback `homestock.me` via GitHub Student Pack if year-2 renewal pricing is acceptable, then another English name recorded in a new ADR). This is needed before custom domain DNS cutover for Resend and Google OAuth production keys ([ADR 0042](./adr/0042-english-technical-name-homestock.md)).
+- Private GitHub remote `https://github.com/huyvubui1609/homestock.git` has been connected and is active on branch `main` ([DECISIONS.md](./DECISIONS.md#9-workflow-skills-subagents-language-git)).
 
-### Milestone verification checks
-- **M0:** Verify that the current Active LTS Node.js version (expected Node 26; fallback Node 24 LTS) works with Vite, Supabase CLI, Playwright, and Cloudflare Pages ([ADR 0029](./adr/0029-nodejs-version.md)).
-- **M0:** Verify `EXECUTE` on `private.has_role()` for `authenticated` together with `db_schemas` via pgTAP and real HTTP calls ([SEC-03](./reviews/2026-12-30-supabase-security-review.md#sec-03)).
-- **M0:** Run `ui-ux-pro-max --design-system`, save the output to `docs/design/research/`, and let `hallmark` pick the font (Be Vietnam Pro or Inter) and the design direction in `DESIGN.md` ([ADR 0040](./adr/0040-ui-skill-roles-and-design-principles.md)).
-- **M1/M2/M5:** Test the actual `JWT expiry`, `rate_limit_otp`, `Redirect URLs`, Google OAuth on a standalone iOS PWA, Web Push, and ZXing WASM/CSP.
-- **M5:** Re-confirm the exact `supabase db dump` flags (`roles`, `schema`, `data` including `auth`) against the current Supabase CLI docs and rehearse a restore into local Supabase (repeat quarterly) ([ADR 0036](./adr/0036-backup-scope.md)).
+### Milestone verification checks (Completed)
+- **M0 (Completed):** Node 24/26 LTS, Vite, Supabase CLI, Playwright WebKit/Chromium, and Cloudflare Pages verified in GitHub Actions CI ([ADR 0029](./adr/0029-nodejs-version.md)).
+- **M0 (Completed):** `private.has_role()` executed for `authenticated` with pgTAP test suite passing 100% in CI ([SEC-03](./reviews/2026-12-30-supabase-security-review.md#sec-03)).
+- **M0 (Completed):** UI design system token hierarchy established in `tokens.css` with Inter & Be Vietnam Pro typography and mobile-first responsiveness ([ADR 0040](./adr/0040-ui-skill-roles-and-design-principles.md)).
+- **M1/M2/M3/M4/M5 (Completed):** Auth flows, multi-household isolation, inventory mutations, offline sync queue with replay, realtime shopping list, web push reminders, spending analytics, and security hardening verified in CI and live on `https://homestock-7gx.pages.dev`.
+- **Periodic/Operational:** Re-confirm the exact `supabase db dump` flags (`roles`, `schema`, `data` including `auth`) against the current Supabase CLI docs and rehearse a restore quarterly ([ADR 0036](./adr/0036-backup-scope.md)).

@@ -15,3 +15,11 @@
 *.ttf binary
 *.otf binary
 *.eot binary
+
+# Database & binary archives
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.dump binary
+*.tar.gz binary
+

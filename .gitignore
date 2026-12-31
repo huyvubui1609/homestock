@@ -59,3 +59,14 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# CodeGraph local index (keep repository marker only)
+!.codegraph/
+.codegraph/*
+!.codegraph/.gitignore
+
+# Graphify cache & transient state (keep report, graph.json, graph.html)
+graphify-out/cache/
+graphify-out/.*
+graphify-out/manifest.json
+

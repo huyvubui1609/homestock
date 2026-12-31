@@ -5,7 +5,7 @@
 
 ## Status
 
-Active development — v1.0.0 Ready. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` (local only, no remote yet). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). All milestones **M0 (Foundation)**, **M1 (Accounts and households)**, **M2 (Inventory)**, **M3 (Shopping)**, **M4 (Reminders and statistics)**, and **M5 (Hardening)** are fully implemented and verified locally. Ready for family rollout upon remote push and CI deployment.
+Active development — v1.0.0 Ready & Deployed. Repo path: `C:\Users\Vu Bui\StudioProjects\homestock` on remote `https://github.com/huyvubui1609/homestock.git`. Deployed live on Cloudflare Pages (`https://homestock-7gx.pages.dev`). All product and technical decisions are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md). All milestones **M0 (Foundation)**, **M1 (Accounts and households)**, **M2 (Inventory)**, **M3 (Shopping)**, **M4 (Reminders and statistics)**, and **M5 (Hardening)** are fully implemented, verified in CI, and deployed to staging. Codebase is indexed by **CodeGraph** (`.codegraph/`) and mapped by **Graphify** (`graphify-out/`).
 
 ## Sources of Truth & Reading Order
 
@@ -34,6 +34,16 @@ Whenever a decision is added or superseded, update [`docs/DECISIONS.md`](docs/DE
 
 ## Workflow Rules
 
+- **Mandatory Codebase Intelligence (CodeGraph & Graphify first):**
+  - **Zero blind grep & zero mass file reads:** Never perform blind directory scans, mass `read_file` loops, or unstructured shell greps to explore code or find symbols.
+  - **Symbol-level navigation $\rightarrow$ CodeGraph:** Always use the `codegraph_explore` MCP tool or shell `codegraph explore "<symbol>"` for locating functions, types, interfaces, routes, callers, or callees. CodeGraph retrieves verbatim source lines and exact dynamic-dispatch call paths in a single turn without wasting context tokens.
+  - **Macro-architecture & dependencies $\rightarrow$ Graphify:** Always use `graphify query "<question>"`, `graphify path "<source>" "<target>"`, or review [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) to understand cross-module interactions, cluster boundaries, and god nodes.
+  - **Strict Grep restrictions (exceptions only):** Use grep ONLY when strictly necessary for:
+    1. Exact string literal or i18n translation key lookups (e.g. searching `"settings.offline_queue.title"` or `"inventory.empty"`).
+    2. Non-code text or configuration files not indexed by AST (e.g. Markdown documentation, JSON configs, CSS utility classes, SQL migrations).
+    3. Verifying exact regex patterns or syntax compliance across files after refactoring.
+    *Never use grep as a lazy substitute for symbol navigation or architectural discovery.*
+  - **Snapshot synchronization:** Run `codegraph sync .` and `graphify update .` when completing major feature phases to keep intelligence indexes locked to HEAD.
 - **Read before writing:** Inspect the task, relevant docs, and every file your change touches. List affected callers, tests, fixtures, config, and exports, plus any risk of data loss or exposure.
 - **Smallest complete change (YAGNI):** Skip unrequested features, options, wrappers, and "for later" code. Reuse existing helpers, components, platform APIs, and installed dependencies before adding new code or packages.
 - **Hit every affected surface:** When changing a rule, field, or action, update all affected entry points, shared logic, reverse states (undo, archive/restore, dismiss), translations, and docs.
@@ -54,6 +64,10 @@ If a skill is unavailable in your environment, say so in your reply and follow t
 - **`supabase`**: Load before any Supabase task (Database, Auth, Storage, Realtime, Edge Functions, `pg_cron`, CLI/MCP, schema changes, or debugging errors). Check current docs and changelog first, and run `supabase db advisors` before committing migrations.
 - **`supabase-postgres-best-practices`**: Load before writing or changing anything in Postgres (migrations, tables, columns, indexes, RLS policies and tests, triggers, functions, `pg_cron`, slow queries, or locking).
 - **`supabase-security-audit`**: Run before merging changes touching database trust boundaries (RLS policies, grants, `SECURITY DEFINER` functions, views, Storage buckets/policies, multi-household DB isolation, migrations, and `anon` vs `service_role` key separation). Pair with `security-audit` for app and HTTP boundaries.
+
+### Codebase Intelligence & Graph Navigation
+- **`codegraph`**: Primary tool for all symbol exploration, call hierarchy checks, caller/callee tracing, and type definitions (`codegraph_explore` MCP or `codegraph explore "<symbol>"`).
+- **`graphify`**: Primary tool for architectural questions, cross-file data flows, impact analysis, and dependency paths (`graphify query "<question>"`, `graphify path "<Source>" "<Target>"`). Consult `graphify-out/GRAPH_REPORT.md` before refactoring core modules.
 
 ### Quality and Security
 - **`ponytail`**: Apply to all coding work (writing, fixing, refactoring, reviewing, or choosing dependencies). Make the smallest complete change and tag deliberate tradeoffs with `// shortcut: <limit>, <when to upgrade>`.
@@ -163,7 +177,7 @@ Strictly cloud-only (see [ADR 0043](docs/adr/0043-cloud-only-development-and-ver
 
 ## Git Conventions
 
-- **No remote yet:** Do not run `git push`, configure remotes, or open PRs unless asked.
+- **Remote repository:** `https://github.com/huyvubui1609/homestock.git` (pushed via non-interactive `$env:GITHUB_TOKEN` protocol).
 - **Branching:** Trunk-based on `main`. Isolate risky experiments in short-lived `spike/<topic>` branches; delete dead ends.
 - **Commits:** Small, focused commits using Conventional Commits (e.g., `docs: add architecture baseline`, `feat(stock): ...`, `fix(rls): ...`).
 - **Releases:** Clean SemVer annotated tags (`v0.1.0`, `v1.0.0`).
