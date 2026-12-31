@@ -72,13 +72,17 @@ describe('NativeDialog', () => {
 
   it('closes when the backdrop is clicked', () => {
     const onOpenChange = vi.fn();
-    render(
+    const view = render(
       <NativeDialog open onOpenChange={onOpenChange}>
         <div>Dialog content</div>
       </NativeDialog>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    const backdrop = view.container.querySelector<HTMLButtonElement>(
+      'dialog > button[tabindex="-1"]',
+    );
+    expect(backdrop).not.toBeNull();
+    fireEvent.click(backdrop!);
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
