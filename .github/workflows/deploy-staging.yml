@@ -47,4 +47,9 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Push database migrations
         if: steps.check-creds.outputs.configured == 'true'
-        run: supabase db push --yes
+        run: |
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
+          else
+            supabase db push --remote --yes
+          fi
