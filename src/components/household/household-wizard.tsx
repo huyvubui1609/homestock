@@ -20,6 +20,7 @@ import {
   type PresetGroupTag,
 } from '@/lib/household-validation';
 import { cn } from '@/lib/utils';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface HouseholdWizardProps {
   isOpen: boolean;
@@ -114,14 +115,13 @@ export function HouseholdWizard({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="household-wizard-title"
-      className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs',
-        className,
-      )}
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose?.();
+      }}
+      ariaLabelledby="household-wizard-title"
+      className={cn('z-50 flex items-center justify-center p-4', className)}
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7">
         {/* Header */}
@@ -311,6 +311,6 @@ export function HouseholdWizard({
           </div>
         </form>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

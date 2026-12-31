@@ -7,6 +7,7 @@ import {
   type BarcodeScanner,
 } from '@/lib/barcode-scanner';
 import { findExistingBarcodeItem } from '@/lib/barcode-validation';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface BarcodeScannerDialogProps {
   isOpen: boolean;
@@ -138,21 +139,17 @@ export function BarcodeScannerDialog({
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="barcode-scanner-title"
-      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
-    >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-950/70"
-        onClick={() => {
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
           stopCamera();
           onClose();
-        }}
-      />
+        }
+      }}
+      ariaLabelledby="barcode-scanner-title"
+      className="z-[60] flex items-end justify-center sm:items-center"
+    >
       <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-card bg-surface sm:rounded-card">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2 id="barcode-scanner-title" className="text-lg font-bold text-ink">
@@ -272,6 +269,6 @@ export function BarcodeScannerDialog({
           </div>
         )}
       </div>
-    </div>
+    </NativeDialog>
   );
 }

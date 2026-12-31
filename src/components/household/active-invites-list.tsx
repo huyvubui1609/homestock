@@ -14,6 +14,7 @@ import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import type { HouseholdInvite, HouseholdRole } from '@/types/database';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface ActiveInvitesListProps {
   householdId?: string;
@@ -245,18 +246,15 @@ export function ActiveInvitesList({
 
       {/* Revoke confirmation modal */}
       {confirmRevokeInvite && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="revoke-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirmRevokeInvite(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="revoke-dialog-title"
+          className="z-50 flex items-center justify-center p-4"
         >
-          <div
-            className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-            onClick={() => setConfirmRevokeInvite(null)}
-            aria-hidden="true"
-          />
-
           <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
             <h3
               id="revoke-dialog-title"
@@ -297,7 +295,7 @@ export function ActiveInvitesList({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );

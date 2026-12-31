@@ -19,6 +19,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import type { HouseholdRole, InviteRole } from '@/types/database';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface CreateInviteDialogProps {
   isOpen: boolean;
@@ -172,25 +173,16 @@ export function CreateInviteDialog({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-invite-title"
-      className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center p-4',
-        className,
-      )}
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose();
+      }}
+      ariaLabelledby="create-invite-title"
+      closeOnEscape={!isSubmitting}
+      closeOnBackdrop={!isSubmitting}
+      className={cn('z-50 flex items-center justify-center p-4', className)}
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs transition-opacity"
-        onClick={() => {
-          if (!isSubmitting) onClose();
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Dialog container */}
       <div className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-card border border-line bg-surface shadow-fab">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -445,6 +437,6 @@ export function CreateInviteDialog({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

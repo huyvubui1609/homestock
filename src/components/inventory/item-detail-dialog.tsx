@@ -32,6 +32,7 @@ import { getLotStatuses } from '@/lib/inventory-validation';
 import { cn } from '@/lib/utils';
 import { ImagePicker } from '@/components/inventory/image-picker';
 import { useUpdateItem } from '@/hooks/use-item-mutations';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface ItemDetailDialogProps {
   isOpen: boolean;
@@ -165,18 +166,14 @@ export function ItemDetailDialog({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="item-detail-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      ariaLabelledby="item-detail-title"
+      className="z-50 flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={onClose}
-      />
       <div className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:max-w-2xl sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <div className="min-w-0">
@@ -526,18 +523,14 @@ export function ItemDetailDialog({
       </div>
 
       {lotAction && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lot-action-title"
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setLotAction(null);
+          }}
+          ariaLabelledby="lot-action-title"
+          className="z-[60] flex items-center justify-center p-4"
         >
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-neutral-900/40"
-            onClick={() => setLotAction(null)}
-          />
           <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <h3 id="lot-action-title" className="text-base font-bold text-ink">
               {lotAction.type === 'discard'
@@ -614,22 +607,20 @@ export function ItemDetailDialog({
               </div>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
 
       {showArchiveConfirm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="archive-confirm-title"
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setShowArchiveConfirm(false);
+          }}
+          ariaLabelledby="archive-confirm-title"
+          closeOnEscape={!archiveMutation.isPending}
+          closeOnBackdrop={!archiveMutation.isPending}
+          className="z-[60] flex items-center justify-center p-4"
         >
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-neutral-900/40"
-            onClick={() => setShowArchiveConfirm(false)}
-          />
           <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <div className="flex items-start gap-3">
               <AlertCircle
@@ -673,8 +664,8 @@ export function ItemDetailDialog({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
-    </div>
+    </NativeDialog>
   );
 }

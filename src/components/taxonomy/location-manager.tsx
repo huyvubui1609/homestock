@@ -23,6 +23,7 @@ import {
   useUpdateLocation,
 } from '@/hooks/use-taxonomy';
 import { getErrorMessageKey } from '@/lib/error-messages';
+import { NativeDialog } from '@/components/native-dialog';
 import {
   locationFormSchema,
   type LocationRow,
@@ -315,14 +316,22 @@ export function LocationManager({
 
       {/* Add / Edit Location Dialog */}
       {(isCreateOpen || editingLocation) && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) closeModal();
+          }}
+          ariaLabelledby="location-modal-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={!isMutating}
+          className="z-50 flex items-center justify-center p-4"
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-ink">
+              <h3
+                id="location-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {editingLocation
                   ? t('taxonomy.locations.editTitle')
                   : t('taxonomy.locations.addTitle')}
@@ -392,15 +401,21 @@ export function LocationManager({
               </div>
             </form>
           </div>
-        </div>
+        </NativeDialog>
       )}
 
       {/* Archive Confirmation Dialog */}
       {archiveTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) setArchiveTarget(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="location-archive-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={!isMutating}
+          className="z-50 flex items-center justify-center p-4"
         >
           <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
@@ -408,7 +423,10 @@ export function LocationManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-ink">
+                <h3
+                  id="location-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.locations.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">
@@ -441,7 +459,7 @@ export function LocationManager({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );

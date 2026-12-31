@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bell, BellOff, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNotifications } from '@/hooks/use-notifications';
 import { getErrorMessageKey } from '@/lib/error-messages';
+import { NativeDialog } from '@/components/native-dialog';
 
 interface NotificationSettingsDialogProps {
   isOpen: boolean;
@@ -18,15 +19,6 @@ export function NotificationSettingsDialog({
   const { t } = useTranslation();
   const notifications = useNotifications(householdId);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -50,18 +42,14 @@ export function NotificationSettingsDialog({
         : t('notifications.status.default');
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="notification-settings-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      ariaLabelledby="notification-settings-title"
+      className="z-50 flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={onClose}
-      />
       <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface sm:max-w-md sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2
@@ -220,6 +208,6 @@ export function NotificationSettingsDialog({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

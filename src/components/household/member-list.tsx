@@ -20,6 +20,7 @@ import type {
   HouseholdRole,
   InviteRole,
 } from '@/types/database';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface MemberListProps {
   householdId?: string;
@@ -382,18 +383,16 @@ export function MemberList({ householdId, className }: MemberListProps) {
 
       {/* Role Update Modal */}
       {roleModalMember && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="change-role-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isUpdatingRole) setRoleModalMember(null);
+          }}
+          ariaLabelledby="change-role-title"
+          closeOnEscape={!isUpdatingRole}
+          closeOnBackdrop={!isUpdatingRole}
+          className="z-50 flex items-center justify-center p-4"
         >
-          <div
-            className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-            onClick={() => !isUpdatingRole && setRoleModalMember(null)}
-            aria-hidden="true"
-          />
-
           <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
             <h3
               id="change-role-title"
@@ -469,23 +468,22 @@ export function MemberList({ householdId, className }: MemberListProps) {
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
 
       {/* Remove Member / Leave Household Modal */}
       {removeModalMember && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="remove-member-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isRemoving) setRemoveModalMember(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="remove-member-title"
+          closeOnEscape={!isRemoving}
+          closeOnBackdrop={!isRemoving}
+          className="z-50 flex items-center justify-center p-4"
         >
-          <div
-            className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-            onClick={() => !isRemoving && setRemoveModalMember(null)}
-            aria-hidden="true"
-          />
-
           <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
             <h3
               id="remove-member-title"
@@ -539,7 +537,7 @@ export function MemberList({ householdId, className }: MemberListProps) {
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );
