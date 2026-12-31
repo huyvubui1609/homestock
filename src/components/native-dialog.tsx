@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 
 interface NativeDialogProps {
   open: boolean;
@@ -94,6 +94,9 @@ export function NativeDialog({
       )}
       onCancel={handleCancel}
       onClose={() => onOpenChange(false)}
+      // Native dialog cancellation provides the keyboard equivalent; the pointer
+      // handler closes only when the backdrop itself receives the click.
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
       onClick={handleBackdropClick}
     >
       {children}

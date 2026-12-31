@@ -41,7 +41,10 @@ describe('NativeDialog', () => {
       </NativeDialog>,
     );
 
-    fireEvent.cancel(screen.getByRole('dialog'));
+    fireEvent(
+      screen.getByRole('dialog'),
+      new Event('cancel', { bubbles: false, cancelable: true }),
+    );
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -59,7 +62,10 @@ describe('NativeDialog', () => {
     );
 
     const dialog = screen.getByRole('dialog');
-    fireEvent.cancel(dialog);
+    fireEvent(
+      dialog,
+      new Event('cancel', { bubbles: false, cancelable: true }),
+    );
     fireEvent.click(dialog);
     expect(onOpenChange).not.toHaveBeenCalled();
   });
