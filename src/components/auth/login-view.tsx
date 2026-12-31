@@ -126,9 +126,7 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
     if (error) {
       dispatch({
         type: 'SET_ERROR',
-        error: t(
-          getErrorMessageKey(error, 'auth.errors.otpExpiredOrInvalid'),
-        ),
+        error: t(getErrorMessageKey(error, 'auth.errors.otpExpiredOrInvalid')),
       });
       return;
     }
