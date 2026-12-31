@@ -118,6 +118,45 @@ jobs:
         run: pnpm exec playwright install-deps chromium webkit
       - run: pnpm run test:e2e
 
+  lighthouse-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Run Lighthouse PWA gate
+        run: pnpm dlx @lhci/cli@0.15.1 autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-pwa-report
+          path: .lighthouseci
+          retention-days: 7
+
+  browserstack-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report real-device verification availability
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -n "$BROWSERSTACK_USERNAME" ] && [ -n "$BROWSERSTACK_ACCESS_KEY" ] && [ -n "$APP_URL" ]; then
+            echo "::notice title=BrowserStack configured::BrowserStack credentials and APP_URL are configured, but this workflow does not yet launch a real-device runner."
+          else
+            echo "::notice title=BrowserStack blocked::BrowserStack real-device verification is not run: BROWSERSTACK_USERNAME, BROWSERSTACK_ACCESS_KEY, and APP_URL must be configured."
+          fi
+
   database-tests:
     needs: changes
     if: needs.changes.outputs.supabase == 'true'
@@ -128,8 +167,7 @@ jobs:
           persist-credentials: false
       - uses: supabase/setup-cli@v1
         with:
-          # shortcut: unpinned latest CLI; pin a specific version once supabase/ lands (ADR 0043)
-          version: latest
+          version: 3.8.0
       - run: supabase start
       - run: supabase test db
       - if: always()

@@ -9,6 +9,10 @@ import {
 import type { Session, User } from '@supabase/supabase-js';
 import { useOfflineSync } from '@/hooks/use-offline-sync';
 import { supabase } from '@/lib/supabase';
+import {
+  getGoogleOAuthRedirectUrl,
+  verifyIosPwaOAuthCallback,
+} from '@/lib/pwa';
 import type { Profile } from '@/types/database';
 
 export interface AuthContextValue {
@@ -68,6 +72,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     let isMounted = true;
+    void verifyIosPwaOAuthCallback(window);
 
     // Initial session retrieval
     supabase.auth
@@ -151,7 +156,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         provider: 'google',
         options: {
           redirectTo:
-            typeof window !== 'undefined' ? window.location.origin : undefined,
+            typeof window !== 'undefined'
+              ? getGoogleOAuthRedirectUrl(window.location.origin)
+              : undefined,
         },
       });
       return { error };

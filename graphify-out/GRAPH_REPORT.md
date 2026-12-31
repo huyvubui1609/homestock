@@ -1,36 +1,36 @@
-# Graph Report - homestock  (2026-12-31)
+# Graph Report - t3-9c9bb905-22b92016116038c0  (2027-01-01)
 
 ## Corpus Check
-- 191 files · ~132,637 words
+- 194 files · ~133,416 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 10, .toml 1)
+- Unclassified: 13 file(s) not represented in the graph (top: (none) 11, .example 1, .toml 1)
 
 ## Summary
-- 1623 nodes · 3011 edges · 99 communities (97 shown, 2 thin omitted)
+- 1647 nodes · 3056 edges · 107 communities (103 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `04226801`
+- Built from commit: `46c94031`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - adr/README.md
 - offline-sync-context.tsx
-- with
-- item-detail-dialog.tsx
+- jobs
+- use-household-snapshot.ts
 - App.tsx
 - env
 - package.json
-- household-wizard.tsx
+- eslint.config.js
 - Product Specification: Household Inventory App
 - getErrorMessageKey
 - use-shopping-mutations.ts
 - steps
-- cn
-- use-stock-mutations.ts
-- steps
+- InventoryView
+- item-detail-dialog.tsx
+- env
 - Must fix
 - category-manager.tsx
 - compilerOptions
@@ -39,21 +39,22 @@
 - with
 - devDependencies
 - react
-- shopping-view.tsx
+- cn
 - person-manager.tsx
 - database.ts
 - compilerOptions
-- invite-crypto.ts
+- create-invite-dialog.tsx
 - Kho Nhà Project Decision Log
 - use-taxonomy.ts
 - compilerOptions
 - barcode-scanner.ts
-- needs-attention-view.tsx
+- with
 - Kho Nhà
 - AGENTS.md — Kho Nhà
 - 📱 Cẩm Nang Sử Dụng "Kho Nhà" (Dành Cho Cả Gia Đình)
 - steps
 - main.tsx
+- ci.yml
 - 2. Component State Matrices
 - 0012. Authentication with 6-digit email OTP and Google via Resend SMTP
 - 0040. Roles of the 5 UI skills and v1.0 design principles
@@ -97,7 +98,7 @@
 - 3. Main data flows
 - BrowserStack Real-Device Smoke Test Protocol & Results
 - scripts
-- use-needs-attention.ts
+- run
 - NNNN. Short title of the decision
 - 0007. Copy template sets into each household instead of sharing them
 - 0008. Count stock quantities as integer packages
@@ -108,13 +109,20 @@
 - 0034. Protect sensitive `items` columns with column-level GRANTs
 - 0035. Detailed rules for stock, shopping, snapshot, and notifications
 - 0038. v1.0 scope cuts (`avatar_path` and multi-currency)
+- changes
 - Cloudflare Pages Deployment Guide
-- image-picker.tsx
+- member-list.tsx
 - Product Context: Kho Nhà
+- env
 - 2. Still open
-- vitest
+- @testing-library/react
 - tsconfig.json
+- @playwright/test
 - vite-env.d.ts
+- steps
+- steps
+- CategoryRow
+- engines
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 44 edges
@@ -123,59 +131,59 @@
 4. `lucide-react` - 33 edges
 5. `react-i18next` - 33 edges
 6. `useHousehold()` - 30 edges
-7. `vitest` - 24 edges
+7. `vitest` - 25 edges
 8. `supabase` - 21 edges
 9. `compilerOptions` - 20 edges
-10. `useOfflineSync()` - 19 edges
+10. `CategoryManager()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `DB-02. Deleting an account (`auth.users`) can fail FK checks or wipe household stock history` --references--> `signOut()`  [INFERRED]
+  docs/reviews/2026-12-30-supabase-security-review.md → src/test/auth-context.test.tsx
 - `6. Frontend and UI` --references--> `Household`  [INFERRED]
   docs/DECISIONS.md → src/types/database.ts
 - `5. Navigation, Layout & Feedback Conventions` --references--> `Household`  [INFERRED]
   docs/design/research/design-system-research.md → src/types/database.ts
-- `DB-02. Deleting an account (`auth.users`) can fail FK checks or wipe household stock history` --references--> `signOut()`  [INFERRED]
-  docs/reviews/2026-12-30-supabase-security-review.md → src/test/auth-context.test.tsx
-- `handleModalSubmit()` --calls--> `getErrorMessageKey()`  [EXTRACTED]
-  src/components/taxonomy/category-manager.tsx → src/lib/error-messages.ts
-- `HouseholdSnapshot` --references--> `HouseholdRole`  [EXTRACTED]
-  src/hooks/use-household-snapshot.ts → src/types/database.ts
+- `ShoppingScreen()` --calls--> `ShoppingView()`  [EXTRACTED]
+  src/App.tsx → src/components/shopping/shopping-view.tsx
+- `LoginView()` --indirect_call--> `authReducer()`  [INFERRED]
+  src/components/auth/login-view.tsx → src/lib/auth-validation.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (99 total, 2 thin omitted)
+## Communities (107 total, 4 thin omitted)
 
 ### Community 0 - "adr/README.md"
 Cohesion: 0.16
 Nodes (7): ADR List, Architecture Decision Records (ADR) Index, How to add a new ADR, Domain glossary, Document index, Kho Nhà project documentation, Reading order for newcomers
 
 ### Community 1 - "offline-sync-context.tsx"
-Cohesion: 0.06
-Nodes (55): DB-02. Deleting an account (`auth.users`) can fail FK checks or wipe household stock history, App(), AuthContext, AuthContextValue, AuthProvider(), AuthProviderProps, ADR-0044, HouseholdProvider() (+47 more)
-
-### Community 2 - "with"
 Cohesion: 0.05
-Nodes (53): runs-on, steps, outputs, permissions, runs-on, steps, concurrency, cancel-in-progress (+45 more)
+Nodes (57): DB-02. Deleting an account (`auth.users`) can fail FK checks or wipe household stock history, AuthContext, AuthContextValue, AuthProvider(), AuthProviderProps, ADR-0044, AppliedItemVersions, EnqueueMutationInput (+49 more)
 
-### Community 3 - "item-detail-dialog.tsx"
-Cohesion: 0.18
-Nodes (17): BarcodeScannerDialog(), BarcodeScannerDialogProps, ItemDetailDialogProps, LotAction, ItemFormDialog(), ItemFormDialogProps, ItemFormInput, ItemFormOutput (+9 more)
+### Community 2 - "jobs"
+Cohesion: 0.13
+Nodes (15): runs-on, if, needs, runs-on, runs-on, jobs, browserstack-check, database-tests (+7 more)
+
+### Community 3 - "use-household-snapshot.ts"
+Cohesion: 0.25
+Nodes (15): BarcodeScannerDialogProps, ItemDetailDialogProps, ItemFormDialogProps, InventoryItemRowProps, ShoppingItemPurchaseDialogProps, ShoppingModeViewProps, CategoryRow, HouseholdSnapshot (+7 more)
 
 ### Community 4 - "App.tsx"
 Cohesion: 0.08
-Nodes (22): householdRoute, HouseholdSubTab, inventoryRoute, joinRoute, JoinScreen(), loginRoute, needsAttentionRoute, PrivacyPolicyScreen() (+14 more)
+Nodes (28): App(), householdRoute, HouseholdScreen(), HouseholdSubTab, inventoryRoute, joinRoute, loginRoute, needsAttentionRoute (+20 more)
 
 ### Community 5 - "env"
 Cohesion: 0.05
 Nodes (42): 1. Download the encrypted archive, 2. Decrypt the archive, 3. Extract the SQL dumps, 4. Restore in order, 5. Verify the restore, Backup architecture, Database Backup and Restore, Disaster recovery and restore drill (+34 more)
 
 ### Community 6 - "package.json"
-Cohesion: 0.07
-Nodes (37): dependencies, barcode-detector@^3.0.3, clsx@^2.1.1, @hookform/resolvers@^5.2.0, i18next@^24.2.3, i18next-browser-languagedetector@^8.0.4, idb-keyval@^6.2.1, lucide-react@^0.475.0 (+29 more)
+Cohesion: 0.08
+Nodes (32): dependencies, clsx@^2.1.1, @hookform/resolvers@^5.2.0, i18next@^24.2.3, i18next-browser-languagedetector@^8.0.4, idb-keyval@^6.2.1, lucide-react@^0.475.0, @radix-ui/react-slot@^1.1.2 (+24 more)
 
-### Community 7 - "household-wizard.tsx"
-Cohesion: 0.17
-Nodes (15): HouseholdSwitcher(), HouseholdSwitcherProps, HouseholdWizard(), handleTagToggle(), HouseholdWizardProps, TAG_ICONS, HouseholdSnapshot, householdNameSchema (+7 more)
+### Community 7 - "eslint.config.js"
+Cohesion: 0.15
+Nodes (12): @eslint/js@^9.21.0, eslint-plugin-jsx-a11y@^6.10.2, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.4.19, @tanstack/eslint-plugin-query@^5.66.0, typescript-eslint@^8.25.0, @eslint/js, eslint-plugin-jsx-a11y (+4 more)
 
 ### Community 8 - "Product Specification: Household Inventory App"
 Cohesion: 0.06
@@ -183,43 +191,43 @@ Nodes (32): 10. Build plan, 11. Resolved decisions, 1. Confirmed scope, 2. Conce
 
 ### Community 9 - "getErrorMessageKey"
 Cohesion: 0.07
-Nodes (36): ADR-0012, LoginScreen(), GoogleIcon(), LoginView(), handleEmailSubmit(), handleGoogleSignIn(), handleOtpSubmit(), handleResendOtp() (+28 more)
+Nodes (35): ADR-0012, @tanstack/react-router, JoinScreen(), LoginScreen(), GoogleIcon(), LoginView(), handleEmailSubmit(), handleGoogleSignIn() (+27 more)
 
 ### Community 10 - "use-shopping-mutations.ts"
-Cohesion: 0.14
-Nodes (17): AddShoppingItemMutationInput, ResolveShoppingItemMutationInput, ShoppingListInsert, ShoppingListRow, UpdateShoppingQuantityMutationInput, AddShoppingItemInput, addShoppingItemSchema, CompleteShoppingTripInput (+9 more)
+Cohesion: 0.11
+Nodes (25): NeedsAttentionScreen(), NeedsAttentionView(), AddShoppingItemMutationInput, invalidateShoppingCaches(), ResolveShoppingItemMutationInput, ShoppingListInsert, shoppingListKey(), ShoppingListRow (+17 more)
 
 ### Community 11 - "steps"
 Cohesion: 0.07
 Nodes (28): concurrency, cancel-in-progress, group, SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_REF, jobs, push-migrations (+20 more)
 
-### Community 12 - "cn"
-Cohesion: 0.14
-Nodes (19): HouseholdScreen(), InventoryScreen(), ActiveInvitesList(), ActiveInvitesListProps, CreateInviteDialog(), CreateInviteDialogProps, InventoryGrouping, InventoryView() (+11 more)
+### Community 12 - "InventoryView"
+Cohesion: 0.32
+Nodes (7): InventoryScreen(), InventoryView(), InventoryItemRow(), getLotStatuses(), isExpired(), isExpiringSoon(), matchesInventoryStatusFilter()
 
-### Community 13 - "use-stock-mutations.ts"
-Cohesion: 0.10
-Nodes (39): UndoRoot(), UndoSnackbar(), UndoSnackbarProps, UndoContext, UndoContextValue, UndoProvider(), UndoProviderProps, ConcurrencyConflictError (+31 more)
+### Community 13 - "item-detail-dialog.tsx"
+Cohesion: 0.05
+Nodes (63): @tanstack/react-query, ImagePicker(), formatDate(), ItemDetailDialog(), LotAction, ItemFormDialog(), UndoSnackbar(), UndoSnackbarProps (+55 more)
 
-### Community 14 - "steps"
-Cohesion: 0.07
-Nodes (27): runs-on, steps, concurrency, cancel-in-progress, group, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_KEY, CLOUDFLARE_EMAIL (+19 more)
+### Community 14 - "env"
+Cohesion: 0.06
+Nodes (30): runs-on, steps, concurrency, cancel-in-progress, group, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_KEY, CLOUDFLARE_EMAIL (+22 more)
 
 ### Community 15 - "Must fix"
 Cohesion: 0.07
 Nodes (27): Appendix: Suggested permissions & RLS matrix for section 7 tables, Database and Security Design Review (Supabase), DB-01. `stock_movements.reverts_id` lacks a `UNIQUE` constraint to prevent double undo, DB-03. Adding `pao_days` to `opened_at` can shift `effective_expiry` by 1 day due to UTC, DB-04. Deadlock-free lock order for multi-item ops, `notification_prefs` PK, and index exceptions, DB-05. UUIDv4 vs UUIDv7 if the history table grows large, DB-06. Sign constraints for `stock_movements.delta`, non-negative prices, and `FORCE ROW LEVEL SECURITY`, Findings summary (+19 more)
 
 ### Community 16 - "category-manager.tsx"
-Cohesion: 0.16
-Nodes (11): CategoryManager(), handleModalSubmit(), CategoryManagerProps, CategoryModalState, useArchiveCategory(), useCategories(), useCreateCategory(), useRestoreCategory() (+3 more)
+Cohesion: 0.12
+Nodes (15): CategoryManager(), handleModalSubmit(), CategoryManagerProps, CATEGORY_ICON_OPTIONS, ICON_MAP, IconOption, IconPickerProps, LOCATION_ICON_OPTIONS (+7 more)
 
 ### Community 17 - "compilerOptions"
 Cohesion: 0.09
 Nodes (22): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+14 more)
 
 ### Community 18 - "inventory-validation.ts"
-Cohesion: 0.14
-Nodes (19): adjustFormSchema, calculateEffectiveExpiry(), consumeFormSchema, dateSchema, DeductionLot, discardFormSchema, InventoryLotStatus, InventoryStatusFilter (+11 more)
+Cohesion: 0.05
+Nodes (47): zod@^4.0.0, vitest@^3.0.7, vitest, zod, handleTagToggle(), resources, AuthAction, authReducer() (+39 more)
 
 ### Community 19 - "taxonomy-validation.ts"
 Cohesion: 0.15
@@ -230,52 +238,52 @@ Cohesion: 0.10
 Nodes (19): runs-on, steps, jobs, format, name, on, workflow_dispatch, permissions (+11 more)
 
 ### Community 21 - "devDependencies"
-Cohesion: 0.07
-Nodes (31): devDependencies, eslint@^9.21.0, @eslint/js@^9.21.0, eslint-plugin-jsx-a11y@^6.10.2, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.4.19, jsdom@^26.0.0, prettier@^3.5.2 (+23 more)
+Cohesion: 0.11
+Nodes (19): devDependencies, eslint@^9.21.0, jsdom@^26.0.0, prettier@^3.5.2, prettier-plugin-tailwindcss@^0.6.11, tailwindcss@^4.0.9, @types/node@^22.13.4, @types/react@^19.0.10 (+11 more)
 
 ### Community 22 - "react"
-Cohesion: 0.10
-Nodes (28): lucide-react, react, react-i18next, @tanstack/react-router, RootLayout(), JoinInviteViewProps, JoinState, MemberListProps (+20 more)
-
-### Community 23 - "shopping-view.tsx"
 Cohesion: 0.12
-Nodes (25): ShoppingScreen(), ShoppingItemPurchaseDialog(), ShoppingItemPurchaseDialogProps, ShoppingPurchaseEntry, ShoppingItemRow(), ShoppingItemRowProps, ShoppingModeProgress, ShoppingModeView() (+17 more)
+Nodes (24): lucide-react, react, react-i18next, RootLayout(), ActiveInvitesListProps, HouseholdSwitcher(), HouseholdSwitcherProps, HouseholdWizard() (+16 more)
+
+### Community 23 - "cn"
+Cohesion: 0.14
+Nodes (23): EmptyState(), ShoppingItemPurchaseDialog(), ShoppingPurchaseEntry, ShoppingItemRow(), ShoppingItemRowProps, ShoppingModeProgress, ShoppingModeView(), ShoppingFilter (+15 more)
 
 ### Community 24 - "person-manager.tsx"
 Cohesion: 0.14
-Nodes (15): HouseholdMemberOption, PersonManager(), closeModal(), handleModalSubmit(), PersonManagerProps, taxonomyKeys, useArchivePerson(), useCreatePerson() (+7 more)
+Nodes (12): HouseholdMemberOption, PersonManager(), closeModal(), handleModalSubmit(), PersonManagerProps, useArchivePerson(), useCreatePerson(), usePersons() (+4 more)
 
 ### Community 25 - "database.ts"
 Cohesion: 0.08
-Nodes (38): HouseholdContext, HouseholdContextValue, HouseholdProviderProps, CsvShoppingPurchase, CsvShoppingTrip, downloadCsv(), escapeCsvField(), exportInventoryCsv() (+30 more)
+Nodes (37): HouseholdContext, HouseholdContextValue, HouseholdProviderProps, CsvShoppingPurchase, CsvShoppingTrip, downloadCsv(), escapeCsvField(), exportInventoryCsv() (+29 more)
 
 ### Community 26 - "compilerOptions"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+10 more)
 
-### Community 27 - "invite-crypto.ts"
-Cohesion: 0.43
-Nodes (6): ADR-0013, handleSubmit(), buildInviteUrl(), generateInviteToken(), hashInviteToken(), ADR-0033
+### Community 27 - "create-invite-dialog.tsx"
+Cohesion: 0.30
+Nodes (8): ADR-0013, CreateInviteDialog(), handleSubmit(), CreateInviteDialogProps, buildInviteUrl(), generateInviteToken(), hashInviteToken(), ADR-0033
 
 ### Community 28 - "Kho Nhà Project Decision Log"
 Cohesion: 0.11
 Nodes (18): 1. Product scope, 2. Architecture and platform, 3. Database, 4. Security and authorization, 5. Weak network, 6. Frontend and UI, 7. Infrastructure, deploy, backups, 8. Testing and monitoring (+10 more)
 
 ### Community 29 - "use-taxonomy.ts"
-Cohesion: 0.12
-Nodes (18): LocationManager(), closeModal(), handleModalSubmit(), LocationManagerProps, CATEGORY_ICON_OPTIONS, ICON_MAP, IconOption, IconPicker() (+10 more)
+Cohesion: 0.20
+Nodes (12): LocationManager(), closeModal(), handleModalSubmit(), LocationManagerProps, IconPicker(), taxonomyKeys, useArchiveLocation(), useCreateLocation() (+4 more)
 
 ### Community 30 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+9 more)
 
 ### Community 31 - "barcode-scanner.ts"
-Cohesion: 0.14
-Nodes (9): BARCODE_FORMATS, BarcodeDetectorConstructor, BarcodeFormat, BarcodeScanner, createBarcodeScanner(), isBarcodeDetectorSupported(), isBarcodeFormat(), NativeBarcodeDetector (+1 more)
+Cohesion: 0.12
+Nodes (11): barcode-detector@^3.0.3, barcode-detector, BARCODE_FORMATS, BarcodeDetectorConstructor, BarcodeFormat, BarcodeScanner, createBarcodeScanner(), isBarcodeDetectorSupported() (+3 more)
 
-### Community 32 - "needs-attention-view.tsx"
-Cohesion: 0.42
-Nodes (8): NeedsAttentionScreen(), NeedsAttentionView(), useHouseholdSnapshot(), invalidateShoppingCaches(), shoppingListKey(), useAddShoppingItem(), useResolveShoppingItem(), useUpdateShoppingQuantity()
+### Community 32 - "with"
+Cohesion: 0.18
+Nodes (11): with, cache, fetch-depth, filters, key, name, node-version-file, path (+3 more)
 
 ### Community 33 - "Kho Nhà"
 Cohesion: 0.29
@@ -296,6 +304,10 @@ Nodes (14): runs-on, steps, jobs, generate-lockfile, name, on, workflow_dispatch
 ### Community 37 - "main.tsx"
 Cohesion: 0.40
 Nodes (3): react-dom@^19.0.0, react-dom, rootElement
+
+### Community 38 - "ci.yml"
+Cohesion: 0.20
+Nodes (9): concurrency, cancel-in-progress, group, name, on, pull_request, push, branches (+1 more)
 
 ### Community 39 - "2. Component State Matrices"
 Cohesion: 0.15
@@ -458,16 +470,16 @@ Cohesion: 0.22
 Nodes (9): 1. Core components, 2. Architecture diagram, 3.1. Stock mutations via RPC, 3.2. App launch and queue replay on weak networks, 3.3. Daily web push digest, 3.4. Joining a household via invite, 3. Main data flows, 4. Trust boundaries (+1 more)
 
 ### Community 80 - "BrowserStack Real-Device Smoke Test Protocol & Results"
-Cohesion: 0.12
-Nodes (13): Automated checks (`browserstack-smoke.spec.ts`), BrowserStack Capabilities, BrowserStack Real-Device Smoke Test Protocol & Results, Known Caveats Before First Run, Manual real-device checks (BrowserStack Live), Required Environment Variables, Results Log, Target Platforms (+5 more)
+Cohesion: 0.15
+Nodes (11): Automated checks (`browserstack-smoke.spec.ts`), BrowserStack Capabilities, BrowserStack Real-Device Smoke Test Protocol & Results, Known Caveats Before First Run, Manual real-device checks (BrowserStack Live), Required Environment Variables, Results Log, Target Platforms (+3 more)
 
 ### Community 81 - "scripts"
 Cohesion: 0.22
 Nodes (9): scripts, build, dev, format, format:check, lint, test:e2e, test:unit (+1 more)
 
-### Community 82 - "use-needs-attention.ts"
-Cohesion: 0.29
-Nodes (8): @tanstack/react-query@^5.66.0, @tanstack/react-query, useNeedsAttention(), classifyNeedsAttention(), emptyNeedsAttention(), NeedsAttentionData, NeedsAttentionItem, NeedsAttentionLot
+### Community 82 - "run"
+Cohesion: 0.38
+Nodes (10): steps, steps, steps, steps, steps, if, name, run (+2 more)
 
 ### Community 83 - "NNNN. Short title of the decision"
 Cohesion: 0.25
@@ -509,49 +521,69 @@ Nodes (8): 0035. Detailed rules for stock, shopping, snapshot, and notifications
 Cohesion: 0.25
 Nodes (8): 0038. v1.0 scope cuts (`avatar_path` and multi-currency), Consequences, Considered options, Context, Decision, Option A: Drop `avatar_path`, keep `currency = 'VND'` column but lock it in UI (selected), Option B: Keep `profiles.avatar_path` and support currency selection in v1.0, Related
 
+### Community 93 - "changes"
+Cohesion: 0.20
+Nodes (10): outputs, permissions, runs-on, steps, changes, supabase, permissions, contents (+2 more)
+
 ### Community 94 - "Cloudflare Pages Deployment Guide"
 Cohesion: 0.29
 Nodes (7): Branch Rules, Build Configuration, Cloudflare Pages Deployment Guide, Environment Variables, Post-deploy checklist, Related, Security and Cache Headers Verification
 
-### Community 95 - "image-picker.tsx"
-Cohesion: 0.21
-Nodes (9): ImagePicker(), ImagePickerProps, signedUrlCache, useItemImage(), calculateImageDimensions(), compressImageToWebp(), ImageCompressionOptions, ImageDimensions (+1 more)
+### Community 95 - "member-list.tsx"
+Cohesion: 0.40
+Nodes (5): MemberListProps, MemberWithProfile, ADR-0033, HouseholdMember, InviteRole
 
 ### Community 96 - "Product Context: Kho Nhà"
 Cohesion: 0.33
 Nodes (6): Core Jobs To Be Done, Out of Scope for v1.0, Product Context: Kho Nhà, Summary, Surface Mode & Principles, Target Users
 
+### Community 97 - "env"
+Cohesion: 0.50
+Nodes (4): APP_URL, BROWSERSTACK_ACCESS_KEY, BROWSERSTACK_USERNAME, env
+
 ### Community 98 - "2. Still open"
 Cohesion: 0.40
 Nodes (5): 1. Resolved, 2. Still open, Milestone verification checks (Completed), Open questions and pending decisions, User actions
 
-### Community 99 - "vitest"
-Cohesion: 0.17
-Nodes (9): @testing-library/jest-dom@^6.6.3, @testing-library/react@^16.2.0, vitest@^3.0.7, @testing-library/jest-dom, @testing-library/react, vitest, resources, collectCopy() (+1 more)
+### Community 99 - "@testing-library/react"
+Cohesion: 0.40
+Nodes (4): @testing-library/jest-dom@^6.6.3, @testing-library/react@^16.2.0, @testing-library/jest-dom, @testing-library/react
 
 ### Community 100 - "tsconfig.json"
 Cohesion: 0.40
 Nodes (4): compilerOptions, paths, files, references
 
+### Community 103 - "steps"
+Cohesion: 0.67
+Nodes (3): runs-on, steps, build
+
+### Community 104 - "steps"
+Cohesion: 0.67
+Nodes (3): unit-tests, runs-on, steps
+
+### Community 105 - "CategoryRow"
+Cohesion: 1.00
+Nodes (3): CategoryModalState, CategoryRow, CategoryTreeNode
+
 ## Knowledge Gaps
-- **7 isolated node(s):** `ADR-0044`, `ADR-0044`, `ADR-0033`, `ADR-0013`, `ADR-0033` (+2 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 863 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 isolated node(s):** `ADR-0012`, `ADR-0033`, `ADR-0044`, `ADR-0044`, `ADR-0013` (+2 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 874 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Household` connect `Kho Nhà Project Decision Log` to `database.ts`?**
-  _High betweenness centrality (0.374) - this node is a cross-community bridge._
-- **What connects `ADR-0044`, `ADR-0044`, `ADR-0033` to the rest of the system?**
+  _High betweenness centrality (0.363) - this node is a cross-community bridge._
+- **What connects `ADR-0012`, `ADR-0033`, `ADR-0044` to the rest of the system?**
   _7 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `offline-sync-context.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.05507246376811594 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0518326545723806 - nodes in this community are weakly interconnected._
 - **Why does `Kho Nhà Project Decision Log` connect `Kho Nhà Project Decision Log` to `adr/README.md`?**
-  _High betweenness centrality (0.364) - this node is a cross-community bridge._
-- **Should `with` be split into smaller, more focused modules?**
-  _Cohesion score 0.05101327742837177 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.358) - this node is a cross-community bridge._
+- **Should `jobs` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `App.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08307692307692308 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07575757575757576 - nodes in this community are weakly interconnected._
 - **Should `env` be split into smaller, more focused modules?**
   _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._

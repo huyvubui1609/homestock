@@ -40,8 +40,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.check-creds.outputs.configured == 'true'
         with:
-          # shortcut: unpinned latest CLI; pin a specific version to match tested migrations (ADR 0043)
-          version: latest
+          version: 3.8.0
       - name: Link staging project
         if: steps.check-creds.outputs.configured == 'true'
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
