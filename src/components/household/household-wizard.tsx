@@ -50,20 +50,6 @@ export function HouseholdWizard({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Close on Escape key press
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting && onClose) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
   // Reset form when dialog opens
   useEffect(() => {
     if (isOpen) {
@@ -118,11 +104,12 @@ export function HouseholdWizard({
     <NativeDialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) onClose?.();
+        if (!open && !isSubmitting) onClose?.();
       }}
       ariaLabelledby="household-wizard-title"
+      closeOnEscape={!isSubmitting}
       closeOnBackdrop={false}
-      className={cn('z-50 flex items-center justify-center p-4', className)}
+      className={cn('flex items-center justify-center p-4', className)}
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7">
         {/* Header */}

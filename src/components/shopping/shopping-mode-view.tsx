@@ -206,7 +206,7 @@ export function ShoppingModeView({
       }}
       ariaLabelledby="shopping-mode-title"
       closeOnBackdrop={false}
-      className="z-[70] flex flex-col bg-canvas"
+      className="flex flex-col bg-canvas"
     >
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4">
         <h1 id="shopping-mode-title" className="text-lg font-bold text-ink">
@@ -329,9 +329,9 @@ export function ShoppingModeView({
           ariaLabelledby="finish-trip-title"
           closeOnEscape={!isCompleting}
           closeOnBackdrop={!isCompleting}
-          className="z-[90] flex items-end justify-center sm:items-center"
+          className="flex items-end justify-center sm:items-center"
         >
-          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 sm:rounded-card">
+          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 pb-[env(safe-area-inset-bottom)] sm:rounded-card">
             <h2 id="finish-trip-title" className="text-lg font-bold text-ink">
               {t('shopping.mode.finishTitle')}
             </h2>

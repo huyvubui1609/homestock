@@ -148,9 +148,9 @@ export function BarcodeScannerDialog({
         }
       }}
       ariaLabelledby="barcode-scanner-title"
-      className="z-[60] flex items-end justify-center sm:items-center"
+      className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-card bg-surface sm:rounded-card">
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-card bg-surface pb-[env(safe-area-inset-bottom)] sm:rounded-card">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2 id="barcode-scanner-title" className="text-lg font-bold text-ink">
             {t('barcode.title')}

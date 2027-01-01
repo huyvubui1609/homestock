@@ -251,7 +251,7 @@ export function ActiveInvitesList({
           }}
           role="alertdialog"
           ariaLabelledby="revoke-dialog-title"
-          className="z-50 flex items-center justify-center p-4"
+          className="flex items-center justify-center p-4"
         >
           <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
             <h3

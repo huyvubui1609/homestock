@@ -111,15 +111,6 @@ export function ItemFormDialog({
       );
   }, [setValue]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) onClose();
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, isSubmitting, onClose]);
-
   if (!isOpen) return null;
 
   const trackExpiry = watch('track_expiry');
@@ -205,9 +196,9 @@ export function ItemFormDialog({
       ariaLabelledby="item-form-title"
       closeOnEscape={!isMutating}
       closeOnBackdrop={!isMutating}
-      className="z-50 flex items-end justify-center sm:items-center"
+      className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:rounded-card sm:border-b">
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2 id="item-form-title" className="text-lg font-bold text-ink">
             {item

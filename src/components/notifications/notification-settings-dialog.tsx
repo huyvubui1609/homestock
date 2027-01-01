@@ -49,9 +49,9 @@ export function NotificationSettingsDialog({
         if (!open) onClose();
       }}
       ariaLabelledby="notification-settings-title"
-      className="z-50 flex items-end justify-center sm:items-center"
+      className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface sm:max-w-md sm:rounded-card sm:border-b">
+      <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:max-w-md sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2
             id="notification-settings-title"

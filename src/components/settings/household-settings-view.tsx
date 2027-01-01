@@ -58,15 +58,6 @@ export function HouseholdSettingsView({
   >(null);
 
   useEffect(() => {
-    if (!isOpen || !householdId) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busyAction) onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, busyAction, onClose, householdId]);
-
-  useEffect(() => {
     if (!isOpen || !householdId) {
       setMembers([]);
       return;
@@ -237,9 +228,9 @@ export function HouseholdSettingsView({
       ariaLabelledby="settings-title"
       closeOnEscape={!busyAction}
       closeOnBackdrop={!busyAction}
-      className="z-50 flex items-end justify-center sm:items-center"
+      className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line bg-surface sm:max-w-lg sm:rounded-card sm:border-b">
+      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:max-w-lg sm:rounded-card sm:border-b">
         <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-line bg-surface px-4">
           <h2
             id="settings-title"
@@ -378,7 +369,7 @@ export function HouseholdSettingsView({
           }}
           role="alertdialog"
           ariaLabelledby="confirm-action-title"
-          className="z-[60] flex items-center justify-center p-4"
+          className="flex items-center justify-center p-4"
         >
           <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <div className="flex items-start gap-3">

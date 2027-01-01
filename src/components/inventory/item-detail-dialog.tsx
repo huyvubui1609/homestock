@@ -102,19 +102,6 @@ export function ItemDetailDialog({
   });
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (lotAction) setLotAction(null);
-        else if (showArchiveConfirm) setShowArchiveConfirm(false);
-        else onClose();
-      }
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, lotAction, onClose, showArchiveConfirm]);
-
-  useEffect(() => {
     setLotAction(null);
     setShowArchiveConfirm(false);
   }, [item.id, isOpen]);
@@ -172,9 +159,9 @@ export function ItemDetailDialog({
         if (!open) onClose();
       }}
       ariaLabelledby="item-detail-title"
-      className="z-50 flex items-end justify-center sm:items-center"
+      className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:max-w-2xl sm:rounded-card sm:border-b">
+      <div className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:max-w-2xl sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <div className="min-w-0">
             <h2
@@ -529,7 +516,7 @@ export function ItemDetailDialog({
             if (!open) setLotAction(null);
           }}
           ariaLabelledby="lot-action-title"
-          className="z-[60] flex items-center justify-center p-4"
+          className="flex items-center justify-center p-4"
         >
           <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <h3 id="lot-action-title" className="text-base font-bold text-ink">
@@ -619,7 +606,7 @@ export function ItemDetailDialog({
           ariaLabelledby="archive-confirm-title"
           closeOnEscape={!archiveMutation.isPending}
           closeOnBackdrop={!archiveMutation.isPending}
-          className="z-[60] flex items-center justify-center p-4"
+          className="flex items-center justify-center p-4"
         >
           <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <div className="flex items-start gap-3">
