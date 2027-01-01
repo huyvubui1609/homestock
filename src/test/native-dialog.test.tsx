@@ -109,10 +109,7 @@ describe('NativeDialog', () => {
     );
 
     const input = screen.getByTestId('file-input');
-    fireEvent(
-      input,
-      new Event('cancel', { bubbles: true, cancelable: true }),
-    );
+    fireEvent(input, new Event('cancel', { bubbles: true, cancelable: true }));
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
