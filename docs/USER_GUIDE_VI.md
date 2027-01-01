@@ -18,11 +18,11 @@ flowchart TD
 
 ---
 
-## 🖼️ Tóm Tắt Nhanh (Infographic A4 Cho Cả Gia Đình)
+## 🖼️ Tóm Tắt Nhanh (Infographic Cho Cả Gia Đình)
 
-![Hướng dẫn bắt đầu Kho Nhà A4](user-journey-a4.png)
+![Infographic Hướng Dẫn Sử Dụng Kho Nhà](images/user-guide-infographic.png)
 
-*(File ảnh chất lượng cao để in ấn dán tủ lạnh hoặc gửi Zalo: [docs/user-journey-a4.png](user-journey-a4.png) hoặc tải từ [homestock-7gx.pages.dev/user-journey-a4.png](https://homestock-7gx.pages.dev/user-journey-a4.png)).*
+*(Xem bản tương tác trực tiếp trên web tại [homestock-7gx.pages.dev/infographic.html](https://homestock-7gx.pages.dev/infographic.html) hoặc tải ảnh chất lượng cao để gửi Zalo cho ông bà, bố mẹ).*
 
 ---
 

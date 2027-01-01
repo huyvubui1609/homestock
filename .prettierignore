@@ -6,3 +6,5 @@ test-results
 pnpm-lock.yaml
 *.md
 graphify-out/
+docs/*.html
+public/*.html
