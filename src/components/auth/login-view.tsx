@@ -2,6 +2,7 @@ import {
   useEffect,
   useReducer,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type SVGProps,
 } from 'react';
@@ -17,9 +18,11 @@ import {
 import { getErrorMessageKey } from '@/lib/error-messages';
 import { cn } from '@/lib/utils';
 import {
+  clearInstallPrompt,
+  getInstallPrompt,
   isIosDevice,
   isStandalonePwa,
-  type InstallPromptEvent,
+  subscribeInstallPrompt,
 } from '@/lib/pwa';
 
 function GoogleIcon(props: SVGProps<SVGSVGElement>) {
@@ -68,8 +71,10 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [showResendSuccess, setShowResendSuccess] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(
-    null,
+  const installPrompt = useSyncExternalStore(
+    subscribeInstallPrompt,
+    getInstallPrompt,
+    () => null,
   );
   const [showIosInstallGuide] = useState(
     () =>
@@ -82,21 +87,16 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
       ),
   );
 
-  useEffect(() => {
-    const handleInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-    return () =>
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
-  }, []);
-
   const handleInstall = async () => {
     if (!installPrompt) return;
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } catch {
+      // Ignore prompt rejection: the prompt can only be used once.
+    } finally {
+      clearInstallPrompt();
+    }
   };
 
   // 60-second countdown effect for OTP resend (ADR 0012, D-045)

@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isIosDevice, isStandalonePwa } from '@/lib/pwa';
+import {
+  clearInstallPrompt,
+  getInstallPrompt,
+  isIosDevice,
+  isStandalonePwa,
+  subscribeInstallPrompt,
+  type InstallPromptEvent,
+} from '@/lib/pwa';
 
 describe('PWA detection', () => {
   it('detects iOS devices', () => {
@@ -26,5 +33,32 @@ describe('PWA detection', () => {
       ),
     ).toBe(true);
     expect(isStandalonePwa({} as Navigator, matchMediaValue)).toBe(false);
+  });
+
+  it('captures beforeinstallprompt event and notifies subscribers', () => {
+    clearInstallPrompt();
+    const subscriber = vi.fn();
+    const unsubscribe = subscribeInstallPrompt(subscriber);
+
+    const mockEvent = new Event('beforeinstallprompt', {
+      cancelable: true,
+    }) as InstallPromptEvent;
+    mockEvent.prompt = vi.fn().mockResolvedValue(undefined);
+    mockEvent.userChoice = Promise.resolve({
+      outcome: 'accepted',
+      platform: 'web',
+    });
+
+    window.dispatchEvent(mockEvent);
+
+    expect(mockEvent.defaultPrevented).toBe(true);
+    expect(getInstallPrompt()).toBe(mockEvent);
+    expect(subscriber).toHaveBeenCalledTimes(1);
+
+    clearInstallPrompt();
+    expect(getInstallPrompt()).toBeNull();
+    expect(subscriber).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
   });
 });
