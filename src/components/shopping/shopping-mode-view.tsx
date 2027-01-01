@@ -331,7 +331,7 @@ export function ShoppingModeView({
           closeOnBackdrop={!isCompleting}
           className="flex items-end justify-center sm:items-center"
         >
-          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 pb-[env(safe-area-inset-bottom)] sm:rounded-card">
+          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card">
             <h2 id="finish-trip-title" className="text-lg font-bold text-ink">
               {t('shopping.mode.finishTitle')}
             </h2>

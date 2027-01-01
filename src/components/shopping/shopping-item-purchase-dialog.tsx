@@ -71,7 +71,7 @@ export function ShoppingItemPurchaseDialog({
       ariaLabelledby="shopping-purchase-title"
       className="flex items-end justify-center sm:items-center"
     >
-      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-card border border-line bg-surface p-5 pb-[env(safe-area-inset-bottom)] sm:rounded-card">
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-card border border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card">
         <div className="flex items-center justify-between gap-3">
           <h2
             id="shopping-purchase-title"

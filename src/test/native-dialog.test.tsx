@@ -130,6 +130,32 @@ describe('NativeDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('does not reopen after the open prop turned false', () => {
+    const onOpenChange = vi.fn();
+    const view = render(
+      <NativeDialog open onOpenChange={onOpenChange} closeOnEscape={false}>
+        <button type="button">Save</button>
+      </NativeDialog>,
+    );
+
+    view.rerender(
+      <NativeDialog
+        open={false}
+        onOpenChange={onOpenChange}
+        closeOnEscape={false}
+      >
+        <button type="button">Save</button>
+      </NativeDialog>,
+    );
+    const dialog = view.container.querySelector('dialog');
+    expect(dialog).not.toBeNull();
+    vi.clearAllMocks();
+
+    fireEvent(dialog!, new Event('close'));
+    expect(HTMLDialogElement.prototype.showModal).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('restores focus to the trigger after closing', () => {
     const onOpenChange = vi.fn();
     const trigger = document.createElement('button');

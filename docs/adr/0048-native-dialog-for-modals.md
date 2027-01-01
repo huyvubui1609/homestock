@@ -13,9 +13,9 @@ Migrate all application modal dialogs and bottom sheets to a shared `NativeDialo
 
 `NativeDialog` leverages the browser's top layer, built-in modal focus trapping, automatic backdrop rendering (`::backdrop`), native Escape dismissal, and native background inertness. Key behaviors include:
 1. **Descendant event isolation:** `handleCancel` and `handleClose` verify `event.target === event.currentTarget` and ignore `cancel` or `close` events bubbling from descendant elements (such as `<input type="file">` file pickers or nested dialogs).
-2. **Forced native close recovery:** When closed natively (e.g. Chromium second Escape) while `closeOnEscape` is `false`, `showModal()` is reinvoked to maintain synchronization with React state.
+2. **Forced native close recovery:** When closed natively (e.g. Chromium second Escape) while the `open` prop is still `true` and `closeOnEscape` is `false`, `showModal()` is reinvoked to maintain synchronization with React state.
 3. **Opt-out configuration:** Backdrop dismissal and Escape dismissal are configurable via `closeOnBackdrop` and `closeOnEscape` props.
-4. **Bottom-sheet safe-area padding:** Bottom-sheet dialogs pad their inner panel with `pb-[env(safe-area-inset-bottom)]`.
+4. **Bottom-sheet safe-area padding:** Bottom-sheet dialogs add `env(safe-area-inset-bottom)` to the bottom padding of their inner panel.
 
 ## Considered options
 
