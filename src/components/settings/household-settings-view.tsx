@@ -23,6 +23,7 @@ import {
 } from '@/lib/csv-export';
 import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
+import { NativeDialog } from '@/components/native-dialog';
 import type { HouseholdMember } from '@/types/database';
 
 interface SettingsDialogProps {
@@ -55,15 +56,6 @@ export function HouseholdSettingsView({
     | 'sign-out'
     | null
   >(null);
-
-  useEffect(() => {
-    if (!isOpen || !householdId) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busyAction) onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, busyAction, onClose, householdId]);
 
   useEffect(() => {
     if (!isOpen || !householdId) {
@@ -228,19 +220,17 @@ export function HouseholdSettingsView({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="settings-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !busyAction) onClose();
+      }}
+      ariaLabelledby="settings-title"
+      closeOnEscape={!busyAction}
+      closeOnBackdrop={!busyAction}
+      className="flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={() => !busyAction && onClose()}
-      />
-      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line bg-surface sm:max-w-lg sm:rounded-card sm:border-b">
+      <div className="relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:max-w-lg sm:rounded-card sm:border-b">
         <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-line bg-surface px-4">
           <h2
             id="settings-title"
@@ -372,25 +362,23 @@ export function HouseholdSettingsView({
       </div>
 
       {confirmAction && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label={t('common.cancel')}
-            className="absolute inset-0 bg-neutral-950/50"
-            onClick={() => setConfirmAction(null)}
-          />
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4"
-          >
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirmAction(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="confirm-action-title"
+          className="flex items-center justify-center p-4"
+        >
+          <div className="relative z-10 w-full max-w-sm rounded-card border border-line bg-surface p-4">
             <div className="flex items-start gap-3">
               <AlertTriangle
                 className="size-5 shrink-0 text-danger-text"
                 aria-hidden="true"
               />
               <div className="space-y-2">
-                <h3 className="font-bold text-ink">
+                <h3 id="confirm-action-title" className="font-bold text-ink">
                   {t(`deletion.confirm.${confirmAction}.title`)}
                 </h3>
                 <p className="text-sm text-ink-secondary">
@@ -454,8 +442,8 @@ export function HouseholdSettingsView({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
-    </div>
+    </NativeDialog>
   );
 }

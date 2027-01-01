@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
-  Loader2,
   PackagePlus,
   Search,
   SlidersHorizontal,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shell/empty-state';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import { InventoryItemRow } from '@/components/inventory/item-row';
 import { ItemDetailDialog } from '@/components/inventory/item-detail-dialog';
 import { ItemFormDialog } from '@/components/inventory/item-form-dialog';
@@ -210,14 +210,7 @@ export function InventoryView() {
   }
 
   if (isLoading && items.length === 0) {
-    return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Loader2
-          className="size-6 animate-spin text-accent"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={6} />;
   }
 
   if (error) {

@@ -9,3 +9,12 @@ test('renders app shell with Vietnamese title', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole('navigation')).toBeVisible();
 });
+
+test('exposes safe-area viewport coverage', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    /viewport-fit=cover/,
+  );
+});

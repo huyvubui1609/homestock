@@ -13,7 +13,9 @@ import { useHousehold } from '@/hooks/use-household';
 import { getErrorMessageKey } from '@/lib/error-messages';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import type { HouseholdInvite, HouseholdRole } from '@/types/database';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface ActiveInvitesListProps {
   householdId?: string;
@@ -168,10 +170,7 @@ export function ActiveInvitesList({
       )}
 
       {isLoading ? (
-        <div className="flex min-h-24 items-center justify-center py-6 text-ink-muted">
-          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          <span className="ml-2 text-sm">{t('common.loading')}</span>
-        </div>
+        <LoadingSkeleton variant="list" rows={3} className="py-2" />
       ) : invites.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-control border border-dashed border-line bg-surface-subtle/50 py-8 text-center">
           <Link2 className="mb-2 size-8 text-ink-muted" aria-hidden="true" />
@@ -245,18 +244,15 @@ export function ActiveInvitesList({
 
       {/* Revoke confirmation modal */}
       {confirmRevokeInvite && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="revoke-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirmRevokeInvite(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="revoke-dialog-title"
+          className="flex items-center justify-center p-4"
         >
-          <div
-            className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-            onClick={() => setConfirmRevokeInvite(null)}
-            aria-hidden="true"
-          />
-
           <div className="relative z-10 w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab">
             <h3
               id="revoke-dialog-title"
@@ -297,7 +293,7 @@ export function ActiveInvitesList({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );

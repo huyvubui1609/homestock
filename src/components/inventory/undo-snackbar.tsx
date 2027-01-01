@@ -27,7 +27,7 @@ export function UndoSnackbar({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 left-1/2 z-50 flex min-h-14 -translate-x-1/2 items-center gap-3 rounded-control border border-line bg-ink px-3 py-2 text-on-accent shadow-lg"
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex min-h-14 -translate-x-1/2 items-center gap-3 rounded-control border border-line bg-ink px-3 py-2 text-on-accent shadow-lg"
     >
       <span className="text-sm font-medium tabular-nums" aria-hidden="true">
         {secondsRemaining}s

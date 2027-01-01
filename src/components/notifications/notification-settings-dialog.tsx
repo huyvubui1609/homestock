@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bell, BellOff, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import { useNotifications } from '@/hooks/use-notifications';
 import { getErrorMessageKey } from '@/lib/error-messages';
+import { NativeDialog } from '@/components/native-dialog';
 
 interface NotificationSettingsDialogProps {
   isOpen: boolean;
@@ -18,15 +20,6 @@ export function NotificationSettingsDialog({
   const { t } = useTranslation();
   const notifications = useNotifications(householdId);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -50,19 +43,15 @@ export function NotificationSettingsDialog({
         : t('notifications.status.default');
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="notification-settings-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      ariaLabelledby="notification-settings-title"
+      className="flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={onClose}
-      />
-      <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface sm:max-w-md sm:rounded-card sm:border-b">
+      <div className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:max-w-md sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2
             id="notification-settings-title"
@@ -133,9 +122,7 @@ export function NotificationSettingsDialog({
           </section>
 
           {notifications.isLoadingPrefs ? (
-            <div className="flex min-h-24 items-center justify-center text-ink-muted">
-              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-            </div>
+            <LoadingSkeleton variant="list" rows={3} />
           ) : (
             <div className="space-y-3">
               <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line py-2">
@@ -220,6 +207,6 @@ export function NotificationSettingsDialog({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

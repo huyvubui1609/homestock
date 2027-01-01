@@ -25,6 +25,7 @@ import {
   useRestoreCategory,
   useUpdateCategory,
 } from '@/hooks/use-taxonomy';
+import { NativeDialog } from '@/components/native-dialog';
 import { getErrorMessageKey } from '@/lib/error-messages';
 import {
   buildCategoryTree,
@@ -33,6 +34,7 @@ import {
   type CategoryTreeNode,
 } from '@/lib/taxonomy-validation';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 
 export interface CategoryManagerProps {
   householdId: string;
@@ -188,11 +190,7 @@ export function CategoryManager({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center py-12 text-ink-muted">
-        <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={5} />;
   }
 
   return (
@@ -468,14 +466,22 @@ export function CategoryManager({
 
       {/* Add / Edit Category Dialog */}
       {modalState && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) setModalState(null);
+          }}
+          ariaLabelledby="category-modal-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={false}
+          className="flex items-center justify-center p-4"
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-ink">
+              <h3
+                id="category-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {modalState.mode === 'create_root' &&
                   t('taxonomy.categories.addRootTitle')}
                 {modalState.mode === 'create_child' &&
@@ -550,15 +556,21 @@ export function CategoryManager({
               </div>
             </form>
           </div>
-        </div>
+        </NativeDialog>
       )}
 
       {/* Archive Confirmation Dialog */}
       {archiveTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) setArchiveTarget(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="category-archive-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={false}
+          className="flex items-center justify-center p-4"
         >
           <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
@@ -566,7 +578,10 @@ export function CategoryManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-ink">
+                <h3
+                  id="category-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.categories.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">
@@ -599,7 +614,7 @@ export function CategoryManager({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );

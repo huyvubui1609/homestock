@@ -20,6 +20,7 @@ import {
   type PresetGroupTag,
 } from '@/lib/household-validation';
 import { cn } from '@/lib/utils';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface HouseholdWizardProps {
   isOpen: boolean;
@@ -48,20 +49,6 @@ export function HouseholdWizard({
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Close on Escape key press
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting && onClose) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
 
   // Reset form when dialog opens
   useEffect(() => {
@@ -114,14 +101,15 @@ export function HouseholdWizard({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="household-wizard-title"
-      className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs',
-        className,
-      )}
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose?.();
+      }}
+      ariaLabelledby="household-wizard-title"
+      closeOnEscape={!isSubmitting}
+      closeOnBackdrop={false}
+      className={cn('flex items-center justify-center p-4', className)}
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7">
         {/* Header */}
@@ -311,6 +299,6 @@ export function HouseholdWizard({
           </div>
         </form>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

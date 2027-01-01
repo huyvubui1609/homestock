@@ -24,6 +24,7 @@ import {
   useUpdatePerson,
 } from '@/hooks/use-taxonomy';
 import { getErrorMessageKey } from '@/lib/error-messages';
+import { NativeDialog } from '@/components/native-dialog';
 import {
   PERSON_KIND_I18N_KEYS,
   PERSON_KINDS,
@@ -33,6 +34,7 @@ import {
 } from '@/lib/taxonomy-validation';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import type { PersonKind } from '@/types/database';
 
 export interface PersonManagerProps {
@@ -250,11 +252,7 @@ export function PersonManager({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center py-12 text-ink-muted">
-        <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-      </div>
-    );
+    return <LoadingSkeleton variant="list" rows={5} />;
   }
 
   // Find linked members map
@@ -446,14 +444,22 @@ export function PersonManager({
 
       {/* Add / Edit Person Dialog */}
       {(isCreateOpen || editingPerson) && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) closeModal();
+          }}
+          ariaLabelledby="person-modal-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={false}
+          className="flex items-center justify-center p-4"
         >
           <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-ink">
+              <h3
+                id="person-modal-title"
+                className="text-lg font-bold text-ink"
+              >
                 {editingPerson
                   ? t('taxonomy.persons.editTitle')
                   : t('taxonomy.persons.addTitle')}
@@ -635,15 +641,21 @@ export function PersonManager({
               </div>
             </form>
           </div>
-        </div>
+        </NativeDialog>
       )}
 
       {/* Archive Confirmation Dialog */}
       {archiveTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isMutating) setArchiveTarget(null);
+          }}
+          role="alertdialog"
+          ariaLabelledby="person-archive-title"
+          closeOnEscape={!isMutating}
+          closeOnBackdrop={false}
+          className="flex items-center justify-center p-4"
         >
           <div className="w-full max-w-sm space-y-4 rounded-card border border-line bg-surface p-5 shadow-fab sm:p-6">
             <div className="flex items-start gap-3">
@@ -651,7 +663,10 @@ export function PersonManager({
                 <Archive className="size-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-ink">
+                <h3
+                  id="person-archive-title"
+                  className="text-base font-bold text-ink"
+                >
                   {t('taxonomy.persons.archiveConfirmTitle')}
                 </h3>
                 <p className="text-sm text-ink-secondary">
@@ -684,7 +699,7 @@ export function PersonManager({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
     </div>
   );

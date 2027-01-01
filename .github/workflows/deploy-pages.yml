@@ -42,4 +42,4 @@ jobs:
           CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
           CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm dlx wrangler@latest pages deploy dist --project-name=homestock --branch=main --commit-dirty=true
+        run: pnpm dlx wrangler@4.177.0 pages deploy dist --project-name=homestock --branch=main --commit-dirty=true

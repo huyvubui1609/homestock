@@ -13,6 +13,10 @@ export default defineConfig({
       srcDir: 'src/sw',
       filename: 'service-worker.ts',
       registerType: 'autoUpdate',
+      injectManifest: {
+        // Inter is only a fallback family, so it is fetched on demand instead of precached.
+        globPatterns: ['**/*.{js,css,html}', 'fonts/be-vietnam-pro-*.woff2'],
+      },
       manifest: {
         name: 'Kho Nhà',
         short_name: 'Kho Nhà',

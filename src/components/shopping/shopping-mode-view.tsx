@@ -15,6 +15,7 @@ import {
   ShoppingItemPurchaseDialog,
   type ShoppingPurchaseEntry,
 } from '@/components/shopping/shopping-item-purchase-dialog';
+import { NativeDialog } from '@/components/native-dialog';
 
 interface ShoppingModeProgress {
   checkedIds: string[];
@@ -198,11 +199,14 @@ export function ShoppingModeView({
     selectedEntries.find((entry) => entry.storeId)?.storeId ?? null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="shopping-mode-title"
-      className="fixed inset-0 z-[70] flex flex-col bg-canvas"
+    <NativeDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      ariaLabelledby="shopping-mode-title"
+      closeOnBackdrop={false}
+      className="flex flex-col bg-canvas"
     >
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4">
         <h1 id="shopping-mode-title" className="text-lg font-bold text-ink">
@@ -317,19 +321,17 @@ export function ShoppingModeView({
       />
 
       {isFinishOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="finish-trip-title"
-          className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center"
+        <NativeDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !isCompleting) setIsFinishOpen(false);
+          }}
+          ariaLabelledby="finish-trip-title"
+          closeOnEscape={!isCompleting}
+          closeOnBackdrop={!isCompleting}
+          className="flex items-end justify-center sm:items-center"
         >
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="fixed inset-0 bg-neutral-900/40"
-            onClick={() => !isCompleting && setIsFinishOpen(false)}
-          />
-          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 sm:rounded-card">
+          <div className="relative z-10 w-full max-w-md rounded-t-card border border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card">
             <h2 id="finish-trip-title" className="text-lg font-bold text-ink">
               {t('shopping.mode.finishTitle')}
             </h2>
@@ -368,8 +370,8 @@ export function ShoppingModeView({
               </button>
             </div>
           </div>
-        </div>
+        </NativeDialog>
       )}
-    </div>
+    </NativeDialog>
   );
 }

@@ -20,6 +20,11 @@
   "auth": {
     "title": "Đăng nhập",
     "tagline": "Quản lý đồ dùng gia đình thông minh và tiện lợi",
+    "install": {
+      "iosTitle": "Thêm Kho Nhà vào màn hình chính",
+      "iosGuide": "Nhấn Chia sẻ rồi chọn Thêm vào màn hình chính.",
+      "installButton": "Cài đặt ứng dụng"
+    },
     "emailLabel": "Địa chỉ email",
     "emailPlaceholder": "ten@vidu.com",
     "emailHint": "Chúng tôi sẽ gửi mã xác nhận 6 chữ số đến email của bạn.",

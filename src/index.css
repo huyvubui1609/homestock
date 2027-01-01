@@ -70,6 +70,22 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* viewport-fit=cover lets content run under the side cutouts in landscape. */
+  body {
+    padding-right: env(safe-area-inset-right);
+    padding-left: env(safe-area-inset-left);
+  }
+
+  /*
+   * ::backdrop inherits custom properties only from Safari 17.4 and Chrome 122,
+   * so the fallback repeats --primitive-neutral-900 for older browsers.
+   */
+  .native-dialog::backdrop {
+    --backdrop-ink: var(--color-text-primary, #181f1a);
+    background: color-mix(in srgb, var(--backdrop-ink) 40%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
   ::selection {
     background-color: var(--color-accent-soft);
     color: var(--color-accent-text);
@@ -86,6 +102,14 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Unlayered on purpose: display utilities such as `flex` on a <dialog> beat the
+ * browser rule that hides a closed dialog, and layered rules cannot override them.
+ */
+.native-dialog:not([open]) {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

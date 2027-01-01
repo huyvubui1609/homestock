@@ -19,6 +19,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import type { HouseholdRole, InviteRole } from '@/types/database';
+import { NativeDialog } from '@/components/native-dialog';
 
 export interface CreateInviteDialogProps {
   isOpen: boolean;
@@ -56,20 +57,6 @@ export function CreateInviteDialog({
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Handle escape key
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
   // Reset dialog state when opened
   useEffect(() => {
     if (isOpen) {
@@ -97,15 +84,16 @@ export function CreateInviteDialog({
         setTimeout(() => setCopied(false), 2500);
       } else {
         // Fallback for older/restricted WebKit webviews
+        const parent = document.querySelector('dialog[open]') ?? document.body;
         const textArea = document.createElement('textarea');
         textArea.value = generatedUrl;
         textArea.style.position = 'fixed';
         textArea.style.opacity = '0';
-        document.body.appendChild(textArea);
+        parent.appendChild(textArea);
         textArea.focus();
         textArea.select();
         document.execCommand('copy');
-        document.body.removeChild(textArea);
+        parent.removeChild(textArea);
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);
       }
@@ -172,25 +160,16 @@ export function CreateInviteDialog({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-invite-title"
-      className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center p-4',
-        className,
-      )}
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose();
+      }}
+      ariaLabelledby="create-invite-title"
+      closeOnEscape={!isSubmitting}
+      closeOnBackdrop={!isSubmitting}
+      className={cn('flex items-center justify-center p-4', className)}
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs transition-opacity"
-        onClick={() => {
-          if (!isSubmitting) onClose();
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Dialog container */}
       <div className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-card border border-line bg-surface shadow-fab">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -445,6 +424,6 @@ export function CreateInviteDialog({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 }

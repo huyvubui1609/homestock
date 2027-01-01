@@ -17,6 +17,7 @@ import { getErrorMessageKey } from '@/lib/error-messages';
 import { hashInviteToken } from '@/lib/invite-crypto';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
+import { LoadingSkeleton } from '@/components/shell/loading-skeleton';
 import type {
   HouseholdRole,
   InviteAcceptErrorCode,
@@ -143,12 +144,7 @@ export function JoinInviteView({ token, className }: JoinInviteViewProps) {
   // 1. Loading authentication state
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="flex items-center gap-3 text-ink-muted">
-          <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-          <span className="text-sm font-medium">{t('common.loading')}</span>
-        </div>
-      </div>
+      <LoadingSkeleton className="flex min-h-screen flex-col justify-center p-4" />
     );
   }
 

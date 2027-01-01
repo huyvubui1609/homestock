@@ -92,9 +92,10 @@ APP_URL="https://<preview-branch>.homestock.pages.dev" \
 
 ## Known Caveats Before First Run
 
-- **Self-hosted font asset:** Per `DESIGN.md`, `Be Vietnam Pro` `.woff2` files are not yet bundled; verify Vietnamese diacritic alignment on the fallback system font first, then re-verify once `.woff2` files are added.
+- **Self-hosted font asset:** `Be Vietnam Pro` and `Inter` `.woff2` files are bundled under `public/fonts/` ([ADR 0046](../adr/0046-self-hosted-typography-and-layout-skeletons.md)); verify Vietnamese diacritic alignment with the bundled font on a real device.
 - **Offline toggle automation:** Because Playwright offline emulation behaves inconsistently on real iOS Safari sessions in BrowserStack, offline banner switching is tracked under the manual BrowserStack Live checklist above rather than inside the automated spec.
 - **CI default behavior:** In the default GitHub Actions `e2e-tests` job (`CI=true` without `APP_URL`), `browserstack-smoke.spec.ts` skips automatically so it does not fail against the local `vite dev` server on port `4173`. Always set `APP_URL` explicitly in BrowserStack runs.
+- **Current blocker:** BrowserStack credentials and a deployed preview URL are not configured for the repository, so CI runs no real-device job and real-device verification is not claimed. Configure `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`, and `APP_URL` through repository secrets/variables, then add the real-device runner before marking iOS/Android checks complete.
 
 ## Results Log
 

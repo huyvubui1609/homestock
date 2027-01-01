@@ -18,6 +18,7 @@ import { itemFormSchema } from '@/lib/inventory-validation';
 import { z } from 'zod';
 import { BarcodeScannerDialog } from '@/components/inventory/barcode-scanner-dialog';
 import { ImagePicker } from '@/components/inventory/image-picker';
+import { NativeDialog } from '@/components/native-dialog';
 
 type ItemFormInput = z.input<typeof itemFormSchema>;
 type ItemFormOutput = z.output<typeof itemFormSchema>;
@@ -110,15 +111,6 @@ export function ItemFormDialog({
       );
   }, [setValue]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) onClose();
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, isSubmitting, onClose]);
-
   if (!isOpen) return null;
 
   const trackExpiry = watch('track_expiry');
@@ -196,21 +188,17 @@ export function ItemFormDialog({
   const mutationError = createMutation.error ?? updateMutation.error;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="item-form-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    <NativeDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isMutating) onClose();
+      }}
+      ariaLabelledby="item-form-title"
+      closeOnEscape={!isMutating}
+      closeOnBackdrop={!isMutating}
+      className="flex items-end justify-center sm:items-center"
     >
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs"
-        onClick={() => {
-          if (!isMutating) onClose();
-        }}
-      />
-      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface sm:rounded-card sm:border-b">
+      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-card border border-b-0 border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:rounded-card sm:border-b">
         <div className="flex min-h-14 items-center justify-between border-b border-line px-4">
           <h2 id="item-form-title" className="text-lg font-bold text-ink">
             {item
@@ -545,6 +533,6 @@ export function ItemFormDialog({
           onOpenItem?.(existingItem);
         }}
       />
-    </div>
+    </NativeDialog>
   );
 }

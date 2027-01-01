@@ -2,6 +2,7 @@ import {
   useEffect,
   useReducer,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type SVGProps,
 } from 'react';
@@ -16,6 +17,13 @@ import {
 } from '@/lib/auth-validation';
 import { getErrorMessageKey } from '@/lib/error-messages';
 import { cn } from '@/lib/utils';
+import {
+  clearInstallPrompt,
+  getInstallPrompt,
+  isIosDevice,
+  isStandalonePwa,
+  subscribeInstallPrompt,
+} from '@/lib/pwa';
 
 function GoogleIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -63,6 +71,33 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [showResendSuccess, setShowResendSuccess] = useState(false);
+  const installPrompt = useSyncExternalStore(
+    subscribeInstallPrompt,
+    getInstallPrompt,
+    () => null,
+  );
+  const [showIosInstallGuide] = useState(
+    () =>
+      isIosDevice(window.navigator.userAgent) &&
+      !isStandalonePwa(
+        window.navigator,
+        typeof window.matchMedia === 'function'
+          ? window.matchMedia.bind(window)
+          : undefined,
+      ),
+  );
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } catch {
+      // Ignore prompt rejection: the prompt can only be used once.
+    } finally {
+      clearInstallPrompt();
+    }
+  };
 
   // 60-second countdown effect for OTP resend (ADR 0012, D-045)
   useEffect(() => {
@@ -199,6 +234,28 @@ export function LoginView({ onSuccess, className }: LoginViewProps) {
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">{t('auth.tagline')}</p>
         </div>
+
+        {showIosInstallGuide ? (
+          <div
+            role="note"
+            className="mb-5 rounded-control border border-accent/30 bg-accent-soft p-3 text-sm leading-relaxed text-accent-text"
+          >
+            <strong className="block font-semibold">
+              {t('auth.install.iosTitle')}
+            </strong>
+            <span>{t('auth.install.iosGuide')}</span>
+          </div>
+        ) : null}
+
+        {installPrompt ? (
+          <button
+            type="button"
+            onClick={() => void handleInstall()}
+            className="mb-5 flex min-h-11 w-full items-center justify-center rounded-control border border-line-strong bg-surface px-4 text-base font-semibold text-ink hover:bg-surface-subtle"
+          >
+            {t('auth.install.installButton')}
+          </button>
+        ) : null}
 
         {/* Global error banner */}
         {state.error ? (
