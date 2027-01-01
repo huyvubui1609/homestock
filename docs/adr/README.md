@@ -52,6 +52,8 @@ Technical decisions for Kho Nhà are recorded following [0001-record-architectur
 | 0044 | [Offline queue drop rules and device-local sign-out](./0044-offline-queue-drop-rules-and-local-sign-out.md) | Accepted | 2026-12-31 |
 | 0045 | [Upgrade Vitest to 5.1.2 for secure unit testing](./0045-upgrade-vitest.md) | Accepted | 2027-01-01 |
 | 0046 | [Self-hosted typography and layout-matched loading skeletons](./0046-self-hosted-typography-and-layout-skeletons.md) | Accepted | 2027-01-01 |
+| 0047 | [Lighthouse CI gate for production builds](./0047-lighthouse-ci-gate.md) | Accepted | 2027-01-01 |
+| 0048 | [Native dialog element for modal views](./0048-native-dialog-for-modals.md) | Accepted | 2027-01-01 |
 
 ## How to add a new ADR
 
