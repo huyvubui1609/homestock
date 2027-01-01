@@ -100,6 +100,39 @@ describe('NativeDialog', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('ignores cancel events bubbling from descendant elements', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <NativeDialog open onOpenChange={onOpenChange}>
+        <input type="file" data-testid="file-input" />
+      </NativeDialog>,
+    );
+
+    const input = screen.getByTestId('file-input');
+    fireEvent(
+      input,
+      new Event('cancel', { bubbles: true, cancelable: true }),
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('reopens the dialog if closed natively while closeOnEscape is false', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <NativeDialog open onOpenChange={onOpenChange} closeOnEscape={false}>
+        <button type="button">Save</button>
+      </NativeDialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    dialog.removeAttribute('open');
+    vi.clearAllMocks();
+
+    fireEvent(dialog, new Event('close'));
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('restores focus to the trigger after closing', () => {
     const onOpenChange = vi.fn();
     const trigger = document.createElement('button');
@@ -111,6 +144,11 @@ describe('NativeDialog', () => {
       <NativeDialog open onOpenChange={onOpenChange}>
         <button type="button">Save</button>
       </NativeDialog>,
+    );
+
+    screen.getByRole('button', { name: 'Save' }).focus();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Save' }),
     );
 
     view.rerender(

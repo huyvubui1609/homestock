@@ -65,13 +65,22 @@ export function NativeDialog({
   }, [open]);
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     if (closeOnEscape) onOpenChange(false);
   };
 
   // The close event is queued, so one from an earlier close can arrive after a reopen.
   const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
-    if (!event.currentTarget.open) onOpenChange(false);
+    if (event.target !== event.currentTarget) return;
+    if (event.currentTarget.open) return;
+    if (!closeOnEscape) {
+      if (typeof event.currentTarget.showModal === 'function') {
+        event.currentTarget.showModal();
+      }
+      return;
+    }
+    onOpenChange(false);
   };
 
   return (
